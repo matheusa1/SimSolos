@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { computeGypsum } from "@/agronomy/gypsum";
+import { parameters } from "@/reference-data";
+import { simulateGypsum } from "./gypsum";
+
+const catalogProducts = [
+  { productId: "highPurityGypsum", calciumPercent: 20, sulfurPercent: 16 },
+  { productId: "agriculturalGypsum", calciumPercent: 17, sulfurPercent: 14 },
+];
+
+const subsoil = { calcium: 0.3, aluminum: 0.6, aluminumSaturation: 25 };
+
+const baseInput = {
+  clayPercent: 42,
+  subsoilCalcium: 0.3,
+  subsoilAluminum: 0.6,
+  subsoilAluminumSaturation: 25,
+  products: catalogProducts,
+};
+
+describe("simulateGypsum", () => {
+  it("should return every product in input order with results from computeGypsum", () => {
+    const response = simulateGypsum(baseInput);
+    if (!response.ok) throw new Error("expected ok");
+
+    expect(response.result.sharedSteps).toEqual([]);
+    expect(response.result.products).toHaveLength(2);
+    response.result.products.forEach((simulation, index) => {
+      const { productId, ...product } = catalogProducts[index]!;
+      const direct = computeGypsum({ clayPercent: 42, product, subsoil }, parameters.gypsum);
+      expect(simulation).toEqual({ productId, params: product, result: direct.value, steps: direct.steps });
+    });
+  });
+
+  it("should not evaluate the criteria when no subsoil data is given", () => {
+    const response = simulateGypsum({ clayPercent: "42", products: catalogProducts, subsoilCalcium: "" });
+    if (!response.ok) throw new Error("expected ok");
+
+    const [simulation] = response.result.products;
+    expect(simulation!.result.criteria).toEqual({ evaluated: false, indicated: null, triggers: [] });
+    expect(simulation!.result).toEqual(
+      computeGypsum({ clayPercent: 42, product: { calciumPercent: 20, sulfurPercent: 16 } }, parameters.gypsum).value,
+    );
+  });
+
+  it("should evaluate only the subsoil values that were informed", () => {
+    const response = simulateGypsum({ clayPercent: 42, subsoilAluminum: "0,6", products: [catalogProducts[0]] });
+    if (!response.ok) throw new Error("expected ok");
+
+    const direct = computeGypsum(
+      { clayPercent: 42, product: { calciumPercent: 20, sulfurPercent: 16 }, subsoil: { aluminum: 0.6 } },
+      parameters.gypsum,
+    );
+    expect(response.result.products[0]!.steps).toEqual(direct.steps);
+    expect(response.result.products[0]!.result.criteria.triggers).toEqual(["highAluminum"]);
+  });
+
+  it("should use the edited calcium content", () => {
+    const response = simulateGypsum({
+      ...baseInput,
+      products: [{ productId: "agriculturalGypsum", calciumPercent: "18,5", sulfurPercent: 14 }],
+    });
+    if (!response.ok) throw new Error("expected ok");
+
+    const product = { calciumPercent: 18.5, sulfurPercent: 14 };
+    expect(response.result.products[0]!.params).toEqual(product);
+    expect(response.result.products[0]!.result).toEqual(
+      computeGypsum({ clayPercent: 42, product, subsoil }, parameters.gypsum).value,
+    );
+  });
+
+  it("should return field errors for invalid inputs", () => {
+    const response = simulateGypsum({
+      ...baseInput,
+      clayPercent: "",
+      products: [catalogProducts[0], { productId: "unknownGypsum", calciumPercent: 17, sulfurPercent: 14 }],
+    });
+
+    expect(response.ok).toBe(false);
+    if (response.ok) return;
+    expect(Object.keys(response.fieldErrors).sort()).toEqual(["clayPercent", "products.1.productId"]);
+  });
+
+  it("should return a field error when no product is given", () => {
+    const response = simulateGypsum({ ...baseInput, products: [] });
+
+    expect(response.ok).toBe(false);
+    if (response.ok) return;
+    expect(response.fieldErrors.products).toHaveLength(1);
+  });
+
+  it("should return a JSON-serializable result", () => {
+    const response = simulateGypsum(baseInput);
+
+    expect(JSON.parse(JSON.stringify(response))).toEqual(response);
+  });
+});
