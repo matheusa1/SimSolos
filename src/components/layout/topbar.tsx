@@ -8,7 +8,7 @@ export function Topbar() {
   return (
     <header className="bg-card border-b border-border h-16 px-4 md:px-8 flex items-center justify-between gap-4">
       <div className="flex items-center gap-2 min-w-0">
-        <Sprout className="w-5 h-5 flex-shrink-0" />
+        <Sprout aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <div className="min-w-0">
           <div className="font-semibold text-sm truncate">
             {common.appName}
