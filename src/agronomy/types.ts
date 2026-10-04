@@ -33,6 +33,7 @@ export type ClassificationStep = {
   ruleId: string | null;
   interval: Interval | null;
   classKey: string | null;
+  status: "adequate" | "attention" | null; // null when not classifiable
   conditions: Record<string, string>;
   sourceIds: string[];
 };

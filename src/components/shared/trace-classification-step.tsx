@@ -22,7 +22,7 @@ export function TraceClassificationStep({ step }: { step: ClassificationStep }) 
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs">{value}</span>
-        <ClassBadge classKey={step.classKey} status={null} />
+        <ClassBadge classKey={step.classKey} status={step.status} />
       </div>
       <TraceInterval interval={step.interval} unit={step.unit} />
       <TraceDetail label={ptBR.trace.methodLabel} text={methodLabel} />

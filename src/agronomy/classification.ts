@@ -115,6 +115,7 @@ function classificationStep(
     ruleId: classification.ruleId,
     interval: classification.interval,
     classKey: classification.classKey,
+    status: classification.status,
     conditions: stepConditions(request),
     sourceIds: classification.sourceIds,
   };
