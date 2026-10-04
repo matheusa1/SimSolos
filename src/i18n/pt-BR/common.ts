@@ -87,4 +87,25 @@ export const common = {
   },
   notCalculated: "Não calculado",
   notEstimated: "Sem regra de estimativa",
+  requiredMarker: "*",
+  requiredLabel: "obrigatório",
+  selectPlaceholder: "Selecione",
+  disclaimers: {
+    support: {
+      title: "Ferramenta de apoio à decisão",
+      text: "Os resultados são simulações de apoio e não substituem a avaliação de um engenheiro agrônomo ou profissional habilitado. O diagnóstico depende do contexto da propriedade.",
+    },
+    scenario: {
+      title: "Cenário calculado",
+      text: "Os valores após a correção são um cenário calculado a partir da dose e da composição do produto, não a previsão de um laudo laboratorial futuro.",
+    },
+    gypsum: {
+      title: "Gesso não substitui calcário",
+      text: "O gesso agrícola é fonte de cálcio e enxofre e condicionador de subsuperfície; não corrige a acidez como o calcário. A simulação é independente da calagem.",
+    },
+    nonClassifiable: {
+      title: "Atributo não classificável",
+      text: "Quando não existe regra compatível com os dados informados, o atributo é marcado como não classificável — a faixa mais próxima nunca é usada automaticamente.",
+    },
+  },
 } as const;

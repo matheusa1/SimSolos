@@ -1,4 +1,16 @@
 export const trace = {
+  title: "Memória de cálculo",
+  description: "Cada valor exibido pode ser conferido: fórmula, valores substituídos, resultado e fonte da regra.",
+  sourcePrefix: "Fonte:",
+  assumptionLabel: "Suposição do modelo",
+  noRule: "Sem regra compatível — não classificável",
+  stepsCount: "{count} passos",
+  stepsCountOne: "1 passo",
+  classificationStep: "Classificação",
+  ruleLabel: "Regra:",
+  intervalLabel: "Faixa:",
+  methodLabel: "Método:",
+  clayBandLabel: "Faixa de argila:",
   steps: {
     "indicators.baseSum": "Soma de bases",
     "indicators.effectiveCec": "CTC efetiva",
