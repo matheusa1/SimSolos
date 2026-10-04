@@ -1,13 +1,35 @@
+import { FlaskConical, SlidersHorizontal } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
+import { HomeActionCard } from "@/components/home/home-action-card";
+import { HomeHero } from "@/components/home/home-hero";
+import { Disclaimer } from "@/components/shared/disclaimer";
 import { ptBR } from "@/i18n/pt-BR";
 
-const { common } = ptBR;
+const { actions } = ptBR.home;
 
 export default function Home() {
   return (
     <PageContainer>
-      <h1 className="text-3xl font-bold">{common.appName}</h1>
-      <p className="text-muted-foreground mt-2">{common.appTagline}</p>
+      <div className="flex flex-col gap-8 md:gap-10">
+        <HomeHero />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+          <HomeActionCard
+            icon={FlaskConical}
+            title={actions.analysis.title}
+            description={actions.analysis.description}
+            cta={actions.analysis.cta}
+            href="/analysis"
+          />
+          <HomeActionCard
+            icon={SlidersHorizontal}
+            title={actions.simulations.title}
+            description={actions.simulations.description}
+            cta={actions.simulations.cta}
+            href="/simulations"
+          />
+        </div>
+        <Disclaimer kind="support" />
+      </div>
     </PageContainer>
   );
 }

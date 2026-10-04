@@ -1,1 +1,127 @@
-export const references = {} as const;
+export const references = {
+  metadataTitle: "Referências e limitações — SoloPR",
+  title: "Referências e limitações",
+  description:
+    "Cada regra de interpretação registra os limites numéricos, o atributo, a unidade, o método analítico, as condições adicionais e a referência bibliográfica.",
+  review: {
+    pending: "Pendente de conferência",
+    stoichiometric: "Estequiométrica",
+  },
+  calculation: {
+    title: "Regras de cálculo adotadas",
+    mainReferencePrefix: "Referência principal: ",
+    columns: {
+      rule: "Regra",
+      formula: "Fórmula ou critério",
+      sources: "Fonte",
+      review: "Conferência",
+    },
+  },
+  calculationRules: {
+    baseSum: "Soma de bases (SB)",
+    effectiveCec: "CTC efetiva (t)",
+    potentialCec: "CTC potencial (T)",
+    baseSaturation: "Saturação por bases (V%)",
+    aluminumSaturation: "Saturação por alumínio (m%)",
+    potassiumConversion: "Conversão de potássio",
+    calciumMagnesiumDerivation: "Derivação de Ca, Mg e Ca + Mg",
+    limingRequirement: "Necessidade de calagem",
+    limingSupply: "Aporte de Ca e Mg do calcário",
+    limingScenario: "Cenário após calagem",
+    phosphorusRaise: "Elevação de fósforo",
+    potassiumRaise: "Elevação de potássio",
+    gypsumRequirement: "Necessidade de gesso",
+    gypsumCriteria: "Critérios de indicação do gesso",
+  },
+  interpretation: {
+    title: "Tabelas de interpretação",
+    description:
+      "Valores provisórios marcados para conferência com a tabela do manual. Quando não há regra compatível, o atributo é não classificável.",
+    methodLabel: "Método:",
+    clayBandLabel: "Faixa de argila:",
+    unitLabel: "Unidade:",
+    sourcesLabel: "Fonte:",
+    columns: {
+      class: "Classe",
+      interval: "Faixa",
+    },
+    withoutRule: "Não classificável — sem regra adotada",
+  },
+  parameters: {
+    title: "Parâmetros e produtos",
+    note: "Valores padrão editáveis em cada cálculo; nada é persistido.",
+    liming: {
+      title: "Calagem",
+      referenceDepth: "Camada de referência",
+      defaultTarget: "Meta padrão de V%",
+      tolerance: "Tolerância de consistência entre Ca, Mg e Ca + Mg",
+    },
+    nutrientTargets: {
+      title: "Metas padrão de fósforo e potássio por faixa de argila",
+      columns: {
+        clayBand: "Faixa de argila",
+        phosphorus: "Fósforo (P)",
+        potassium: "Potássio (K⁺)",
+      },
+    },
+    gypsum: {
+      title: "Gesso agrícola",
+      clayFactor: "Fator de argila",
+      clayFactorUnit: "kg/ha por % de argila",
+      referenceCalcium: "Teor de Ca de referência",
+      subsoilCriteria: "Critérios de subsolo (20–40 cm, basta um)",
+      calciumBelow: "Ca²⁺ abaixo de",
+      aluminumAbove: "Al³⁺ acima de",
+      aluminumSaturationAbove: "m% acima de",
+    },
+    products: {
+      title: "Produtos padrão",
+      productColumn: "Produto",
+      kinds: {
+        lime: "Calcário",
+        gypsum: "Gesso",
+        phosphorus: "Fontes de fósforo",
+        potassium: "Fontes de potássio",
+      },
+      fields: {
+        prnt: "PRNT (%)",
+        cao: "CaO (%)",
+        mgo: "MgO (%)",
+        calcium: "Ca (%)",
+        sulfur: "S (%)",
+        p2o5: "P₂O₅ (%)",
+        k2o: "K₂O (%)",
+        efficiency: "Eficiência (%)",
+      },
+    },
+  },
+  limitations: {
+    outOfScope: {
+      title: "Fora do escopo",
+      items: [
+        "Recomendação de adubação para cultura específica, exigência nutricional e produtividade esperada",
+        "Época de aplicação e manejo agrícola",
+        "Emissão de receituário agronômico",
+        "Relatório em PDF, catálogo e cadastro de produtos",
+        "Preço, custo por área e comparação por custo",
+        "Entrada de área — a dose é sempre por hectare",
+        "Histórico de análises e comparação entre amostras",
+        "Integração automática com laboratórios e leitura de laudos externos",
+      ],
+    },
+    resultLimitations: {
+      title: "Limitações do resultado",
+      items: [
+        "Os resultados dependem da exatidão dos dados informados e da compatibilidade entre o método laboratorial e a regra selecionada",
+        "O sistema não valida a representatividade da amostra coletada",
+        "O cenário “após a correção” é calculado, não é previsão de laudo laboratorial futuro",
+        "Quando não há regra compatível, o atributo é marcado como não classificável",
+        "As regras cobrem apenas os critérios adotados para o Estado do Paraná",
+        "A ferramenta é de apoio à decisão e não substitui profissional habilitado",
+      ],
+    },
+  },
+  bibliography: {
+    title: "Referências bibliográficas",
+  },
+} as const;
