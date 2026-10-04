@@ -102,6 +102,7 @@ describe("interpretationRuleViews", () => {
 
   it("should leave the clay band empty for rules without that condition", () => {
     const ph = byId(interpretationRuleViews(), "ph-cacl2");
+    expect(ph.unitLabel).toBe("—");
     expect(ph).toMatchObject({ attributeLabel: "pH em CaCl₂", methodLabel: "CaCl₂ 0,01 mol/L", clayBandLabel: null });
     expect(ph.rows.map((row) => row.interval)).toEqual(["≤ 4,3", "> 4,3 e ≤ 5,0", "> 5,0 e ≤ 5,5", "> 5,5 e ≤ 6,0", "> 6,0"]);
   });
@@ -130,7 +131,7 @@ describe("parameter tables", () => {
   it("should format the liming parameters", () => {
     expect(limingItems()).toEqual([
       { label: "Camada de referência", value: "20 cm" },
-      { label: "Meta padrão de V%", value: "70,0 %" },
+      { label: "Meta padrão de V%", value: "70,0%" },
       { label: "Tolerância de consistência entre Ca, Mg e Ca + Mg", value: "0,10 cmolc/dm³" },
     ]);
   });
@@ -147,12 +148,12 @@ describe("parameter tables", () => {
   it("should format the gypsum parameters and subsoil criteria", () => {
     expect(gypsumItems()).toEqual([
       { label: "Fator de argila", value: "50 kg/ha por % de argila" },
-      { label: "Teor de Ca de referência", value: "17,0 %" },
+      { label: "Teor de Ca de referência", value: "17,0%" },
     ]);
     expect(gypsumCriteriaItems()).toEqual([
       { label: "Ca²⁺ abaixo de", value: "0,50 cmolc/dm³" },
       { label: "Al³⁺ acima de", value: "0,50 cmolc/dm³" },
-      { label: "m% acima de", value: "20,0 %" },
+      { label: "m% acima de", value: "20,0%" },
     ]);
   });
 });

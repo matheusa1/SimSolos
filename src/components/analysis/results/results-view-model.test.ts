@@ -266,9 +266,9 @@ describe("comparisonRows", () => {
     expect(byAttribute.baseSaturation).toEqual({
       attribute: "baseSaturation",
       label: "Saturação por bases (V%)",
-      before: "34,6 %",
+      before: "34,6%",
       beforeClass: { classKey: "low", status: "attention" },
-      after: "69,7 %",
+      after: "69,7%",
       afterClass: { classKey: "medium", status: "adequate" },
     });
     expect(byAttribute.calcium).toMatchObject({ before: "2,10 cmolc/dm³", after: "3,90 cmolc/dm³" });

@@ -2,6 +2,7 @@ export const common = {
   appName: "SoloPR",
   appTagline: "Interpretação de análise de solo",
   close: "Fechar",
+  emptyValue: "—",
   appDescription:
     "Interpretação de análises químicas de solo e simulação de correções de fertilidade com base nos critérios adotados para o Paraná.",
   nav: {

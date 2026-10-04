@@ -41,6 +41,8 @@ export function formatQuantity(value: number, unit: Unit): string {
   const label = ptBR.common.units[unit];
 
   if (label === "" || label === undefined) return number;
+  // pt-BR writes percentages attached to the number ("34,6%").
+  if (unit === "percent") return `${number}${label}`;
   return `${number} ${label}`;
 }
 

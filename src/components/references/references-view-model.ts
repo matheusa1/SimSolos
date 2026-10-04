@@ -82,7 +82,7 @@ function assumptionText(key: string | undefined): string | null {
 }
 
 function unitLabel(unit: Unit): string {
-  return lookup(common.units, unit);
+  return lookup(common.units, unit) || common.emptyValue;
 }
 
 export function mainSourceCitation(): string {

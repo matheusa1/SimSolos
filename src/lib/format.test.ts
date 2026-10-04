@@ -58,7 +58,7 @@ describe("formatQuantity", () => {
   });
 
   it("formats percent with % and space", () => {
-    expect(formatQuantity(34.6, "percent")).toBe("34,6 %");
+    expect(formatQuantity(34.6, "percent")).toBe("34,6%");
   });
 
   it("formats pH without unit label", () => {
