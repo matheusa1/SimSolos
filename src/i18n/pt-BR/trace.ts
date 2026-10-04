@@ -51,6 +51,7 @@ export const trace = {
     "indicators.aluminumSaturationNotComputable": "m% não calculável: CTC efetiva igual a zero.",
     "conversions.calciumMagnesiumConsistent": "Ca, Mg e Ca + Mg consistentes (diferença {difference} ≤ tolerância {tolerance} cmolc/dm³).",
     "liming.noNeed": "Sem necessidade de calagem: V% atual ({V1}%) já atinge a meta ({V2}%).",
+    "liming.notComputable": "Calagem não calculada: V% indisponível porque a CTC potencial é igual a zero.",
     "phosphorus.noNeed": "Sem necessidade: teor atual ({current}) já atinge a meta ({target}).",
     "potassium.noNeed": "Sem necessidade: teor atual ({current}) já atinge a meta ({target}).",
     "outOfTarget.attentionClass": "{attribute} classificado como {classKey}.",
