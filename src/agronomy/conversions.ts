@@ -205,6 +205,7 @@ export function layerFactor(depthCm: number): Traced<number> {
         { symbol: "p₀", value: REFERENCE_LAYER_CM, unit: "cm" },
       ],
       result: { symbol: "f_p", value: factor, unit: "none" },
+      sourceIds: ["pauletti-motta-2019"],
     }),
   ]);
 }

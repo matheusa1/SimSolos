@@ -151,6 +151,27 @@ describe("noteText", () => {
   it("returns note key if label not found", () => {
     expect(noteText("unknown.note", {})).toBe("unknown.note");
   });
+
+  it("translates attribute and class keys instead of showing them raw", () => {
+    expect(noteText("outOfTarget.attentionClass", { attribute: "aluminum", classKey: "medium", value: 0.45 })).toBe(
+      "Alumínio trocável (Al³⁺) classificado como Médio.",
+    );
+  });
+
+  it("translates gypsum criterion and met flag", () => {
+    expect(
+      noteText("gypsum.criterion", { criterion: "lowCalcium", value: 0.3, threshold: 0.5, met: "true" }),
+    ).toBe("Critério Ca²⁺ abaixo do limite (cmolc/dm³): valor 0,3, limite 0,5, atendido: sim.");
+    expect(
+      noteText("gypsum.criterion", { criterion: "highAluminumSaturation", value: 12, threshold: 20, met: "false" }),
+    ).toBe("Critério m% acima do limite (%): valor 12, limite 20, atendido: não.");
+  });
+
+  it("translates the clay band of a default target", () => {
+    expect(
+      noteText("targets.phosphorusDefault", { clayBand: "gt35lte60", target: 10 }),
+    ).toBe("Meta de P não informada: aplicada a meta de referência da faixa 35 a 60% de argila (10 mg/dm³).");
+  });
 });
 
 describe("label coverage", () => {

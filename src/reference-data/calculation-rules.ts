@@ -22,7 +22,7 @@ export const calculationRules: CalculationRule[] = [
   {
     id: "calciumMagnesiumDerivation",
     formula: "Mg²⁺ = (Ca²⁺ + Mg²⁺) − Ca²⁺; Ca²⁺ = (Ca²⁺ + Mg²⁺) − Mg²⁺",
-    sourceIds: conversionSources,
+    sourceIds: ["teixeira-2017"],
     needsReview: false,
   },
   {

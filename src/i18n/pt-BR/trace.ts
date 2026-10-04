@@ -60,8 +60,16 @@ export const trace = {
     "gypsum.criterion": "Critério {criterion}: valor {value}, limite {threshold}, atendido: {met}.",
     "gypsum.indicated": "Dados de 20–40 cm indicam uso de gesso.",
     "gypsum.notIndicated": "Dados de 20–40 cm não indicam uso de gesso.",
+    "targets.phosphorusDefault": "Meta de P não informada: aplicada a meta de referência da faixa {clayBand} ({target} mg/dm³).",
+    "targets.potassiumDefault": "Meta de K não informada: aplicada a meta de referência da faixa {clayBand} ({target} cmolc/dm³).",
     "gypsum.notLimeSubstitute": "O gesso não substitui o calcário: não corrige a acidez da camada superficial.",
   },
+  gypsumCriteria: {
+    lowCalcium: "Ca²⁺ abaixo do limite (cmolc/dm³)",
+    highAluminum: "Al³⁺ acima do limite (cmolc/dm³)",
+    highAluminumSaturation: "m% acima do limite (%)",
+  },
+  booleans: { true: "sim", false: "não" },
   assumptions: {
     limingReactiveFraction: "Aporte de Ca e Mg estimado considerando a fração reativa do corretivo no período igual ao PRNT (suposição do modelo).",
     gypsumPurityAdjustment: "Dose ajustada pela razão entre o teor de Ca do gesso de referência e o do produto (suposição do modelo).",

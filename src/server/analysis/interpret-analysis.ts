@@ -193,6 +193,19 @@ function resolveTargets(input: AnalysisInput, config: CorrectionConfig): Analysi
   };
 }
 
+/** Records in the trace that a P/K target came from the reference data for the clay band. */
+function defaultTargetNotes(
+  targets: AnalysisTargets,
+  clayBand: AnalysisInput["clayBand"],
+): Record<"phosphorus" | "potassium", CalculationStep[]> {
+  const note = (applied: boolean, key: string, target: number) =>
+    applied ? [noteStep(key, { clayBand, target })] : [];
+  return {
+    phosphorus: note(targets.phosphorusDefaultApplied, "targets.phosphorusDefault", targets.phosphorusMgDm3),
+    potassium: note(targets.potassiumDefaultApplied, "targets.potassiumDefault", targets.potassiumCmolcDm3),
+  };
+}
+
 const NOT_COMPUTABLE_LIMING: LimingResult = { needed: false, doseTHa: 0, calciumSupply: 0, magnesiumSupply: 0 };
 
 /** V% is null when T = 0 (not preventable by the schema); liming is then skipped with a note. */
@@ -390,8 +403,8 @@ function interpret(
       ["classification", classifications.steps],
       ["outOfTarget", outOfTarget.steps],
       ["liming", correction.steps.liming],
-      ["phosphorus", correction.steps.phosphorus],
-      ["potassium", correction.steps.potassium],
+      ["phosphorus", [...defaultTargetNotes(targets, input.clayBand).phosphorus, ...correction.steps.phosphorus]],
+      ["potassium", [...defaultTargetNotes(targets, input.clayBand).potassium, ...correction.steps.potassium]],
       ["limingScenario", scenario.steps],
     ]),
   };

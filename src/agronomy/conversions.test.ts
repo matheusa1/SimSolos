@@ -230,5 +230,6 @@ describe("layerFactor", () => {
       { symbol: "p₀", value: 20, unit: "cm" },
     ]);
     expect(step.result).toEqual({ symbol: "f_p", value: 2, unit: "none" });
+    expect(step.sourceIds).toEqual(["pauletti-motta-2019"]);
   });
 });

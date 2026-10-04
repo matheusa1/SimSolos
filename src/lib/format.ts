@@ -88,15 +88,23 @@ export function noteText(key: string, params: Record<string, string | number> = 
 
   if (!template) return key;
 
-  // Format all numbers in params with "none" unit
   const formattedParams: Record<string, string> = {};
-  for (const [k, v] of Object.entries(params)) {
-    if (typeof v === "number") {
-      formattedParams[k] = formatNumber(v, "none");
-    } else {
-      formattedParams[k] = v;
-    }
+  for (const [name, value] of Object.entries(params)) {
+    formattedParams[name] = typeof value === "number" ? formatNumber(value, "none") : translateParam(name, value);
   }
 
   return fillTemplate(template, formattedParams);
+}
+
+const paramDictionaries: Record<string, Record<string, string>> = {
+  attribute: ptBR.common.attributes,
+  classKey: ptBR.common.classes,
+  clayBand: ptBR.common.classes,
+  criterion: ptBR.trace.gypsumCriteria,
+  met: ptBR.trace.booleans,
+};
+
+/** Text params carry English keys (attribute, class, criterion…); show their Portuguese labels. */
+function translateParam(name: string, value: string): string {
+  return paramDictionaries[name]?.[value] ?? value;
 }

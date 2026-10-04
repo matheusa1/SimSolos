@@ -156,6 +156,31 @@ describe("interpretAnalysis — interpretation", () => {
 });
 
 describe("interpretAnalysis — correction", () => {
+  it("should record in the trace where default P and K targets came from", () => {
+    const result = resultOf();
+    expect(stepsOf(result, "phosphorus")[0]).toEqual({
+      kind: "note",
+      key: "targets.phosphorusDefault",
+      params: { clayBand: "gt35lte60", target: 10 },
+    });
+    expect(stepsOf(result, "potassium")[0]).toEqual({
+      kind: "note",
+      key: "targets.potassiumDefault",
+      params: { clayBand: "gt35lte60", target: 0.3 },
+    });
+  });
+
+  it("should not add default target notes when targets are informed", () => {
+    const config = {
+      ...mockConfig,
+      phosphorus: { ...mockConfig.phosphorus, targetMgDm3: "12" },
+      potassium: { ...mockConfig.potassium, targetCmolcDm3: "0,25" },
+    };
+    const result = resultOf(mockInput, config);
+    expect(stepsOf(result, "phosphorus")[0]).toMatchObject({ key: "phosphorus.deficit" });
+    expect(stepsOf(result, "potassium")[0]).toMatchObject({ key: "potassium.deficit" });
+  });
+
   it("should apply the clay band default targets when none are informed", () => {
     const { targets } = resultOf();
     expect(targets).toEqual({
