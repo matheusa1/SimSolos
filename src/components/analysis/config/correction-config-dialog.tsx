@@ -29,7 +29,7 @@ type CorrectionConfigDialogProps = { dialog: ConfigDialogState; fieldErrors: Ana
 export function CorrectionConfigDialog({ dialog, fieldErrors }: CorrectionConfigDialogProps) {
   return (
     <Dialog open={dialog.isOpen} onOpenChange={dialog.setOpen}>
-      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <form noValidate onSubmit={dialog.apply} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{texts.title}</DialogTitle>

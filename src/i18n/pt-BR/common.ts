@@ -1,6 +1,7 @@
 export const common = {
   appName: "SoloPR",
   appTagline: "Interpretação de análise de solo",
+  close: "Fechar",
   nav: {
     analysis: "Interpretar análise",
     simulations: "Simulações",
