@@ -197,7 +197,10 @@ function attentionItem(classification: Classification): OutOfTargetItem[] {
   return [{ attribute: classification.attribute, reason: "attentionClass", value: classification.value, classKey, unit }];
 }
 
-/** Lists base saturation below target (first) followed by every attention class, in input order. */
+/**
+ * Lists base saturation below target (first) followed by every attention class, in input order.
+ * Base saturation already flagged below target is not repeated as an attention class.
+ */
 export function findOutOfTarget(
   classifications: readonly Classification[],
   baseSaturation: { value: number | null; target: number },
@@ -207,6 +210,9 @@ export function findOutOfTarget(
     value !== null && value < target
       ? [{ attribute: "baseSaturation", reason: "belowTarget", value, target, unit: "percent" }]
       : [];
-  const items = [...belowTarget, ...classifications.flatMap(attentionItem)];
+  const attentionItems = classifications
+    .filter((classification) => belowTarget.length === 0 || classification.attribute !== "baseSaturation")
+    .flatMap(attentionItem);
+  const items = [...belowTarget, ...attentionItems];
   return traced(items, items.map(outOfTargetNote));
 }

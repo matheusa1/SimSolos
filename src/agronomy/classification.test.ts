@@ -333,6 +333,23 @@ describe("findOutOfTarget", () => {
     expect(result.steps).toHaveLength(3);
   });
 
+  it("should not repeat base saturation as an attention class when it is already below target", () => {
+    const withBaseSaturation = classifyAll([{ attribute: "baseSaturation", value: 34.6 }], interpretationRules).value;
+    const result = findOutOfTarget(withBaseSaturation, { value: 34.6, target: 70 });
+    expect(result.value).toEqual([
+      { attribute: "baseSaturation", reason: "belowTarget", value: 34.6, target: 70, unit: "percent" },
+    ]);
+    expect(result.steps).toHaveLength(1);
+  });
+
+  it("should keep the base saturation attention class when it meets the target", () => {
+    const withBaseSaturation = classifyAll([{ attribute: "baseSaturation", value: 40 }], interpretationRules).value;
+    const result = findOutOfTarget(withBaseSaturation, { value: 40, target: 40 });
+    expect(result.value).toEqual([
+      { attribute: "baseSaturation", reason: "attentionClass", value: 40, classKey: "low", unit: "percent" },
+    ]);
+  });
+
   it("should not flag base saturation equal to the target", () => {
     expect(findOutOfTarget([], { value: 70, target: 70 })).toEqual({ value: [], steps: [] });
   });
