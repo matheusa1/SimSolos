@@ -10,7 +10,8 @@ import { TraceStepList } from "./trace-step-list";
 
 export { TraceStepList } from "./trace-step-list";
 
-export type TraceGroup = { key: string; steps: CalculationStep[] };
+/** `label` overrides the pt-BR group label looked up by `key`. */
+export type TraceGroup = { key: string; steps: CalculationStep[]; label?: string };
 
 export type CalculationTraceProps = {
   groups: TraceGroup[];
@@ -43,7 +44,8 @@ export function CalculationTrace({ groups, title, description, defaultOpen = fal
   );
 }
 
-function groupLabel(key: string): string {
+function groupLabel({ key, label }: TraceGroup): string {
+  if (label !== undefined) return label;
   const labels: Record<string, string> = ptBR.trace.groups;
   return labels[key] ?? key;
 }
@@ -54,7 +56,7 @@ function stepsCountLabel(count: number): string {
 }
 
 function TraceGroupItem({ group }: { group: TraceGroup }) {
-  const label = groupLabel(group.key);
+  const label = groupLabel(group);
   const count = stepsCountLabel(group.steps.length);
 
   return (
