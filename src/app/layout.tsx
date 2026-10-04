@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Topbar } from "@/components/layout/topbar";
+import { ptBR } from "@/i18n/pt-BR";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -9,9 +10,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "SoloPR — Interpretação de análise de solo",
+  title: `${ptBR.common.appName} — ${ptBR.common.appTagline}`,
   description:
-    "Interpretação de análise de solo com base em referências técnicas e limitações práticas",
+    ptBR.common.appDescription,
 };
 
 export default function RootLayout({
