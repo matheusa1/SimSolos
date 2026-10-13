@@ -1,99 +1,18 @@
+import { formulaStep, noteStep, traced } from "../trace";
+import type { CalculationStep, Operand, Traced } from "../types";
 import {
-  K_TO_K2O,
-  P_KG_HA_PER_MG_DM3_PER_CM,
-  P_TO_P2O5,
-  POTASSIUM_MOLAR_MASS,
-} from "./constants";
-import { formulaStep, noteStep, traced } from "./trace";
-import type { CalculationStep, Operand, Traced, Unit } from "./types";
-
-export type NutrientSourceParameters = { concentrationPercent: number; efficiencyPercent: number };
-
-export type NutrientRaiseInput = {
-  current: number;
-  target: number;
-  depthCm: number;
-  source: NutrientSourceParameters;
-};
-
-export type NutrientRaiseResult = {
-  needed: boolean;
-  /** Element (P or K), kg/ha */
-  elementKgHa: number;
-  /** Oxide equivalent (P₂O₅ or K₂O), kg/ha */
-  oxideKgHa: number;
-  /** Product dose, kg/ha */
-  doseKgHa: number;
-  /** Estimated soil level after the dose, same unit as the current level */
-  estimatedAfter: number;
-};
-
-const SOURCE_IDS = ["pauletti-motta-2019", "sobral-2015"];
-
-const DOSE_SYMBOL = "dose";
-const CONCENTRATION_SYMBOL = "conc";
-const EFFICIENCY_SYMBOL = "efic";
-const DEPTH_SYMBOL = "p";
-const CONCENTRATION_FRACTION = `({${CONCENTRATION_SYMBOL}} / 100)`;
-const EFFICIENCY_FRACTION = `({${EFFICIENCY_SYMBOL}} / 100)`;
-
-/** Describes how a nutrient is named, measured and converted in the audit trail. */
-type NutrientSpec = {
-  keyPrefix: string;
-  soilUnit: Unit;
-  symbols: {
-    level: string;
-    target: string;
-    deficit: string;
-    element: string;
-    oxide: string;
-    elementFactor: string;
-    oxideFactor: string;
-    after: string;
-  };
-  /** kg/ha of element per soil unit per cm of layer. */
-  elementFactor: number;
-  /** Mass factor converting element to oxide. */
-  oxideFactor: number;
-};
-
-const PHOSPHORUS: NutrientSpec = {
-  keyPrefix: "phosphorus",
-  soilUnit: "mg/dm3",
-  symbols: {
-    level: "P",
-    target: "P_meta",
-    deficit: "ΔP",
-    element: "P",
-    oxide: "P₂O₅",
-    elementFactor: "c_P",
-    oxideFactor: "f_P₂O₅",
-    after: "P'",
-  },
-  elementFactor: P_KG_HA_PER_MG_DM3_PER_CM,
-  oxideFactor: P_TO_P2O5,
-};
-
-/**
- * c_K: kg of K per hectare per cmolc/dm³ per cm of layer. 1 cmolc/dm³ = 0.01 mol of K⁺ per dm³
- * and a 1 cm layer over 1 ha holds 1e5 dm³, so 0.01 × 39.098 g × 1e5 = 39.098 kg.
- */
-const POTASSIUM: NutrientSpec = {
-  keyPrefix: "potassium",
-  soilUnit: "cmolc/dm3",
-  symbols: {
-    level: "K",
-    target: "K_meta",
-    deficit: "ΔK",
-    element: "K",
-    oxide: "K₂O",
-    elementFactor: "c_K",
-    oxideFactor: "f_K₂O",
-    after: "K'",
-  },
-  elementFactor: POTASSIUM_MOLAR_MASS,
-  oxideFactor: K_TO_K2O,
-};
+  CONCENTRATION_FRACTION,
+  CONCENTRATION_SYMBOL,
+  DEPTH_SYMBOL,
+  DOSE_SYMBOL,
+  EFFICIENCY_FRACTION,
+  EFFICIENCY_SYMBOL,
+  type NutrientSpec,
+  PHOSPHORUS,
+  POTASSIUM,
+  SOURCE_IDS,
+} from "./specs";
+import type { NutrientRaiseInput, NutrientRaiseResult } from "./types";
 
 const none = (symbol: string, value: number): Operand => ({ symbol, value, unit: "none" });
 const kgHa = (symbol: string, value: number): Operand => ({ symbol, value, unit: "kg/ha" });
