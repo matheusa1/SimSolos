@@ -1,57 +1,7 @@
-import { clayBands } from "./clay-bands";
-import type { ClassStatus, ClayBandKey, InterpretationClass, InterpretationRule } from "./types";
-
-const PROVISIONAL_NOTE = "Provisional values; check against PAULETTI; MOTTA (2019) table.";
-
-type ClassSpec = { classKey: string; status: ClassStatus };
-
-/**
- * Builds contiguous (min; max] classes from ascending upper bounds.
- * `upperBounds` has one entry fewer than `specs`; the last class is unbounded above.
- */
-function contiguousClasses(specs: ClassSpec[], upperBounds: number[]): InterpretationClass[] {
-  if (upperBounds.length !== specs.length - 1) {
-    throw new Error("Expected one upper bound fewer than the number of classes");
-  }
-  return specs.map((spec, index) => ({
-    ...spec,
-    interval: { min: upperBounds[index - 1] ?? null, max: upperBounds[index] ?? null },
-  }));
-}
-
-const provisional = { needsReview: true, reviewNote: PROVISIONAL_NOTE } as const;
-
-const fiveLevels: ClassSpec[] = [
-  { classKey: "veryLow", status: "attention" },
-  { classKey: "low", status: "attention" },
-  { classKey: "medium", status: "adequate" },
-  { classKey: "high", status: "adequate" },
-  { classKey: "veryHigh", status: "adequate" },
-];
-
-const lowMediumHigh = (low: ClassStatus, medium: ClassStatus, high: ClassStatus): ClassSpec[] => [
-  { classKey: "low", status: low },
-  { classKey: "medium", status: medium },
-  { classKey: "high", status: high },
-];
-
-const phosphorusUpperBounds: Record<ClayBandKey, number[]> = {
-  lte15: [6, 12, 18, 25],
-  gt15lte35: [5, 10, 15, 20],
-  gt35lte60: [3, 5, 8, 12],
-  gt60: [2, 3, 4, 6],
-};
-
-const phosphorusRules: InterpretationRule[] = clayBands.map((band) => ({
-  id: `phosphorus-mehlich1-${band.key}`,
-  attribute: "phosphorus",
-  unit: "mg/dm3",
-  method: "mehlich1",
-  conditions: { clayBand: band.key },
-  classes: contiguousClasses(fiveLevels, phosphorusUpperBounds[band.key]),
-  sourceIds: ["sousa-lobato-2004"],
-  ...provisional,
-}));
+import { clayBands } from "../clay-bands";
+import type { InterpretationRule } from "../types";
+import { contiguousClasses, fiveLevels, lowMediumHigh, provisional } from "./class-specs";
+import { phosphorusRules } from "./phosphorus";
 
 export const interpretationRules: InterpretationRule[] = [
   {
