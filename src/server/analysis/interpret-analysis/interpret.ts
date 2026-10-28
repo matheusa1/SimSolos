@@ -14,8 +14,8 @@ import { resolveCations } from "./cations";
 import { buildComparison } from "./comparison";
 import { planCorrection } from "./correction";
 import { estimateScenario } from "./scenario";
-import { classificationRequests, soilSummary } from "./soil";
-import { defaultTargetNotes, resolveTargets } from "./targets";
+import { clayCalculationStep, classificationRequests, soilSummary } from "./soil";
+import { defaultTargetNotes, potassiumTargetStep, resolveTargets } from "./targets";
 import type { AnalysisResponse, AnalysisResult, TraceGroupKey } from "./types";
 
 function traceGroups(groups: Array<[TraceGroupKey, CalculationStep[]]>): AnalysisResult["trace"] {
@@ -36,7 +36,7 @@ function interpret(
     value: indicators.value.baseSaturation,
     target: input.targetBaseSaturation,
   });
-  const targets = resolveTargets(input, config);
+  const targets = resolveTargets(input, soil, indicators.value, config);
   const correction = planCorrection(soil, indicators.value, targets, config);
   const scenario = estimateScenario(soil, correction.plan);
 
@@ -50,13 +50,13 @@ function interpret(
     scenarioIndicators: scenario.indicators,
     comparison: buildComparison(soil, indicators.value, classifications.value, scenario),
     trace: traceGroups([
-      ["conversions", [...potassium.steps, ...calciumMagnesiumSteps]],
+      ["conversions", [...potassium.steps, ...calciumMagnesiumSteps, clayCalculationStep(input)]],
       ["indicators", indicators.steps],
       ["classification", classifications.steps],
       ["outOfTarget", outOfTarget.steps],
       ["liming", correction.steps.liming],
-      ["phosphorus", [...defaultTargetNotes(targets, input.clayBand).phosphorus, ...correction.steps.phosphorus]],
-      ["potassium", [...defaultTargetNotes(targets, input.clayBand).potassium, ...correction.steps.potassium]],
+      ["phosphorus", [...defaultTargetNotes(targets, soil.clayBand).phosphorus, ...correction.steps.phosphorus]],
+      ["potassium", [potassiumTargetStep(soil, indicators.value, targets), ...correction.steps.potassium]],
       ["limingScenario", scenario.steps],
     ]),
   };

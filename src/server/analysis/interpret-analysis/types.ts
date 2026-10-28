@@ -34,9 +34,9 @@ export type TraceGroupKey =
 
 export type SoilSummary = {
   clayBand: ClayBandKey;
-  clayPercent?: number;
-  sandPercent?: number;
-  siltPercent?: number;
+  clayPercent: number;
+  sandPercent: number;
+  siltPercent: number;
   phosphorus: number;
   carbon: number;
   phCaCl2: number;
@@ -54,7 +54,7 @@ export type AnalysisTargets = {
   phosphorusMgDm3: number;
   potassiumCmolcDm3: number;
   phosphorusDefaultApplied: boolean;
-  potassiumDefaultApplied: boolean;
+  potassiumSaturationPercent: number;
 };
 
 export type CorrectionPlan = {

@@ -3,7 +3,6 @@ import { analysisInputSchema } from "@/server/schemas/analysis";
 import {
   ANALYSIS_FIELDS,
   analysisFieldSpecs,
-  clayBandOptions,
   initialAnalysisValues,
   potassiumUnitOptions,
   setAnalysisField,
@@ -44,7 +43,8 @@ describe("toRawInput", () => {
   it("is accepted by the server schema when the report is filled", () => {
     const filled = {
       ...initialAnalysisValues(),
-      clayBand: "gt15lte35",
+      sandPercent: "40",
+      siltPercent: "30",
       phosphorus: "8",
       carbon: "20",
       phCaCl2: "4,8",
@@ -68,7 +68,8 @@ describe("field specs", () => {
       .filter((spec) => spec.required)
       .map((spec) => spec.name);
     expect(required).toEqual([
-      "clayBand",
+      "sandPercent",
+      "siltPercent",
       "phosphorus",
       "carbon",
       "phCaCl2",
@@ -80,8 +81,7 @@ describe("field specs", () => {
     ]);
   });
 
-  it("offers the clay bands and both potassium units", () => {
-    expect(clayBandOptions().map((option) => option.value)).toEqual(["lte15", "gt15lte35", "gt35lte60", "gt60"]);
+  it("offers both potassium units", () => {
     expect(potassiumUnitOptions()).toEqual([
       { value: "cmolc/dm3", label: "cmolc/dm³" },
       { value: "mg/dm3", label: "mg/dm³" },

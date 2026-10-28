@@ -73,9 +73,10 @@ function potassiumItem(plan: CorrectionPlan["potassium"], targets: AnalysisTarge
       { label: labels.oxide, value: percentText(plan.params.k2oPercent) },
       { label: labels.efficiency, value: percentText(plan.params.efficiencyPercent) },
       {
-        label: labels.target,
-        value: targetText(targets.potassiumCmolcDm3, "cmolc/dm3", targets.potassiumDefaultApplied),
+        label: labels.targetSaturation,
+        value: percentText(targets.potassiumSaturationPercent),
       },
+      { label: labels.target, value: formatQuantity(targets.potassiumCmolcDm3, "cmolc/dm3") },
     ],
     dose: doseText(plan.result.needed, plan.result.doseKgHa, "kg/ha"),
   };

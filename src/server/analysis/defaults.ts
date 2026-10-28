@@ -3,7 +3,7 @@ import { parameters, products, type ClayBandKey, type NutrientTarget, type Produ
 export type DefaultCorrectionConfig = {
   lime: { productId: string; prnt: number; caoPercent: number; mgoPercent: number };
   phosphorus: { productId: string; p2o5Percent: number; efficiencyPercent: number; targetMgDm3?: number };
-  potassium: { productId: string; k2oPercent: number; efficiencyPercent: number; targetCmolcDm3?: number };
+  potassium: { productId: string; k2oPercent: number; efficiencyPercent: number; targetSaturationPercent: number };
 };
 
 function firstProduct<K extends ProductKind>(kind: K) {
@@ -29,7 +29,7 @@ export function defaultCorrectionConfig(): DefaultCorrectionConfig {
       productId: potassium.id,
       k2oPercent: potassium.k2oPercent,
       efficiencyPercent: potassium.efficiencyPercent,
-      targetCmolcDm3: undefined,
+      targetSaturationPercent: 2.5,
     },
   };
 }

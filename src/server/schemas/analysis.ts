@@ -1,16 +1,11 @@
 import { z } from "zod";
-import { clayBandOf } from "@/agronomy/classification";
 import { ptBR } from "@/i18n/pt-BR";
-import { clayBands, type ClayBandKey } from "@/reference-data";
 import { bounds, enumField, numberField, optionalNumberField } from "./fields";
 import { limeProductParamsSchema, phosphorusSourceParamsSchema, potassiumSourceParamsSchema } from "./products";
 
 const messages = ptBR.validation;
 
-/** Clay + sand + silt may exceed 100 by rounding in the lab report, up to this limit. */
-export const TEXTURE_SUM_LIMIT_PERCENT = 100.5;
-
-const clayBandKeys = clayBands.map((band) => band.key) as [ClayBandKey, ...ClayBandKey[]];
+export const TEXTURE_SUM_LIMIT_PERCENT = 100;
 export const potassiumUnits = ["cmolc/dm3", "mg/dm3"] as const;
 
 const calciumMagnesiumFields = ["calcium", "magnesium", "calciumPlusMagnesium"] as const;
@@ -23,10 +18,8 @@ const numberOrNull = (value: unknown): number | null => (typeof value === "numbe
 
 export const analysisInputSchema = z
   .object({
-    clayBand: enumField(clayBandKeys, { requiredMessage: messages.clayBandRequired }),
-    clayPercent: optionalNumberField(bounds.percent),
-    sandPercent: optionalNumberField(bounds.percent),
-    siltPercent: optionalNumberField(bounds.percent),
+    sandPercent: numberField(bounds.percent),
+    siltPercent: numberField(bounds.percent),
     phosphorus: numberField(bounds.nonNegative),
     carbon: numberField(bounds.nonNegative),
     phCaCl2: numberField({ ...bounds.positive, max: 14 }),
@@ -48,15 +41,10 @@ export const analysisInputSchema = z
         }
       }
 
-      const clay = numberOrNull(input.clayPercent);
-      if (clay !== null && clayBandKeys.includes(input.clayBand) && clayBandOf(clay) !== input.clayBand) {
-        ctx.addIssue({ code: "custom", path: ["clayPercent"], message: messages.clayOutOfBand });
-      }
-
       const sand = numberOrNull(input.sandPercent);
       const silt = numberOrNull(input.siltPercent);
-      if (clay !== null && sand !== null && silt !== null && clay + sand + silt > TEXTURE_SUM_LIMIT_PERCENT) {
-        ctx.addIssue({ code: "custom", path: ["sandPercent"], message: messages.textureSumExceeded });
+      if (sand !== null && silt !== null && sand + silt > TEXTURE_SUM_LIMIT_PERCENT) {
+        ctx.addIssue({ code: "custom", path: ["siltPercent"], message: messages.textureSumExceeded });
       }
     },
     { when: () => true },
@@ -68,7 +56,9 @@ export type AnalysisInput = z.output<typeof analysisInputSchema>;
 export const correctionConfigSchema = z.object({
   lime: limeProductParamsSchema,
   phosphorus: phosphorusSourceParamsSchema.extend({ targetMgDm3: optionalNumberField(bounds.positive) }),
-  potassium: potassiumSourceParamsSchema.extend({ targetCmolcDm3: optionalNumberField(bounds.positive) }),
+  potassium: potassiumSourceParamsSchema.extend({
+    targetSaturationPercent: numberField({ min: 0, minInclusive: false, max: 100, maxInclusive: false }),
+  }),
 });
 
 export type CorrectionConfig = z.output<typeof correctionConfigSchema>;

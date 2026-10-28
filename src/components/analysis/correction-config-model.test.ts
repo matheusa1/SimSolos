@@ -17,11 +17,11 @@ import {
 const initial = () => initialConfigValues(defaultCorrectionConfig());
 
 describe("initialConfigValues", () => {
-  it("stringifies the server defaults and keeps absent targets empty", () => {
+  it("stringifies the server defaults including the potassium saturation target", () => {
     expect(initial()).toEqual({
       lime: { productId: "dolomiticLime", prnt: "85", caoPercent: "30", mgoPercent: "18" },
       phosphorus: { productId: "singleSuperphosphate", p2o5Percent: "18", efficiencyPercent: "30", targetMgDm3: "" },
-      potassium: { productId: "potassiumChloride", k2oPercent: "60", efficiencyPercent: "70", targetCmolcDm3: "" },
+      potassium: { productId: "potassiumChloride", k2oPercent: "60", efficiencyPercent: "70", targetSaturationPercent: "2,5" },
     });
   });
 
@@ -31,10 +31,10 @@ describe("initialConfigValues", () => {
     expect(values.lime.prnt).toBe("87,5");
   });
 
-  it("keeps a target sent by the server", () => {
+  it("keeps the potassium saturation target sent by the server", () => {
     const defaults = defaultCorrectionConfig();
-    const values = initialConfigValues({ ...defaults, potassium: { ...defaults.potassium, targetCmolcDm3: 0.3 } });
-    expect(values.potassium.targetCmolcDm3).toBe("0,3");
+    const values = initialConfigValues({ ...defaults, potassium: { ...defaults.potassium, targetSaturationPercent: 3 } });
+    expect(values.potassium.targetSaturationPercent).toBe("3");
   });
 });
 
@@ -126,5 +126,16 @@ describe("draft", () => {
     const values = { ...initialAnalysisValues(), targetBaseSaturation: "65" };
     const config = initial();
     expect(createDraft(values, config)).toEqual({ targetBaseSaturation: "65", config });
+  });
+
+  it("prefills attainable phosphorus from the clay calculated by sand and silt", () => {
+    const values = { ...initialAnalysisValues(), sandPercent: "28", siltPercent: "30" };
+    expect(createDraft(values, initial()).config.phosphorus.targetMgDm3).toBe("10");
+  });
+
+  it("does not overwrite an attainable phosphorus value edited by the user", () => {
+    const values = { ...initialAnalysisValues(), sandPercent: "28", siltPercent: "30" };
+    const config = updateConfigField(initial(), "phosphorus", "targetMgDm3", "15");
+    expect(createDraft(values, config).config.phosphorus.targetMgDm3).toBe("15");
   });
 });

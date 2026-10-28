@@ -1,22 +1,36 @@
-import type { ClassificationRequest } from "@/agronomy/classification";
+import { clayBandOf, type ClassificationRequest } from "@/agronomy/classification";
 import type { CalciumMagnesium } from "@/agronomy/conversions";
 import type { Indicators } from "@/agronomy/indicators";
+import { formulaStep } from "@/agronomy/trace";
+import type { CalculationStep } from "@/agronomy/types";
 import type { AttributeKey } from "@/reference-data";
 import type { AnalysisInput } from "@/server/schemas/analysis";
 import type { SoilSummary } from "./types";
 
-function optionalTexture(input: AnalysisInput): Pick<SoilSummary, "clayPercent" | "sandPercent" | "siltPercent"> {
-  return {
-    ...(input.clayPercent !== undefined && { clayPercent: input.clayPercent }),
-    ...(input.sandPercent !== undefined && { sandPercent: input.sandPercent }),
-    ...(input.siltPercent !== undefined && { siltPercent: input.siltPercent }),
-  };
+function calculatedTexture(input: AnalysisInput): Pick<SoilSummary, "clayBand" | "clayPercent" | "sandPercent" | "siltPercent"> {
+  const clayPercent = 100 - input.sandPercent - input.siltPercent;
+  const clayBand = clayBandOf(clayPercent);
+  if (clayBand === null) throw new Error("Calculated clay percentage is outside the supported bands");
+  return { clayBand, clayPercent, sandPercent: input.sandPercent, siltPercent: input.siltPercent };
+}
+
+/** Makes the sand/silt-derived clay calculation auditable in the result memory. */
+export function clayCalculationStep(input: AnalysisInput): CalculationStep {
+  const texture = calculatedTexture(input);
+  return formulaStep({
+    key: "conversions.clayFromTexture",
+    expression: "100 − {areia} − {silte}",
+    inputs: [
+      { symbol: "areia", value: input.sandPercent, unit: "percent" },
+      { symbol: "silte", value: input.siltPercent, unit: "percent" },
+    ],
+    result: { symbol: "argila", value: texture.clayPercent, unit: "percent" },
+  });
 }
 
 export function soilSummary(input: AnalysisInput, cations: CalciumMagnesium, potassium: number): SoilSummary {
   return {
-    clayBand: input.clayBand,
-    ...optionalTexture(input),
+    ...calculatedTexture(input),
     phosphorus: input.phosphorus,
     carbon: input.carbon,
     phCaCl2: input.phCaCl2,

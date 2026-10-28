@@ -5,7 +5,7 @@ import { parseInput } from "@/server/schemas/parse";
 import { defaultCorrectionConfig, defaultTargets } from "./defaults";
 
 describe("defaultCorrectionConfig", () => {
-  it("should use the first catalog product of each kind without targets", () => {
+  it("should use the first catalog product of each kind and the default K saturation", () => {
     const [lime] = products.lime;
     const [phosphorus] = products.phosphorus;
     const [potassium] = products.potassium;
@@ -21,7 +21,7 @@ describe("defaultCorrectionConfig", () => {
         productId: potassium?.id,
         k2oPercent: potassium?.k2oPercent,
         efficiencyPercent: potassium?.efficiencyPercent,
-        targetCmolcDm3: undefined,
+        targetSaturationPercent: 2.5,
       },
     });
   });

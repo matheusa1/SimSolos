@@ -1,6 +1,7 @@
 import { ptBR } from "@/i18n/pt-BR";
+import { clayBandOf } from "@/agronomy/classification";
 import { formatNumber } from "@/lib/format";
-import { clayBands, parameters } from "@/reference-data";
+import { parameters } from "@/reference-data";
 import { potassiumUnits } from "@/server/schemas/analysis";
 
 const { common, analysis } = ptBR;
@@ -8,8 +9,6 @@ const labels = analysis.form.fields;
 const units = common.units;
 
 export const ANALYSIS_FIELDS = [
-  "clayBand",
-  "clayPercent",
   "sandPercent",
   "siltPercent",
   "phosphorus",
@@ -46,6 +45,28 @@ export function stringifyNumber(value: number): string {
   return formatNumber(value, "none");
 }
 
+/** Client-side prefill only; server validation remains the source of truth. */
+export function phosphorusTargetFromTexture(values: AnalysisFormValues): string | null {
+  const clayPercent = clayPercentFromTexture(values);
+  if (clayPercent === null) return null;
+  const clayBand = clayBandOf(clayPercent);
+  if (clayBand === null) return null;
+  return stringifyNumber(parameters.nutrientTargets.byClayBand[clayBand].phosphorusMgDm3);
+}
+
+/** Derived display value, using the same texture identity validated on the server. */
+export function clayPercentFromTexture(values: AnalysisFormValues): number | null {
+  const sand = parseTexturePercent(values.sandPercent);
+  const silt = parseTexturePercent(values.siltPercent);
+  return sand === null || silt === null || sand + silt > 100 ? null : 100 - sand - silt;
+}
+
+function parseTexturePercent(value: string): number | null {
+  if (value.trim() === "" || (value.includes(",") && value.includes("."))) return null;
+  const parsed = Number(value.replace(",", "."));
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 100 ? parsed : null;
+}
+
 /** Empty report, potassium in cmolc/dm³ and the reference V% target. */
 export function initialAnalysisValues(): AnalysisFormValues {
   const values = Object.fromEntries(ANALYSIS_FIELDS.map((name) => [name, ""])) as AnalysisFormValues;
@@ -65,10 +86,6 @@ export function toRawInput(values: AnalysisFormValues): Record<AnalysisFieldName
   return { ...values };
 }
 
-export function clayBandOptions(): SelectOption[] {
-  return clayBands.map((band) => ({ value: band.key, label: common.clayBands[band.key] }));
-}
-
 export function potassiumUnitOptions(): SelectOption[] {
   return potassiumUnits.map((unit) => ({ value: unit, label: units[unit] }));
 }
@@ -77,10 +94,8 @@ export function potassiumUnitOptions(): SelectOption[] {
 export function analysisFieldSpecs(): AnalysisFieldSpec[] {
   const cmolc = units["cmolc/dm3"];
   return [
-    { kind: "select", name: "clayBand", label: labels.clayBand, options: clayBandOptions(), required: true },
-    { kind: "number", name: "clayPercent", label: labels.clayPercent, unit: units.percent, hint: labels.clayPercentHint, required: false },
-    { kind: "number", name: "sandPercent", label: labels.sandPercent, unit: units.percent, hint: labels.optionalHint, required: false },
-    { kind: "number", name: "siltPercent", label: labels.siltPercent, unit: units.percent, hint: labels.optionalHint, required: false },
+    { kind: "number", name: "sandPercent", label: labels.sandPercent, unit: units.percent, required: true },
+    { kind: "number", name: "siltPercent", label: labels.siltPercent, unit: units.percent, required: true },
     { kind: "number", name: "phosphorus", label: labels.phosphorus, unit: units["mg/dm3"], hint: labels.phosphorusHint, required: true },
     { kind: "number", name: "carbon", label: labels.carbon, unit: units["g/dm3"], required: true },
     { kind: "number", name: "phCaCl2", label: labels.phCaCl2, required: true },
