@@ -1,7 +1,15 @@
 import type { z } from "zod";
 import { ptBR } from "@/i18n/pt-BR";
-import { fillTemplate, unitDecimalPlaces } from "@/lib/format";
-import { boundLimitsOf, sameBounds, upperBoundsOf, type InterpretationRule } from "@/reference-data";
+import { fillTemplate } from "@/lib/format";
+import {
+  boundDecimalsOf,
+  boundLimitsOf,
+  findBoundsIssues,
+  sameBounds,
+  upperBoundsOf,
+  type BoundsIssueKind,
+  type InterpretationRule,
+} from "@/reference-data";
 import { numberField } from "@/server/schemas/fields";
 import type { RuleDraft } from "./draft";
 
@@ -13,40 +21,41 @@ export type RuleDraftOutcome =
   | { kind: "restore" }
   | { kind: "invalid"; errors: (string | null)[] };
 
-type FieldResult = { value: number | null; error: string | null };
+type FieldResult = { value: number; error: null } | { value: null; error: string };
 
-function decimalsOf(text: string): number {
-  return text.trim().replace(",", ".").split(".")[1]?.length ?? 0;
+function decimalsError(decimals: number): string {
+  if (decimals === 0) return texts.integerOnly;
+  if (decimals === 1) return texts.maxDecimalsOne;
+  return fillTemplate(texts.maxDecimalsMany, { places: decimals });
 }
 
-function decimalsError(places: number | null): string {
-  if (places === 0) return texts.integerOnly;
-  if (places === 1) return texts.maxDecimalsOne;
-  return fillTemplate(texts.maxDecimalsMany, { places: places ?? 0 });
-}
-
-function parseField(schema: z.ZodType<number>, text: string, places: number | null): FieldResult {
+/** Text-level check (blank, not a number, out of range) with the specific pt-BR message of each case. */
+function parseField(schema: z.ZodType<number>, text: string): FieldResult {
   const parsed = schema.safeParse(text);
-  if (!parsed.success) return { value: null, error: parsed.error.issues[0]?.message ?? ptBR.validation.invalidInput };
-  if (places !== null && decimalsOf(text) > places) return { value: null, error: decimalsError(places) };
-  return { value: parsed.data, error: null };
+  if (parsed.success) return { value: parsed.data, error: null };
+  return { value: null, error: parsed.error.issues[0]?.message ?? ptBR.validation.invalidInput };
 }
 
-function withAscendingErrors(fields: FieldResult[]): (string | null)[] {
-  return fields.map((field, index) => {
-    const previous = fields[index - 1]?.value;
-    if (field.error !== null || previous == null || field.value === null) return field.error;
-    return field.value > previous ? null : texts.notAscending;
-  });
+/** The remaining rules come from the same domain check the server runs. */
+function issueErrors(rule: InterpretationRule, bounds: number[]): (string | null)[] {
+  const messages: Partial<Record<BoundsIssueKind, string>> = {
+    tooManyDecimals: decimalsError(boundDecimalsOf(rule)),
+    notAscending: texts.notAscending,
+  };
+  const errors: (string | null)[] = bounds.map(() => null);
+  for (const issue of findBoundsIssues(rule, bounds)) {
+    if (issue.index !== null) errors[issue.index] = messages[issue.kind] ?? ptBR.validation.invalidInput;
+  }
+  return errors;
 }
 
-/** Validates the draft against the default rule limits; equal-to-default bounds mean "restore". */
+/** Validates the draft against the default rule; equal-to-default bounds mean "restore". */
 export function submitRuleDraft(defaultRule: InterpretationRule, draft: RuleDraft): RuleDraftOutcome {
   const schema = numberField(boundLimitsOf(defaultRule));
-  const places = unitDecimalPlaces(defaultRule.unit);
-  const fields = draft.values.map((text) => parseField(schema, text, places));
-  const errors = withAscendingErrors(fields);
-  if (errors.some((error) => error !== null)) return { kind: "invalid", errors };
+  const fields = draft.values.map((text) => parseField(schema, text));
+  if (fields.some((field) => field.error !== null)) return { kind: "invalid", errors: fields.map((field) => field.error) };
   const bounds = fields.map((field) => field.value ?? Number.NaN);
+  const errors = issueErrors(defaultRule, bounds);
+  if (errors.some((error) => error !== null)) return { kind: "invalid", errors };
   return sameBounds(bounds, upperBoundsOf(defaultRule)) ? { kind: "restore" } : { kind: "save", bounds };
 }

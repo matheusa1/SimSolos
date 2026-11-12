@@ -15,6 +15,7 @@ export { findProduct, products } from "./products";
 export { calculationRules } from "./calculation-rules";
 export {
   applyOverrides,
+  boundDecimalsOf,
   boundLimitsOf,
   findBoundsIssues,
   isEditableRule,
@@ -23,4 +24,4 @@ export {
   sanitizeOverrides,
   upperBoundsOf,
 } from "./interpretation-overrides";
-export type { BoundLimits, BoundsIssue, BoundsIssueKind, InterpretationOverrides } from "./interpretation-overrides";
+export type { BoundDecimals, BoundLimits, BoundsIssue, BoundsIssueKind, InterpretationOverrides } from "./interpretation-overrides";

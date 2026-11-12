@@ -14,12 +14,6 @@ const decimalPlaces: Record<Unit, number | "variable"> = {
   none: "variable",
 };
 
-/** Fixed decimal places shown for a unit; null when the unit shows a variable number of places. */
-export function unitDecimalPlaces(unit: Unit): number | null {
-  const places = decimalPlaces[unit];
-  return places === "variable" ? null : places;
-}
-
 /**
  * Format a number in pt-BR locale with appropriate decimal places by unit.
  * Values that round to zero never carry a minus sign.

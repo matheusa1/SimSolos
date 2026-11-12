@@ -21,6 +21,7 @@ describe("parseInterpretationOverrides", () => {
     ["out of range", { "ph-cacl2": [4.3, 5, 5.5, 15] }],
     ["clay rule", { clay: [20, 40, 60] }],
     ["text bounds", { "ph-cacl2": ["4,3", 5, 5.5, 6] }],
+    ["too many decimals", { "ph-cacl2": [4.35, 5, 5.5, 6] }],
     ["not an object", [1, 2, 3]],
   ])("should reject %s", (_label, raw) => {
     const result = parseInterpretationOverrides(raw);

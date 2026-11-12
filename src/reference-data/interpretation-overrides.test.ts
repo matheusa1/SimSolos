@@ -69,6 +69,14 @@ describe("findBoundsIssues", () => {
     ]);
   });
 
+  it("should report more decimals than the unit displays", () => {
+    expect(findBoundsIssues(ph, [4.35, 5, 5.5, 6])).toEqual([{ index: 0, kind: "tooManyDecimals" }]);
+    expect(findBoundsIssues(ruleById("potassium"), [0.075, 0.12, 0.21, 0.45])).toEqual([
+      { index: 0, kind: "tooManyDecimals" },
+    ]);
+    expect(findBoundsIssues(ruleById("potassium"), [0.07, 0.12, 0.21, 0.45])).toEqual([]);
+  });
+
   it("should reject non-finite numbers", () => {
     expect(findBoundsIssues(ph, [Number.NaN, 5, 5.5, 6])).toEqual([{ index: 0, kind: "outOfRange" }]);
   });
