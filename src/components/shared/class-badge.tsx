@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { ptBR } from "@/i18n/pt-BR";
 import type { ClassStatus } from "@/reference-data";
 import { cn } from "@/lib/utils";
+import { StatusTooltip } from "./status-tooltip";
 
 export type ClassBadgeProps = {
   classKey: string | null;
@@ -58,11 +59,13 @@ export function ClassBadge({ classKey, status }: ClassBadgeProps) {
   const label = classLabel(classKey);
 
   return (
-    <Badge variant="outline" className={cn("h-auto whitespace-normal", appearance.className)}>
-      <Icon aria-hidden="true" />
-      <span>{label}</span>
-      <StatusSrText text={appearance.srText} />
-    </Badge>
+    <StatusTooltip status={status}>
+      <Badge variant="outline" className={cn("h-auto whitespace-normal", appearance.className)}>
+        <Icon aria-hidden="true" />
+        <span>{label}</span>
+        <StatusSrText text={appearance.srText} />
+      </Badge>
+    </StatusTooltip>
   );
 }
 

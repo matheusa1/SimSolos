@@ -65,6 +65,9 @@ export const common = {
     adequate: "Adequado",
     attention: "Atenção",
   },
+  statusTooltip: {
+    attention: "Requer atenção: valor fora da faixa considerada adequada para o atributo.",
+  },
   clayBands: {
     lte15: "≤ 15%",
     gt15lte35: "> 15% e ≤ 35%",
