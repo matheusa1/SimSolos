@@ -6,6 +6,8 @@ export const common = {
   appDescription:
     "Interpretação de análises químicas de solo e simulação de correções de fertilidade com base nos critérios adotados para o Paraná.",
   nav: {
+    label: "Navegação principal",
+    homeLabel: "SoloPR — página inicial",
     analysis: "Interpretar análise",
     simulations: "Simulações",
     references: "Referências e limitações",

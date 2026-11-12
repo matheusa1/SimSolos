@@ -10,9 +10,11 @@ export type HomeActionCardProps = {
   description: string;
   cta: string;
   href: string;
+  /** The main action is filled; secondary ones are outlined. */
+  variant?: "default" | "outline";
 };
 
-export function HomeActionCard({ icon: Icon, title, description, cta, href }: HomeActionCardProps) {
+export function HomeActionCard({ icon: Icon, title, description, cta, href, variant = "default" }: HomeActionCardProps) {
   return (
     <Card className="h-full">
       <CardHeader className="gap-3">
@@ -25,7 +27,7 @@ export function HomeActionCard({ icon: Icon, title, description, cta, href }: Ho
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="mt-auto">
-        <Link href={href} className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
+        <Link href={href} className={cn(buttonVariants({ size: "lg", variant }), "w-full")}>
           {cta}
           <ArrowRight aria-hidden="true" data-icon="inline-end" />
         </Link>
