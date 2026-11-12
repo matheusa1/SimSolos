@@ -59,10 +59,14 @@ function tableView(rules: InterpretationRule[], overrides: InterpretationOverrid
   };
 }
 
-/** Tables of the rules in effect: defaults with the browser's customized bounds applied. */
+/**
+ * Tables of the rules in effect (defaults with the browser's customized bounds applied). Tables split by
+ * clay band take a full row, so they come first and the single-column ones pair up below them.
+ */
 export function interpretationTableViews(
   overrides: InterpretationOverrides = {},
   rules: readonly InterpretationRule[] = interpretationRules,
 ): InterpretationTableView[] {
-  return rulesByAttribute(applyOverrides(rules, overrides)).map((group) => tableView(group, overrides));
+  const tables = rulesByAttribute(applyOverrides(rules, overrides)).map((group) => tableView(group, overrides));
+  return [...tables.filter((table) => table.byClayBand), ...tables.filter((table) => !table.byClayBand)];
 }

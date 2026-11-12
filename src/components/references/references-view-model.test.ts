@@ -71,10 +71,10 @@ describe("calculationRuleRows", () => {
 });
 
 describe("interpretationTableViews", () => {
-  it("should produce one table per attribute, in rule order", () => {
+  it("should produce one table per attribute, clay-band tables first, then in rule order", () => {
     expect(interpretationTableViews().map((view) => view.id)).toEqual([
-      "phCaCl2",
       "phosphorus",
+      "phCaCl2",
       "potassium",
       "calcium",
       "magnesium",
