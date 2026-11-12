@@ -54,3 +54,9 @@ export function hasNonClassifiable(classifications: readonly Classification[]): 
 export function clayBandText(clayBand: ClayBandKey): string {
   return fillTemplate(texts.classification.clayBand, { band: common.clayBands[clayBand] });
 }
+
+/** Notice listing the attributes classified with the browser's customized bounds; null with the defaults. */
+export function customizedRulesText(attributes: readonly AttributeKey[]): string | null {
+  if (attributes.length === 0) return null;
+  return fillTemplate(texts.classification.customized, { attributes: attributes.map(attributeLabel).join(", ") });
+}

@@ -89,6 +89,8 @@ export const analysis = {
       searchHint: "Filtro aplicado sobre a tabela de resultados.",
       empty: "Nenhum atributo encontrado",
       clayBand: "Faixa de argila informada: {band}",
+      customized: "Interpretação feita com valores personalizados em: {attributes}.",
+      customizedLink: "Ver ou restaurar na tela de referências",
       columns: {
         attribute: "Atributo",
         value: "Valor",

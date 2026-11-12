@@ -4,6 +4,7 @@ export type { IndicatorCardView } from "./indicators";
 export {
   classificationRows,
   clayBandText,
+  customizedRulesText,
   filterClassificationRows,
   hasNonClassifiable,
 } from "./classification";

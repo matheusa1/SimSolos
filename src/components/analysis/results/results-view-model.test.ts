@@ -5,6 +5,7 @@ import {
   attributeLabel,
   chartValueFormatter,
   classificationRows,
+  customizedRulesText,
   clayBandText,
   comparisonCharts,
   comparisonRows,
@@ -159,6 +160,18 @@ describe("classificationRows", () => {
     expect(hasNonClassifiable(resultOf().classifications)).toBe(true);
     const classifiedOnly = resultOf().classifications.filter((item) => item.classifiable);
     expect(hasNonClassifiable(classifiedOnly)).toBe(false);
+  });
+});
+
+describe("customizedRulesText", () => {
+  it("should say nothing when the default table was used", () => {
+    expect(customizedRulesText([])).toBeNull();
+  });
+
+  it("should list the customized attributes by label", () => {
+    expect(customizedRulesText(["phCaCl2", "potassium"])).toBe(
+      "Interpretação feita com valores personalizados em: pH em CaCl₂, Potássio (K⁺).",
+    );
   });
 });
 

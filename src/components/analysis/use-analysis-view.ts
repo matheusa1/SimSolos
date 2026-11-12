@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useInterpretationOverrides } from "@/components/interpretation-overrides";
 import { interpretAnalysisAction } from "@/server/analysis/actions";
 import type { DefaultCorrectionConfig } from "@/server/analysis/defaults";
 import type { AnalysisFieldErrors, AnalysisResponse, AnalysisResult } from "@/server/analysis/interpret-analysis";
@@ -54,12 +55,27 @@ function useConfigDraft(values: AnalysisFormValues, config: CorrectionConfigValu
   return { isOpen, draft, open, close, setOpen, setTarget, setParam, setProduct };
 }
 
+/** Sends the report, settings and this browser's customized interpretation bounds to the server. */
+function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void) {
+  const [isPending, startTransition] = useTransition();
+  const { overrides } = useInterpretationOverrides();
+  const submitAnalysis = (values: AnalysisFormValues, config: CorrectionConfigValues) => {
+    const rawInput = toRawInput(values);
+    const rawConfig = toRawConfig(config);
+    startTransition(async () => {
+      const response = await interpretAnalysisAction(rawInput, rawConfig, overrides);
+      startTransition(() => setOutcome(outcomeOf(response)));
+    });
+  };
+  return { isPending, submitAnalysis };
+}
+
 /** Whole analysis screen state: report values, correction settings, modal draft and last outcome. */
 export function useAnalysisView(defaults: DefaultCorrectionConfig) {
   const [values, setValues] = useState<AnalysisFormValues>(initialAnalysisValues);
   const [config, setConfig] = useState<CorrectionConfigValues>(() => initialConfigValues(defaults));
   const [outcome, setOutcome] = useState<Outcome>(INITIAL_OUTCOME);
-  const [isPending, startTransition] = useTransition();
+  const { isPending, submitAnalysis } = useAnalysisSubmission(setOutcome);
   const configDraft = useConfigDraft(values, config);
   const inputSummaryRef = useRef<HTMLDivElement>(null);
   const configSummaryRef = useRef<HTMLDivElement>(null);
@@ -85,12 +101,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const rawInput = toRawInput(values);
-    const rawConfig = toRawConfig(config);
-    startTransition(async () => {
-      const response = await interpretAnalysisAction(rawInput, rawConfig);
-      startTransition(() => setOutcome(outcomeOf(response)));
-    });
+    submitAnalysis(values, config);
   };
 
   const reset = () => {
