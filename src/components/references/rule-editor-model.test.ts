@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { applyOverrides, interpretationRules } from "@/reference-data";
 import { ptBR } from "@/i18n/pt-BR";
-import { createRuleDraft, ruleBoundFields, setDraftValue, submitRuleDraft } from "./rule-editor-model";
+import {
+  createRuleDraft,
+  defaultRuleOf,
+  effectiveRuleOf,
+  ruleBoundFields,
+  ruleEditorFields,
+  setDraftValue,
+  submitRuleDraft,
+} from "./rule-editor-model";
 
 const texts = ptBR.references.editor;
 const validation = ptBR.validation;
@@ -76,5 +84,28 @@ describe("submitRuleDraft", () => {
   it("should not accept more decimals than the unit shows", () => {
     const outcome = submitRuleDraft(ph, draftWith(["4,35", "5", "5,5", "6"]));
     expect(outcome.kind === "invalid" && outcome.errors[0]).toBe("Use no máximo 1 casa decimal");
+  });
+});
+
+describe("defaultRuleOf and effectiveRuleOf", () => {
+  it("should find the default rule and the rule in effect", () => {
+    const overrides = { "ph-cacl2": [4.5, 5, 5.5, 6] };
+    expect(defaultRuleOf("ph-cacl2")).toBe(ph);
+    expect(effectiveRuleOf("ph-cacl2", overrides)?.classes[0]?.interval.max).toBe(4.5);
+    expect(effectiveRuleOf("potassium", overrides)).toBe(ruleById("potassium"));
+    expect(defaultRuleOf("unknown")).toBeNull();
+    expect(effectiveRuleOf("unknown", overrides)).toBeNull();
+  });
+});
+
+describe("ruleEditorFields", () => {
+  it("should pair each bound field with its text and message", () => {
+    const fields = ruleEditorFields(ph, ["4,3", "x", "5,5", "6"], [null, "Erro", null, null]);
+    expect(fields.map((field) => [field.value, field.error])).toEqual([
+      ["4,3", undefined],
+      ["x", ["Erro"]],
+      ["5,5", undefined],
+      ["6", undefined],
+    ]);
   });
 });

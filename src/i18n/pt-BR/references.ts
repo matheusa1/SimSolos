@@ -32,7 +32,7 @@ export const references = {
   interpretation: {
     title: "Tabelas de interpretação",
     description:
-      "Valores sublinhados estão pendentes de conferência com a tabela do manual. Quando não há regra compatível, o atributo é não classificável.",
+      "Valores sublinhados estão pendentes de conferência com a tabela do manual. Os limites podem ser personalizados e ficam salvos neste navegador. Quando não há regra compatível, o atributo é não classificável.",
     methodLabel: "Método:",
     clayBandLabel: "Faixa de argila:",
     unitLabel: "Unidade:",
@@ -44,6 +44,17 @@ export const references = {
     withoutRule: "Não classificável — sem regra adotada",
   },
   editor: {
+    open: "Editar valores",
+    openLabel: "Editar valores de {rule}",
+    title: "Editar valores: {rule}",
+    description:
+      "Informe o limite superior de cada classe; a última classe não tem limite. Os valores ficam salvos neste navegador e passam a valer na interpretação do laudo.",
+    save: "Salvar",
+    cancel: "Cancelar",
+    restoreRule: "Restaurar padrão desta regra",
+    customized: "Valores personalizados",
+    restoreAll: "Restaurar todos os padrões",
+    clayBandRuleName: "{attribute} — argila {band}",
     boundLabelPrefix: "Limite superior de",
     notAscending: "Valor deve ser maior que o limite anterior",
     maxDecimalsOne: "Use no máximo 1 casa decimal",

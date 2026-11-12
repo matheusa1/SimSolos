@@ -1,4 +1,4 @@
-import { formatInterval } from "@/lib/format";
+import { fillTemplate, formatInterval } from "@/lib/format";
 import {
   applyOverrides,
   calculationRules,
@@ -37,10 +37,19 @@ function clayBandLabel(rule: InterpretationRule): string | null {
   return common.clayBands[band];
 }
 
+function ruleName(rule: InterpretationRule): string {
+  const attribute = common.attributes[rule.attribute];
+  const band = clayBandLabel(rule);
+  if (band === null) return attribute;
+  return fillTemplate(references.editor.clayBandRuleName, { attribute, band });
+}
+
 function interpretationRuleView(rule: InterpretationRule, customized: boolean): InterpretationRuleView {
   return {
     id: rule.id,
     attributeLabel: common.attributes[rule.attribute],
+    name: ruleName(rule),
+    editLabel: fillTemplate(references.editor.openLabel, { rule: ruleName(rule) }),
     methodLabel: lookup(common.methods, rule.method),
     clayBandLabel: clayBandLabel(rule),
     unitLabel: unitLabel(rule.unit),

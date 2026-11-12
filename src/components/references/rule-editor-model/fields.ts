@@ -19,3 +19,17 @@ export function ruleBoundFields(rule: InterpretationRule): RuleBoundField[] {
     unit: units[rule.unit] ?? "",
   }));
 }
+
+export type RuleEditorField = RuleBoundField & { value: string; error: string[] | undefined };
+
+/** Bound fields with the typed text and the message of each one, ready to render. */
+export function ruleEditorFields(
+  rule: InterpretationRule,
+  values: readonly string[],
+  errors: readonly (string | null)[],
+): RuleEditorField[] {
+  return ruleBoundFields(rule).map((field) => {
+    const error = errors[field.index] ?? null;
+    return { ...field, value: values[field.index] ?? "", error: error === null ? undefined : [error] };
+  });
+}

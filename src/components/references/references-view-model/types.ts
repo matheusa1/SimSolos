@@ -21,6 +21,10 @@ export type InterpretationClassRow = {
 export type InterpretationRuleView = {
   id: string;
   attributeLabel: string;
+  /** Attribute plus clay band when the rule has one; names the rule in actions and the editor. */
+  name: string;
+  /** Accessible name of the edit action ("Editar valores de …"). */
+  editLabel: string;
   methodLabel: string;
   clayBandLabel: string | null;
   unitLabel: string;

@@ -79,6 +79,8 @@ describe("interpretationRuleViews", () => {
     expect(byId(interpretationRuleViews(), "phosphorus-mehlich1-gt35lte60")).toEqual({
       id: "phosphorus-mehlich1-gt35lte60",
       attributeLabel: "Fósforo (P)",
+      name: "Fósforo (P) — argila > 35% e ≤ 60%",
+      editLabel: "Editar valores de Fósforo (P) — argila > 35% e ≤ 60%",
       methodLabel: "Mehlich-1",
       clayBandLabel: "> 35% e ≤ 60%",
       unitLabel: "mg/dm³",
