@@ -2,7 +2,7 @@ import { classifyAll, type Classification, type ClassificationRequest } from "@/
 import { computeIndicators, type IndicatorInput, type Indicators } from "@/agronomy/indicators";
 import { estimateLimingScenario } from "@/agronomy/liming";
 import type { CalculationStep } from "@/agronomy/types";
-import { interpretationRules, type ClayBandKey } from "@/reference-data";
+import type { ClayBandKey, InterpretationRule } from "@/reference-data";
 import { optionalRequest } from "./soil";
 import type { CorrectionPlan, SoilSummary } from "./types";
 
@@ -29,7 +29,11 @@ function scenarioRequests(soil: ScenarioSoil, indicators: Indicators, clayBand: 
 }
 
 /** Soil after liming plus the P and K raises; traced as scenario, after indicators, after classes. */
-export function estimateScenario(soil: SoilSummary, plan: CorrectionPlan): Scenario {
+export function estimateScenario(
+  soil: SoilSummary,
+  plan: CorrectionPlan,
+  rules: readonly InterpretationRule[],
+): Scenario {
   const limed = estimateLimingScenario(soil, plan.liming.result);
   const after: ScenarioSoil = {
     ...limed.value,
@@ -37,7 +41,7 @@ export function estimateScenario(soil: SoilSummary, plan: CorrectionPlan): Scena
     phosphorus: plan.phosphorus.result.estimatedAfter,
   };
   const indicators = computeIndicators(after);
-  const classifications = classifyAll(scenarioRequests(after, indicators.value, soil.clayBand), interpretationRules);
+  const classifications = classifyAll(scenarioRequests(after, indicators.value, soil.clayBand), rules);
   return {
     soil: after,
     indicators: indicators.value,

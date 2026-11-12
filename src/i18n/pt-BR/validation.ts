@@ -17,4 +17,6 @@ export const validation = {
   productsRequired: "Selecione ao menos {min} produto",
   productsTooMany: "Selecione no máximo {max} produtos",
   productsDuplicated: "Produto repetido na lista",
+  invalidInterpretationOverrides:
+    "Valores personalizados da tabela de interpretação inválidos. Restaure os padrões na tela de referências.",
 } as const;

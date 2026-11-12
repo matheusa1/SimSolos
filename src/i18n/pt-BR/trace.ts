@@ -54,6 +54,7 @@ export const trace = {
     "liming.notComputable": "Calagem não calculada: V% indisponível porque a CTC potencial é igual a zero.",
     "phosphorus.noNeed": "Sem necessidade: teor atual ({current}) já atinge a meta ({target}).",
     "potassium.noNeed": "Sem necessidade: teor atual ({current}) já atinge a meta ({target}).",
+    "classification.customizedRule": "{attribute} classificado com valores personalizados da tabela de interpretação.",
     "outOfTarget.attentionClass": "{attribute} classificado como {classKey}.",
     "outOfTarget.belowTarget": "V% {value}% abaixo da meta de {target}%.",
     "gypsum.criteriaNotEvaluated": "Critério de indicação não avaliado: dados da camada 20–40 cm não informados.",

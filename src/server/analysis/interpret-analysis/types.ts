@@ -76,6 +76,8 @@ export type AnalysisResult = {
   indicators: Indicators;
   classifications: Classification[];
   outOfTarget: OutOfTargetItem[];
+  /** Attributes classified with a customized interpretation rule; empty with the default table. */
+  customizedAttributes: AttributeKey[];
   targets: AnalysisTargets;
   correction: CorrectionPlan;
   scenarioIndicators: Indicators;
