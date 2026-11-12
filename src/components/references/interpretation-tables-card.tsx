@@ -12,7 +12,7 @@ import { useInterpretationTables } from "./use-interpretation-tables";
 const { interpretation, editor: editorTexts } = ptBR.references;
 
 export function InterpretationTablesCard() {
-  const { rules, hasCustomized, restoreAll, open, editor } = useInterpretationTables();
+  const { tables, hasCustomized, restoreAll, open, editor } = useInterpretationTables();
   const withoutRule = attributesWithoutRuleLabels().join(", ");
 
   return (
@@ -28,8 +28,8 @@ export function InterpretationTablesCard() {
       <CardContent className="flex flex-col gap-4">
         <RestoreAllAction visible={hasCustomized} onRestore={restoreAll} />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {rules.map((rule) => (
-            <InterpretationRuleBlock key={rule.id} rule={rule} onEdit={open} />
+          {tables.map((table) => (
+            <InterpretationRuleBlock key={table.id} table={table} onEdit={open} />
           ))}
         </div>
         <p className="flex items-start gap-2 text-sm text-muted-foreground">

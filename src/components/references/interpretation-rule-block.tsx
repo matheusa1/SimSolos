@@ -1,50 +1,41 @@
 import { Pencil, PencilLine } from "lucide-react";
-import { ClassBadge } from "@/components/shared/class-badge";
-import { PendingValue } from "@/components/shared/pending-value";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ptBR } from "@/i18n/pt-BR";
-import type { InterpretationClassRow, InterpretationRuleView } from "./references-view-model";
+import type { AttributeKey } from "@/reference-data";
+import { InterpretationMatrix } from "./interpretation-matrix";
+import type { InterpretationTableView } from "./references-view-model";
 
 const { interpretation, editor } = ptBR.references;
 
-type InterpretationRuleBlockProps = { rule: InterpretationRuleView; onEdit: (ruleId: string) => void };
+type InterpretationRuleBlockProps = { table: InterpretationTableView; onEdit: (attribute: AttributeKey) => void };
 
-export function InterpretationRuleBlock({ rule, onEdit }: InterpretationRuleBlockProps) {
-  const headingId = `interpretation-${rule.id}`;
+/** All rules of one attribute; split by clay band it takes the full width of the grid. */
+export function InterpretationRuleBlock({ table, onEdit }: InterpretationRuleBlockProps) {
+  const headingId = `interpretation-${table.id}`;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-lg border border-border p-3">
+    <section
+      aria-labelledby={headingId}
+      data-wide={table.byClayBand}
+      className="flex flex-col gap-3 rounded-lg border border-border p-3 data-[wide=true]:lg:col-span-2"
+    >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex flex-col gap-0.5">
             <h3 id={headingId} className="text-sm font-semibold">
-              {rule.attributeLabel}
+              {table.attributeLabel}
             </h3>
-            <CustomizedNote customized={rule.customized} />
+            <CustomizedNote customized={table.customized} />
           </div>
-          <EditRuleButton rule={rule} onEdit={onEdit} />
+          <EditTableButton table={table} onEdit={onEdit} />
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
-          <RuleMeta label={interpretation.methodLabel} value={rule.methodLabel} />
-          <RuleClayBand label={rule.clayBandLabel} />
-          <RuleMeta label={interpretation.unitLabel} value={rule.unitLabel} />
-          <RuleMeta label={interpretation.sourcesLabel} value={rule.sources} />
+          <RuleMeta label={interpretation.methodLabel} value={table.methodLabel} />
+          <RuleMeta label={interpretation.unitLabel} value={table.unitLabel} />
+          <RuleMeta label={interpretation.sourcesLabel} value={table.sources} />
         </dl>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{interpretation.columns.class}</TableHead>
-            <TableHead className="text-right">{interpretation.columns.interval}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rule.rows.map((row) => (
-            <InterpretationClassTableRow key={row.classKey} row={row} />
-          ))}
-        </TableBody>
-      </Table>
+      <InterpretationMatrix table={table} />
     </section>
   );
 }
@@ -59,16 +50,16 @@ function CustomizedNote({ customized }: { customized: boolean }) {
   );
 }
 
-function EditRuleButton({ rule, onEdit }: InterpretationRuleBlockProps) {
-  if (!rule.editable) return null;
-  const handleClick = () => onEdit(rule.id);
+function EditTableButton({ table, onEdit }: InterpretationRuleBlockProps) {
+  if (!table.editable) return null;
+  const handleClick = () => onEdit(table.id);
   return (
     <Button
       type="button"
       variant="outline"
       size="sm"
       aria-haspopup="dialog"
-      aria-label={rule.editLabel}
+      aria-label={table.editLabel}
       onClick={handleClick}
       className="h-10 md:h-7"
     >
@@ -84,23 +75,5 @@ function RuleMeta({ label, value }: { label: string; value: string }) {
       <dt className="font-medium text-muted-foreground">{label}</dt>
       <dd className="break-words">{value}</dd>
     </>
-  );
-}
-
-function RuleClayBand({ label }: { label: string | null }) {
-  if (label === null) return null;
-  return <RuleMeta label={interpretation.clayBandLabel} value={label} />;
-}
-
-function InterpretationClassTableRow({ row }: { row: InterpretationClassRow }) {
-  return (
-    <TableRow>
-      <TableCell className="whitespace-normal">
-        <ClassBadge classKey={row.classKey} status={row.status} />
-      </TableCell>
-      <TableCell className="text-right font-mono text-xs tabular-nums">
-        <PendingValue pending={row.pending}>{row.interval}</PendingValue>
-      </TableCell>
-    </TableRow>
   );
 }

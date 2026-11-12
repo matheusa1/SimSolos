@@ -6,7 +6,7 @@ import {
   calculationRuleRows,
   gypsumCriteriaItems,
   gypsumItems,
-  interpretationRuleViews,
+  interpretationTableViews,
   limingItems,
   mainSourceCitation,
   nutrientTargetRows,
@@ -70,59 +70,81 @@ describe("calculationRuleRows", () => {
   });
 });
 
-describe("interpretationRuleViews", () => {
-  it("should produce one block per interpretation rule", () => {
-    expect(interpretationRuleViews().map((view) => view.id)).toEqual(interpretationRules.map((rule) => rule.id));
+describe("interpretationTableViews", () => {
+  it("should produce one table per attribute, in rule order", () => {
+    expect(interpretationTableViews().map((view) => view.id)).toEqual([
+      "phCaCl2",
+      "phosphorus",
+      "potassium",
+      "calcium",
+      "magnesium",
+      "carbon",
+      "aluminum",
+      "potentialAcidity",
+      "baseSaturation",
+      "aluminumSaturation",
+      "clay",
+    ]);
   });
 
-  it("should describe a clay-band rule with method, band, unit, sources and formatted intervals", () => {
-    expect(byId(interpretationRuleViews(), "phosphorus-mehlich1-gt35lte60")).toEqual({
-      id: "phosphorus-mehlich1-gt35lte60",
+  it("should merge the phosphorus clay bands into one table with a column per band", () => {
+    const phosphorus = byId(interpretationTableViews(), "phosphorus");
+    expect(phosphorus).toMatchObject({
       attributeLabel: "Fósforo (P)",
-      name: "Fósforo (P) — argila > 35% e ≤ 60%",
-      editLabel: "Editar valores de Fósforo (P) — argila > 35% e ≤ 60%",
+      editLabel: "Editar valores de Fósforo (P)",
       methodLabel: "Mehlich-1",
-      clayBandLabel: "> 35% e ≤ 60%",
       unitLabel: "mg/dm³",
       sources: "SOUSA; LOBATO (2004)",
+      byClayBand: true,
       editable: true,
       customized: false,
-      rows: [
-        { classKey: "veryLow", status: "attention", interval: "≤ 3,0", pending: true },
-        { classKey: "low", status: "attention", interval: "> 3,0 e ≤ 5,0", pending: true },
-        { classKey: "medium", status: "adequate", interval: "> 5,0 e ≤ 8,0", pending: true },
-        { classKey: "high", status: "adequate", interval: "> 8,0 e ≤ 12,0", pending: true },
-        { classKey: "veryHigh", status: "adequate", interval: "> 12,0", pending: true },
+    });
+    expect(phosphorus.columns).toEqual([
+      { ruleId: "phosphorus-mehlich1-lte15", label: "≤ 15%" },
+      { ruleId: "phosphorus-mehlich1-gt15lte35", label: "> 15% e ≤ 35%" },
+      { ruleId: "phosphorus-mehlich1-gt35lte60", label: "> 35% e ≤ 60%" },
+      { ruleId: "phosphorus-mehlich1-gt60", label: "> 60%" },
+    ]);
+    expect(phosphorus.rows[1]).toEqual({
+      classKey: "low",
+      status: "attention",
+      cells: [
+        { interval: "> 6,0 e ≤ 12,0", pending: true },
+        { interval: "> 5,0 e ≤ 10,0", pending: true },
+        { interval: "> 3,0 e ≤ 5,0", pending: true },
+        { interval: "> 2,0 e ≤ 3,0", pending: true },
       ],
     });
   });
 
-  it("should leave the clay band empty for rules without that condition", () => {
-    const ph = byId(interpretationRuleViews(), "ph-cacl2");
+  it("should keep a single column for attributes without a clay band", () => {
+    const ph = byId(interpretationTableViews(), "phCaCl2");
     expect(ph.unitLabel).toBe("—");
-    expect(ph).toMatchObject({ attributeLabel: "pH em CaCl₂", methodLabel: "CaCl₂ 0,01 mol/L", clayBandLabel: null });
-    expect(ph.rows.map((row) => row.interval)).toEqual(["≤ 4,3", "> 4,3 e ≤ 5,0", "> 5,0 e ≤ 5,5", "> 5,5 e ≤ 6,0", "> 6,0"]);
+    expect(ph).toMatchObject({ attributeLabel: "pH em CaCl₂", methodLabel: "CaCl₂ 0,01 mol/L", byClayBand: false });
+    expect(ph.columns).toEqual([{ ruleId: "ph-cacl2", label: null }]);
+    expect(ph.rows.map((row) => row.cells[0]?.interval)).toEqual([
+      "≤ 4,3",
+      "> 4,3 e ≤ 5,0",
+      "> 5,0 e ≤ 5,5",
+      "> 5,5 e ≤ 6,0",
+      "> 6,0",
+    ]);
   });
 
-  it("should label each phosphorus clay band", () => {
-    const bands = interpretationRuleViews()
-      .filter((view) => view.id.startsWith("phosphorus-"))
-      .map((view) => view.clayBandLabel);
-    expect(bands).toEqual(["≤ 15%", "> 15% e ≤ 35%", "> 35% e ≤ 60%", "> 60%"]);
+  it("should not offer editing for the clay table", () => {
+    expect(byId(interpretationTableViews(), "clay").editable).toBe(false);
   });
 
-  it("should not offer editing for the clay rule", () => {
-    expect(byId(interpretationRuleViews(), "clay").editable).toBe(false);
-  });
-
-  it("should show customized bounds without the pending mark", () => {
-    const views = interpretationRuleViews({ "ph-cacl2": [4.5, 5, 5.5, 6] });
-    const ph = byId(views, "ph-cacl2");
+  it("should show customized bounds without the pending mark, column by column", () => {
+    const views = interpretationTableViews({ "ph-cacl2": [4.5, 5, 5.5, 6], "phosphorus-mehlich1-gt60": [2, 3, 4, 7] });
+    const ph = byId(views, "phCaCl2");
     expect(ph.customized).toBe(true);
-    expect(ph.rows.map((row) => row.interval)).toEqual(["≤ 4,5", "> 4,5 e ≤ 5,0", "> 5,0 e ≤ 5,5", "> 5,5 e ≤ 6,0", "> 6,0"]);
-    expect(ph.rows.every((row) => !row.pending)).toBe(true);
-    expect(byId(views, "potassium")).toMatchObject({ customized: false });
-    expect(byId(views, "potassium").rows.every((row) => row.pending)).toBe(true);
+    expect(ph.rows[0]?.cells[0]).toEqual({ interval: "≤ 4,5", pending: false });
+    const phosphorus = byId(views, "phosphorus");
+    expect(phosphorus.customized).toBe(true);
+    expect(phosphorus.rows[4]?.cells.map((cell) => cell.pending)).toEqual([true, true, true, false]);
+    expect(phosphorus.rows[4]?.cells[3]?.interval).toBe("> 7,0");
+    expect(byId(views, "potassium").customized).toBe(false);
   });
 });
 

@@ -3,8 +3,6 @@ import { applyOverrides, interpretationRules } from "@/reference-data";
 import { ptBR } from "@/i18n/pt-BR";
 import {
   createRuleDraft,
-  defaultRuleOf,
-  effectiveRuleOf,
   ruleBoundFields,
   ruleEditorFields,
   setDraftValue,
@@ -84,17 +82,6 @@ describe("submitRuleDraft", () => {
   it("should not accept more decimals than the unit shows", () => {
     const outcome = submitRuleDraft(ph, draftWith(["4,35", "5", "5,5", "6"]));
     expect(outcome.kind === "invalid" && outcome.errors[0]).toBe("Use no máximo 1 casa decimal");
-  });
-});
-
-describe("defaultRuleOf and effectiveRuleOf", () => {
-  it("should find the default rule and the rule in effect", () => {
-    const overrides = { "ph-cacl2": [4.5, 5, 5.5, 6] };
-    expect(defaultRuleOf("ph-cacl2")).toBe(ph);
-    expect(effectiveRuleOf("ph-cacl2", overrides)?.classes[0]?.interval.max).toBe(4.5);
-    expect(effectiveRuleOf("potassium", overrides)).toBe(ruleById("potassium"));
-    expect(defaultRuleOf("unknown")).toBeNull();
-    expect(effectiveRuleOf("unknown", overrides)).toBeNull();
   });
 });
 
