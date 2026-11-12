@@ -47,6 +47,13 @@ export const references = {
     },
     withoutRule: "Não classificável — sem regra adotada",
   },
+  editor: {
+    boundLabelPrefix: "Limite superior de",
+    notAscending: "Valor deve ser maior que o limite anterior",
+    maxDecimalsOne: "Use no máximo 1 casa decimal",
+    maxDecimalsMany: "Use no máximo {places} casas decimais",
+    integerOnly: "Use um número inteiro",
+  },
   parameters: {
     title: "Parâmetros e produtos",
     note: "Valores padrão editáveis em cada cálculo; nada é persistido.",
