@@ -13,3 +13,14 @@ export type {
 } from "./parameters";
 export { findProduct, products } from "./products";
 export { calculationRules } from "./calculation-rules";
+export {
+  applyOverrides,
+  boundLimitsOf,
+  findBoundsIssues,
+  isEditableRule,
+  isWithinLimits,
+  sameBounds,
+  sanitizeOverrides,
+  upperBoundsOf,
+} from "./interpretation-overrides";
+export type { BoundLimits, BoundsIssue, BoundsIssueKind, InterpretationOverrides } from "./interpretation-overrides";
