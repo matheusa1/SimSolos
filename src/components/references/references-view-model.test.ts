@@ -11,7 +11,6 @@ import {
   mainSourceCitation,
   nutrientTargetRows,
   productTables,
-  reviewState,
   shortCitations,
 } from "./references-view-model";
 
@@ -21,12 +20,7 @@ const byId = <T extends { id: string }>(items: readonly T[], id: string): T => {
   return item;
 };
 
-describe("reviewState and citations", () => {
-  it("should map the review flag to pending or stoichiometric", () => {
-    expect(reviewState(true)).toBe("pending");
-    expect(reviewState(false)).toBe("stoichiometric");
-  });
-
+describe("citations", () => {
   it("should join short citations with semicolons", () => {
     expect(shortCitations(["teixeira-2017", "pauletti-motta-2019"])).toBe("TEIXEIRA et al. (2017); PAULETTI; MOTTA (2019)");
   });
@@ -55,7 +49,7 @@ describe("calculationRuleRows", () => {
       label: "Soma de bases (SB)",
       formula: "SB = Ca²⁺ + Mg²⁺ + K⁺",
       sources: "TEIXEIRA et al. (2017); PAULETTI; MOTTA (2019)",
-      review: "stoichiometric",
+      pending: false,
       assumption: null,
     });
   });
@@ -64,7 +58,7 @@ describe("calculationRuleRows", () => {
     expect(byId(calculationRuleRows(), "limingRequirement")).toMatchObject({
       label: "Necessidade de calagem",
       sources: "PAULETTI; MOTTA (2019)",
-      review: "pending",
+      pending: true,
       assumption: null,
     });
   });
@@ -89,13 +83,14 @@ describe("interpretationRuleViews", () => {
       clayBandLabel: "> 35% e ≤ 60%",
       unitLabel: "mg/dm³",
       sources: "SOUSA; LOBATO (2004)",
-      review: "pending",
+      editable: true,
+      customized: false,
       rows: [
-        { classKey: "veryLow", status: "attention", interval: "≤ 3,0" },
-        { classKey: "low", status: "attention", interval: "> 3,0 e ≤ 5,0" },
-        { classKey: "medium", status: "adequate", interval: "> 5,0 e ≤ 8,0" },
-        { classKey: "high", status: "adequate", interval: "> 8,0 e ≤ 12,0" },
-        { classKey: "veryHigh", status: "adequate", interval: "> 12,0" },
+        { classKey: "veryLow", status: "attention", interval: "≤ 3,0", pending: true },
+        { classKey: "low", status: "attention", interval: "> 3,0 e ≤ 5,0", pending: true },
+        { classKey: "medium", status: "adequate", interval: "> 5,0 e ≤ 8,0", pending: true },
+        { classKey: "high", status: "adequate", interval: "> 8,0 e ≤ 12,0", pending: true },
+        { classKey: "veryHigh", status: "adequate", interval: "> 12,0", pending: true },
       ],
     });
   });
@@ -112,6 +107,20 @@ describe("interpretationRuleViews", () => {
       .filter((view) => view.id.startsWith("phosphorus-"))
       .map((view) => view.clayBandLabel);
     expect(bands).toEqual(["≤ 15%", "> 15% e ≤ 35%", "> 35% e ≤ 60%", "> 60%"]);
+  });
+
+  it("should not offer editing for the clay rule", () => {
+    expect(byId(interpretationRuleViews(), "clay").editable).toBe(false);
+  });
+
+  it("should show customized bounds without the pending mark", () => {
+    const views = interpretationRuleViews({ "ph-cacl2": [4.5, 5, 5.5, 6] });
+    const ph = byId(views, "ph-cacl2");
+    expect(ph.customized).toBe(true);
+    expect(ph.rows.map((row) => row.interval)).toEqual(["≤ 4,5", "> 4,5 e ≤ 5,0", "> 5,0 e ≤ 5,5", "> 5,5 e ≤ 6,0", "> 6,0"]);
+    expect(ph.rows.every((row) => !row.pending)).toBe(true);
+    expect(byId(views, "potassium")).toMatchObject({ customized: false });
+    expect(byId(views, "potassium").rows.every((row) => row.pending)).toBe(true);
   });
 });
 

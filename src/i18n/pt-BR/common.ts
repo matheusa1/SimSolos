@@ -10,6 +10,10 @@ export const common = {
     simulations: "Simulações",
     references: "Referências e limitações",
   },
+  pendingReview: {
+    tooltip: "Valor pendente de conferência",
+    srText: "pendente de conferência",
+  },
   units: {
     "cmolc/dm3": "cmolc/dm³",
     "mg/dm3": "mg/dm³",

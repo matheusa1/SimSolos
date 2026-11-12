@@ -1,7 +1,7 @@
 export { gypsumCriteriaItems, gypsumItems, limingItems, nutrientTargetRows } from "./parameters";
 export { productTables } from "./products";
 export { attributesWithoutRuleLabels, calculationRuleRows, interpretationRuleViews } from "./rules";
-export { bibliography, MAIN_SOURCE_ID, mainSourceCitation, reviewState, shortCitations } from "./shared";
+export { bibliography, MAIN_SOURCE_ID, mainSourceCitation, shortCitations } from "./shared";
 export type {
   CalculationRuleRow,
   InterpretationClassRow,
@@ -9,5 +9,4 @@ export type {
   LabeledValue,
   NutrientTargetRow,
   ProductTable,
-  ReviewState,
 } from "./types";

@@ -1,12 +1,15 @@
 import { formatInterval } from "@/lib/format";
 import {
+  applyOverrides,
   calculationRules,
   interpretationRules,
+  isEditableRule,
   type AttributeKey,
   type CalculationRule,
+  type InterpretationOverrides,
   type InterpretationRule,
 } from "@/reference-data";
-import { common, lookup, references, reviewState, shortCitations, trace, unitLabel } from "./shared";
+import { common, lookup, references, shortCitations, trace, unitLabel } from "./shared";
 import type { CalculationRuleRow, InterpretationRuleView } from "./types";
 
 /** Input attributes the app accepts but for which no interpretation rule was adopted. */
@@ -23,7 +26,7 @@ export function calculationRuleRows(rules: readonly CalculationRule[] = calculat
     label: references.calculationRules[rule.id],
     formula: rule.formula,
     sources: shortCitations(rule.sourceIds),
-    review: reviewState(rule.needsReview),
+    pending: rule.needsReview,
     assumption: assumptionText(rule.assumptionKey),
   }));
 }
@@ -34,23 +37,31 @@ function clayBandLabel(rule: InterpretationRule): string | null {
   return common.clayBands[band];
 }
 
-export function interpretationRuleViews(
-  rules: readonly InterpretationRule[] = interpretationRules,
-): InterpretationRuleView[] {
-  return rules.map((rule) => ({
+function interpretationRuleView(rule: InterpretationRule, customized: boolean): InterpretationRuleView {
+  return {
     id: rule.id,
     attributeLabel: common.attributes[rule.attribute],
     methodLabel: lookup(common.methods, rule.method),
     clayBandLabel: clayBandLabel(rule),
     unitLabel: unitLabel(rule.unit),
     sources: shortCitations(rule.sourceIds),
-    review: reviewState(rule.needsReview),
+    editable: isEditableRule(rule),
+    customized,
     rows: rule.classes.map((cls) => ({
       classKey: cls.classKey,
       status: cls.status,
       interval: formatInterval(cls.interval, rule.unit),
+      pending: rule.needsReview && !customized,
     })),
-  }));
+  };
+}
+
+/** Blocks of the rules in effect: defaults with the browser's customized bounds applied. */
+export function interpretationRuleViews(
+  overrides: InterpretationOverrides = {},
+  rules: readonly InterpretationRule[] = interpretationRules,
+): InterpretationRuleView[] {
+  return applyOverrides(rules, overrides).map((rule) => interpretationRuleView(rule, overrides[rule.id] !== undefined));
 }
 
 export function attributesWithoutRuleLabels(rules: readonly InterpretationRule[] = interpretationRules): string[] {

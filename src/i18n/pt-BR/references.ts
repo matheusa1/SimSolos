@@ -3,18 +3,14 @@ export const references = {
   title: "Referências e limitações",
   description:
     "Cada regra de interpretação registra os limites numéricos, o atributo, a unidade, o método analítico, as condições adicionais e a referência bibliográfica.",
-  review: {
-    pending: "Pendente de conferência",
-    stoichiometric: "Estequiométrica",
-  },
   calculation: {
     title: "Regras de cálculo adotadas",
     mainReferencePrefix: "Referência principal: ",
+    pendingLegend: "Fórmulas sublinhadas estão pendentes de conferência com a fonte.",
     columns: {
       rule: "Regra",
       formula: "Fórmula ou critério",
       sources: "Fonte",
-      review: "Conferência",
     },
   },
   calculationRules: {
@@ -36,7 +32,7 @@ export const references = {
   interpretation: {
     title: "Tabelas de interpretação",
     description:
-      "Valores provisórios marcados para conferência com a tabela do manual. Quando não há regra compatível, o atributo é não classificável.",
+      "Valores sublinhados estão pendentes de conferência com a tabela do manual. Quando não há regra compatível, o atributo é não classificável.",
     methodLabel: "Método:",
     clayBandLabel: "Faixa de argila:",
     unitLabel: "Unidade:",
@@ -56,7 +52,7 @@ export const references = {
   },
   parameters: {
     title: "Parâmetros e produtos",
-    note: "Valores padrão editáveis em cada cálculo; nada é persistido.",
+    note: "Valores padrão editáveis em cada cálculo; essas alterações não ficam salvas.",
     liming: {
       title: "Calagem",
       referenceDepth: "Camada de referência",

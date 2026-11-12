@@ -1,8 +1,8 @@
 import { ClassBadge } from "@/components/shared/class-badge";
+import { PendingValue } from "@/components/shared/pending-value";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ptBR } from "@/i18n/pt-BR";
 import type { InterpretationClassRow, InterpretationRuleView } from "./references-view-model";
-import { ReviewBadge } from "./review-badge";
 
 const { interpretation } = ptBR.references;
 
@@ -16,7 +16,6 @@ export function InterpretationRuleBlock({ rule }: { rule: InterpretationRuleView
           <h3 id={headingId} className="text-sm font-semibold">
             {rule.attributeLabel}
           </h3>
-          <ReviewBadge state={rule.review} />
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
           <RuleMeta label={interpretation.methodLabel} value={rule.methodLabel} />
@@ -62,7 +61,9 @@ function InterpretationClassTableRow({ row }: { row: InterpretationClassRow }) {
       <TableCell className="whitespace-normal">
         <ClassBadge classKey={row.classKey} status={row.status} />
       </TableCell>
-      <TableCell className="text-right font-mono text-xs tabular-nums">{row.interval}</TableCell>
+      <TableCell className="text-right font-mono text-xs tabular-nums">
+        <PendingValue pending={row.pending}>{row.interval}</PendingValue>
+      </TableCell>
     </TableRow>
   );
 }

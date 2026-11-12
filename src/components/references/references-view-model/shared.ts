@@ -1,16 +1,10 @@
 import type { Unit } from "@/agronomy/types";
 import { ptBR } from "@/i18n/pt-BR";
 import { sources, type SourceId } from "@/reference-data";
-import type { ReviewState } from "./types";
 
 export const { common, references, trace } = ptBR;
 
 export const MAIN_SOURCE_ID: SourceId = "pauletti-motta-2019";
-
-export function reviewState(needsReview: boolean): ReviewState {
-  if (needsReview) return "pending";
-  return "stoichiometric";
-}
 
 export function shortCitations(sourceIds: readonly SourceId[]): string {
   return sourceIds.map((id) => sources[id].shortCitation).join("; ");

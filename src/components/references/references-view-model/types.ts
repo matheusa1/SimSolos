@@ -1,13 +1,12 @@
 import type { ClassStatus, ProductKind } from "@/reference-data";
 
-export type ReviewState = "pending" | "stoichiometric";
-
 export type CalculationRuleRow = {
   id: string;
   label: string;
   formula: string;
   sources: string;
-  review: ReviewState;
+  /** Formula still to be checked against the source. */
+  pending: boolean;
   assumption: string | null;
 };
 
@@ -15,6 +14,8 @@ export type InterpretationClassRow = {
   classKey: string;
   status: ClassStatus;
   interval: string;
+  /** Default value still to be checked against the source; customized values are the user's own. */
+  pending: boolean;
 };
 
 export type InterpretationRuleView = {
@@ -24,7 +25,8 @@ export type InterpretationRuleView = {
   clayBandLabel: string | null;
   unitLabel: string;
   sources: string;
-  review: ReviewState;
+  editable: boolean;
+  customized: boolean;
   rows: InterpretationClassRow[];
 };
 
