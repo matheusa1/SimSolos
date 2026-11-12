@@ -18,7 +18,6 @@ import {
 } from "./results-view-model";
 
 const mockInput = {
-  clayBand: "gt35lte60",
   clayPercent: "42",
   sandPercent: "28",
   siltPercent: "30",
@@ -74,7 +73,7 @@ describe("labels and search text", () => {
   });
 
   it("should describe the informed clay band", () => {
-    expect(clayBandText("gt35lte60")).toBe("Faixa de argila informada: > 35% e ≤ 60%");
+    expect(clayBandText("gt35lte60")).toBe("Faixa de argila (pelo teor informado): > 35% e ≤ 60%");
   });
 });
 

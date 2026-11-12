@@ -3,7 +3,7 @@ import { analysisInputSchema } from "@/server/schemas/analysis";
 import {
   ANALYSIS_FIELDS,
   analysisFieldSpecs,
-  clayBandOptions,
+  clayPercentHint,
   initialAnalysisValues,
   potassiumUnitOptions,
   setAnalysisField,
@@ -44,7 +44,7 @@ describe("toRawInput", () => {
   it("is accepted by the server schema when the report is filled", () => {
     const filled = {
       ...initialAnalysisValues(),
-      clayBand: "gt15lte35",
+      clayPercent: "30",
       phosphorus: "8",
       carbon: "20",
       phCaCl2: "4,8",
@@ -68,7 +68,7 @@ describe("field specs", () => {
       .filter((spec) => spec.required)
       .map((spec) => spec.name);
     expect(required).toEqual([
-      "clayBand",
+      "clayPercent",
       "phosphorus",
       "carbon",
       "phCaCl2",
@@ -80,8 +80,16 @@ describe("field specs", () => {
     ]);
   });
 
-  it("offers the clay bands and both potassium units", () => {
-    expect(clayBandOptions().map((option) => option.value)).toEqual(["lte15", "gt15lte35", "gt35lte60", "gt60"]);
+  it("shows the clay band derived from the typed clay content", () => {
+    const clay = (value: string) => analysisFieldSpecs(value).find((spec) => spec.name === "clayPercent")?.hint;
+    expect(clay("42")).toBe("Faixa de argila: > 35% e ≤ 60%");
+    expect(clay("35")).toBe("Faixa de argila: > 15% e ≤ 35%");
+    expect(clay("")).toBe(clayPercentHint(""));
+    expect(clay("abc")).toBe("Define a faixa de argila usada no fósforo e nas metas de P e K");
+    expect(clay("101")).toBe("Define a faixa de argila usada no fósforo e nas metas de P e K");
+  });
+
+  it("offers both potassium units", () => {
     expect(potassiumUnitOptions()).toEqual([
       { value: "cmolc/dm3", label: "cmolc/dm³" },
       { value: "mg/dm3", label: "mg/dm³" },

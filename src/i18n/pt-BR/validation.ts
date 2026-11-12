@@ -7,11 +7,9 @@ export const validation = {
   mustBeAtMost: "Valor deve ser menor ou igual a {max}",
   invalidOption: "Opção inválida",
   invalidInput: "Dados inválidos",
-  clayBandRequired: "Selecione a faixa de argila",
   calciumMagnesiumTwoOfThree: "Informe ao menos dois entre cálcio, magnésio e cálcio + magnésio",
   calciumMagnesiumInconsistent:
     "Cálcio + magnésio informado ({informed}) difere de Ca + Mg ({computed}) acima da tolerância de {tolerance} cmolc/dm³",
-  clayOutOfBand: "Teor de argila fora da faixa selecionada",
   textureSumExceeded: "Argila + areia + silte não pode passar de 100%",
   unknownProduct: "Produto desconhecido",
   productsRequired: "Selecione ao menos {min} produto",

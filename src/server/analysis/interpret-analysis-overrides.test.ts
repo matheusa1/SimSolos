@@ -3,7 +3,7 @@ import { ptBR } from "@/i18n/pt-BR";
 import { interpretAnalysis, type AnalysisResult } from "./interpret-analysis";
 
 const input = {
-  clayBand: "gt35lte60",
+  clayPercent: "45",
   phosphorus: "4",
   carbon: "18",
   phCaCl2: "4,6",

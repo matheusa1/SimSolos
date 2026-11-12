@@ -40,7 +40,7 @@ export function AnalysisForm({ view, inputSummaryRef, configSummaryRef }: Analys
           className="flex flex-col gap-6"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {analysisFieldSpecs().map((spec) => (
+            {analysisFieldSpecs(view.values.clayPercent).map((spec) => (
               <AnalysisField
                 key={spec.name}
                 idPrefix="analysis"
