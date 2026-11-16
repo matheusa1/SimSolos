@@ -3,7 +3,6 @@ import { analysisInputSchema, correctionConfigSchema } from "./analysis";
 import { parseInput } from "./parse";
 
 const validForm = {
-  clayBand: "gt15lte35",
   clayPercent: "30",
   sandPercent: "40",
   siltPercent: "30",
@@ -51,25 +50,17 @@ describe("analysisInputSchema", () => {
     });
   });
 
-  it("should accept a form without the optional texture fields", () => {
-    const result = parseInput(analysisInputSchema, {
-      ...validForm,
-      clayPercent: "",
-      sandPercent: undefined,
-      siltPercent: null,
-    });
+  it("should accept a form without sand and silt", () => {
+    const result = parseInput(analysisInputSchema, { ...validForm, sandPercent: undefined, siltPercent: null });
     expect(result.ok).toBe(true);
   });
 
-  it("should ask to select the clay band when missing", () => {
-    expect(errorsOf({ ...validForm, clayBand: "" })).toEqual({ clayBand: ["Selecione a faixa de argila"] });
+  it("should ignore a clay band sent by an older client", () => {
+    const result = parseInput(analysisInputSchema, { ...validForm, clayBand: "gt60" });
+    expect(result.ok && result.data.clayBand).toBe("gt15lte35");
   });
 
-  it("should reject an unknown clay band", () => {
-    expect(errorsOf({ ...validForm, clayBand: "gt99" })).toEqual({ clayBand: ["Opção inválida"] });
-  });
-
-  it.each(["phosphorus", "carbon", "phCaCl2", "aluminum", "potentialAcidity", "potassium", "targetBaseSaturation"])(
+  it.each(["clayPercent", "phosphorus", "carbon", "phCaCl2", "aluminum", "potentialAcidity", "potassium", "targetBaseSaturation"])(
     "should require %s",
     (field) => {
       expect(errorsOf({ ...validForm, [field]: "" })).toEqual({ [field]: ["Campo obrigatório"] });
@@ -102,7 +93,10 @@ describe("analysisInputSchema", () => {
   });
 
   it("should reject percentages above 100", () => {
-    expect(errorsOf({ ...validForm, clayPercent: "", sandPercent: "101" })).toEqual({
+    expect(errorsOf({ ...validForm, clayPercent: "101", sandPercent: "", siltPercent: "" })).toEqual({
+      clayPercent: ["Valor deve ser menor ou igual a 100"],
+    });
+    expect(errorsOf({ ...validForm, sandPercent: "101" })).toEqual({
       sandPercent: ["Valor deve ser menor ou igual a 100"],
     });
     expect(errorsOf({ ...validForm, targetBaseSaturation: "100,1" })).toEqual({
@@ -168,23 +162,24 @@ describe("analysisInputSchema", () => {
     });
   });
 
-  describe("clay percent against the selected band", () => {
+  describe("clay band derived from the clay content", () => {
     const texture = { sandPercent: "", siltPercent: "" };
+    const bandOf = (clayPercent: string) => {
+      const result = parseInput(analysisInputSchema, { ...validForm, ...texture, clayPercent });
+      return result.ok ? result.data.clayBand : null;
+    };
 
-    it("should accept the upper boundary of the band", () => {
-      expect(errorsOf({ ...validForm, ...texture, clayPercent: "35" })).toEqual({});
-    });
-
-    it("should reject a value just above the band", () => {
-      expect(errorsOf({ ...validForm, ...texture, clayPercent: "35,1" })).toEqual({
-        clayPercent: ["Teor de argila fora da faixa selecionada"],
-      });
-    });
-
-    it("should reject the lower boundary, which belongs to the previous band", () => {
-      expect(errorsOf({ ...validForm, ...texture, clayPercent: "15" })).toEqual({
-        clayPercent: ["Teor de argila fora da faixa selecionada"],
-      });
+    it.each([
+      ["0", "lte15"],
+      ["15", "lte15"],
+      ["15,1", "gt15lte35"],
+      ["35", "gt15lte35"],
+      ["35,1", "gt35lte60"],
+      ["60", "gt35lte60"],
+      ["60,1", "gt60"],
+      ["100", "gt60"],
+    ])("should place %s%% of clay in band %s", (clayPercent, band) => {
+      expect(bandOf(clayPercent)).toBe(band);
     });
   });
 

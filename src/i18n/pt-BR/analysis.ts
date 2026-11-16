@@ -7,9 +7,9 @@ export const analysis = {
     title: "Dados do laudo",
     hint: "Cada campo exibe a unidade esperada. Areia e silte são opcionais.",
     fields: {
-      clayBand: "Faixa de argila",
       clayPercent: "Teor de argila",
-      clayPercentHint: "Se informado, deve pertencer à faixa selecionada",
+      clayPercentHint: "Define a faixa de argila usada no fósforo e nas metas de P e K",
+      clayBandDerived: "Faixa de argila: {band}",
       sandPercent: "Areia",
       siltPercent: "Silte",
       optionalHint: "Opcional",
@@ -88,7 +88,9 @@ export const analysis = {
       searchPlaceholder: "Ex.: fósforo",
       searchHint: "Filtro aplicado sobre a tabela de resultados.",
       empty: "Nenhum atributo encontrado",
-      clayBand: "Faixa de argila informada: {band}",
+      clayBand: "Faixa de argila (pelo teor informado): {band}",
+      customized: "Interpretação feita com valores personalizados em: {attributes}.",
+      customizedLink: "Ver ou restaurar na tela de referências",
       columns: {
         attribute: "Atributo",
         value: "Valor",

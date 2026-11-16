@@ -1,14 +1,15 @@
 import { ptBR } from "@/i18n/pt-BR";
-import { formatNumber } from "@/lib/format";
-import { clayBands, parameters } from "@/reference-data";
+import { clayBandOf } from "@/agronomy/classification";
+import { fillTemplate, formatNumber } from "@/lib/format";
+import { parameters } from "@/reference-data";
 import { potassiumUnits } from "@/server/schemas/analysis";
+import { bounds, numberField } from "@/server/schemas/fields";
 
 const { common, analysis } = ptBR;
 const labels = analysis.form.fields;
 const units = common.units;
 
 export const ANALYSIS_FIELDS = [
-  "clayBand",
   "clayPercent",
   "sandPercent",
   "siltPercent",
@@ -65,20 +66,25 @@ export function toRawInput(values: AnalysisFormValues): Record<AnalysisFieldName
   return { ...values };
 }
 
-export function clayBandOptions(): SelectOption[] {
-  return clayBands.map((band) => ({ value: band.key, label: common.clayBands[band.key] }));
+const clayPercentSchema = numberField(bounds.percent);
+
+/** Clay band that follows from the typed clay content, or the field's purpose while it is not a valid %. */
+export function clayPercentHint(clayPercent: string): string {
+  const parsed = clayPercentSchema.safeParse(clayPercent);
+  const band = parsed.success ? clayBandOf(parsed.data) : null;
+  if (band === null) return labels.clayPercentHint;
+  return fillTemplate(labels.clayBandDerived, { band: common.clayBands[band] });
 }
 
 export function potassiumUnitOptions(): SelectOption[] {
   return potassiumUnits.map((unit) => ({ value: unit, label: units[unit] }));
 }
 
-/** Fields of the report card, in display order. */
-export function analysisFieldSpecs(): AnalysisFieldSpec[] {
+/** Fields of the report card, in display order; the clay hint follows the typed clay content. */
+export function analysisFieldSpecs(clayPercent = ""): AnalysisFieldSpec[] {
   const cmolc = units["cmolc/dm3"];
   return [
-    { kind: "select", name: "clayBand", label: labels.clayBand, options: clayBandOptions(), required: true },
-    { kind: "number", name: "clayPercent", label: labels.clayPercent, unit: units.percent, hint: labels.clayPercentHint, required: false },
+    { kind: "number", name: "clayPercent", label: labels.clayPercent, unit: units.percent, hint: clayPercentHint(clayPercent), required: true },
     { kind: "number", name: "sandPercent", label: labels.sandPercent, unit: units.percent, hint: labels.optionalHint, required: false },
     { kind: "number", name: "siltPercent", label: labels.siltPercent, unit: units.percent, hint: labels.optionalHint, required: false },
     { kind: "number", name: "phosphorus", label: labels.phosphorus, unit: units["mg/dm3"], hint: labels.phosphorusHint, required: true },

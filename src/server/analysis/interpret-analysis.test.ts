@@ -5,7 +5,6 @@ import { fillTemplate } from "@/server/schemas/messages";
 import { interpretAnalysis, type AnalysisResult } from "./interpret-analysis";
 
 const mockInput = {
-  clayBand: "gt35lte60",
   clayPercent: "42",
   sandPercent: "28",
   siltPercent: "30",
@@ -113,10 +112,11 @@ describe("interpretAnalysis — interpretation", () => {
     expect(soil).toMatchObject({ clayBand: "gt35lte60", clayPercent: 42, sandPercent: 28, siltPercent: 30 });
   });
 
-  it("should omit texture fractions that were not informed", () => {
-    const { soil } = resultOf({ ...mockInput, clayPercent: "", sandPercent: "", siltPercent: "" });
-    expect(Object.keys(soil)).not.toContain("clayPercent");
+  it("should omit sand and silt when they were not informed", () => {
+    const { soil } = resultOf({ ...mockInput, sandPercent: "", siltPercent: "" });
+    expect(soil.clayPercent).toBe(42);
     expect(Object.keys(soil)).not.toContain("sandPercent");
+    expect(Object.keys(soil)).not.toContain("siltPercent");
   });
 
   it("should classify every informed attribute, leaving sand and silt not classifiable", () => {
@@ -142,11 +142,12 @@ describe("interpretAnalysis — interpretation", () => {
     expect(byAttribute.get("silt")?.classifiable).toBe(false);
   });
 
-  it("should skip texture classifications that were not informed", () => {
-    const { classifications } = resultOf({ ...mockInput, clayPercent: "", sandPercent: "", siltPercent: "" });
+  it("should skip sand and silt classifications when they were not informed", () => {
+    const { classifications } = resultOf({ ...mockInput, sandPercent: "", siltPercent: "" });
     const attributes = classifications.map((item) => item.attribute);
-    expect(attributes).not.toContain("clay");
+    expect(attributes).toContain("clay");
     expect(attributes).not.toContain("sand");
+    expect(attributes).not.toContain("silt");
   });
 
   it("should list base saturation below target first among out-of-target items", () => {

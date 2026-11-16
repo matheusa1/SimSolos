@@ -3,18 +3,14 @@ export const references = {
   title: "Referências e limitações",
   description:
     "Cada regra de interpretação registra os limites numéricos, o atributo, a unidade, o método analítico, as condições adicionais e a referência bibliográfica.",
-  review: {
-    pending: "Pendente de conferência",
-    stoichiometric: "Estequiométrica",
-  },
   calculation: {
     title: "Regras de cálculo adotadas",
     mainReferencePrefix: "Referência principal: ",
+    pendingLegend: "Fórmulas sublinhadas estão pendentes de conferência com a fonte.",
     columns: {
       rule: "Regra",
       formula: "Fórmula ou critério",
       sources: "Fonte",
-      review: "Conferência",
     },
   },
   calculationRules: {
@@ -36,20 +32,38 @@ export const references = {
   interpretation: {
     title: "Tabelas de interpretação",
     description:
-      "Valores provisórios marcados para conferência com a tabela do manual. Quando não há regra compatível, o atributo é não classificável.",
+      "Valores sublinhados estão pendentes de conferência com a tabela do manual. Os limites podem ser personalizados e ficam salvos neste navegador. Quando não há regra compatível, o atributo é não classificável.",
     methodLabel: "Método:",
-    clayBandLabel: "Faixa de argila:",
     unitLabel: "Unidade:",
     sourcesLabel: "Fonte:",
     columns: {
       class: "Classe",
       interval: "Faixa",
+      clayBand: "Faixa de argila",
     },
     withoutRule: "Não classificável — sem regra adotada",
   },
+  editor: {
+    open: "Editar valores",
+    openLabel: "Editar valores de {rule}",
+    title: "Editar valores: {rule}",
+    description:
+      "Informe o limite superior de cada classe; a última classe não tem limite. Os valores ficam salvos neste navegador e passam a valer na interpretação do laudo.",
+    save: "Salvar",
+    cancel: "Cancelar",
+    restoreRule: "Restaurar padrão desta tabela",
+    customized: "Valores personalizados",
+    restoreAll: "Restaurar todos os padrões",
+    clayBandGroup: "Argila",
+    boundLabelPrefix: "Limite superior de",
+    notAscending: "Valor deve ser maior que o limite anterior",
+    maxDecimalsOne: "Use no máximo 1 casa decimal",
+    maxDecimalsMany: "Use no máximo {places} casas decimais",
+    integerOnly: "Use um número inteiro",
+  },
   parameters: {
     title: "Parâmetros e produtos",
-    note: "Valores padrão editáveis em cada cálculo; nada é persistido.",
+    note: "Valores padrão editáveis em cada cálculo; essas alterações não ficam salvas.",
     liming: {
       title: "Calagem",
       referenceDepth: "Camada de referência",

@@ -1,13 +1,15 @@
 export { gypsumCriteriaItems, gypsumItems, limingItems, nutrientTargetRows } from "./parameters";
 export { productTables } from "./products";
-export { attributesWithoutRuleLabels, calculationRuleRows, interpretationRuleViews } from "./rules";
-export { bibliography, MAIN_SOURCE_ID, mainSourceCitation, reviewState, shortCitations } from "./shared";
+export { attributesWithoutRuleLabels, calculationRuleRows } from "./rules";
+export { interpretationTableViews } from "./interpretation-tables";
+export { bibliography, MAIN_SOURCE_ID, mainSourceCitation, shortCitations } from "./shared";
 export type {
   CalculationRuleRow,
+  InterpretationCell,
   InterpretationClassRow,
-  InterpretationRuleView,
+  InterpretationColumn,
+  InterpretationTableView,
   LabeledValue,
   NutrientTargetRow,
   ProductTable,
-  ReviewState,
 } from "./types";

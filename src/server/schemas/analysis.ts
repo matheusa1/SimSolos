@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { clayBandOf } from "@/agronomy/classification";
 import { ptBR } from "@/i18n/pt-BR";
-import { clayBands, type ClayBandKey } from "@/reference-data";
+import type { ClayBandKey } from "@/reference-data";
 import { bounds, enumField, numberField, optionalNumberField } from "./fields";
 import { limeProductParamsSchema, phosphorusSourceParamsSchema, potassiumSourceParamsSchema } from "./products";
 
@@ -10,7 +10,13 @@ const messages = ptBR.validation;
 /** Clay + sand + silt may exceed 100 by rounding in the lab report, up to this limit. */
 export const TEXTURE_SUM_LIMIT_PERCENT = 100.5;
 
-const clayBandKeys = clayBands.map((band) => band.key) as [ClayBandKey, ...ClayBandKey[]];
+/** The clay band follows from the clay content; the bands cover 0–100% without gaps. */
+function clayBandFromPercent(clayPercent: number): ClayBandKey {
+  const band = clayBandOf(clayPercent);
+  if (band === null) throw new Error(`No clay band for ${clayPercent}%`);
+  return band;
+}
+
 export const potassiumUnits = ["cmolc/dm3", "mg/dm3"] as const;
 
 const calciumMagnesiumFields = ["calcium", "magnesium", "calciumPlusMagnesium"] as const;
@@ -23,8 +29,7 @@ const numberOrNull = (value: unknown): number | null => (typeof value === "numbe
 
 export const analysisInputSchema = z
   .object({
-    clayBand: enumField(clayBandKeys, { requiredMessage: messages.clayBandRequired }),
-    clayPercent: optionalNumberField(bounds.percent),
+    clayPercent: numberField(bounds.percent),
     sandPercent: optionalNumberField(bounds.percent),
     siltPercent: optionalNumberField(bounds.percent),
     phosphorus: numberField(bounds.nonNegative),
@@ -49,10 +54,6 @@ export const analysisInputSchema = z
       }
 
       const clay = numberOrNull(input.clayPercent);
-      if (clay !== null && clayBandKeys.includes(input.clayBand) && clayBandOf(clay) !== input.clayBand) {
-        ctx.addIssue({ code: "custom", path: ["clayPercent"], message: messages.clayOutOfBand });
-      }
-
       const sand = numberOrNull(input.sandPercent);
       const silt = numberOrNull(input.siltPercent);
       if (clay !== null && sand !== null && silt !== null && clay + sand + silt > TEXTURE_SUM_LIMIT_PERCENT) {
@@ -60,7 +61,8 @@ export const analysisInputSchema = z
       }
     },
     { when: () => true },
-  );
+  )
+  .transform((input) => ({ ...input, clayBand: clayBandFromPercent(input.clayPercent) }));
 
 export type AnalysisInput = z.output<typeof analysisInputSchema>;
 

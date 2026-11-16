@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ptBR } from "@/i18n/pt-BR";
 import { calculationRuleRows, mainSourceCitation, type CalculationRuleRow } from "./references-view-model";
-import { ReviewBadge } from "./review-badge";
+import { PendingValue } from "@/components/shared/pending-value";
 
 const { calculation } = ptBR.references;
 
@@ -17,9 +17,12 @@ export function CalculationRulesCard() {
             {calculation.title}
           </h2>
         </CardTitle>
-        <CardDescription>
-          <span className="font-medium">{calculation.mainReferencePrefix}</span>
-          {mainSourceCitation()}
+        <CardDescription className="flex flex-col gap-1">
+          <p>
+            <span className="font-medium">{calculation.mainReferencePrefix}</span>
+            {mainSourceCitation()}
+          </p>
+          <p>{calculation.pendingLegend}</p>
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -29,7 +32,6 @@ export function CalculationRulesCard() {
               <TableHead>{calculation.columns.rule}</TableHead>
               <TableHead>{calculation.columns.formula}</TableHead>
               <TableHead>{calculation.columns.sources}</TableHead>
-              <TableHead>{calculation.columns.review}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -49,14 +51,13 @@ function CalculationRuleTableRow({ row }: { row: CalculationRuleRow }) {
       <TableCell className="align-top font-medium whitespace-normal">{row.label}</TableCell>
       <TableCell className="align-top whitespace-normal">
         <div className="flex flex-col gap-1">
-          <code className="font-mono text-xs break-words">{row.formula}</code>
+          <code className="font-mono text-xs break-words">
+            <PendingValue pending={row.pending}>{row.formula}</PendingValue>
+          </code>
           <RuleAssumption text={row.assumption} />
         </div>
       </TableCell>
       <TableCell className="align-top text-xs whitespace-normal text-muted-foreground">{row.sources}</TableCell>
-      <TableCell className="align-top">
-        <ReviewBadge state={row.review} />
-      </TableCell>
     </TableRow>
   );
 }

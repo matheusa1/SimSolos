@@ -6,9 +6,15 @@ export const common = {
   appDescription:
     "Interpretação de análises químicas de solo e simulação de correções de fertilidade com base nos critérios adotados para o Paraná.",
   nav: {
+    label: "Navegação principal",
+    homeLabel: "SoloPR — página inicial",
     analysis: "Interpretar análise",
     simulations: "Simulações",
     references: "Referências e limitações",
+  },
+  pendingReview: {
+    tooltip: "Valor pendente de conferência",
+    srText: "pendente de conferência",
   },
   units: {
     "cmolc/dm3": "cmolc/dm³",
@@ -60,6 +66,9 @@ export const common = {
   status: {
     adequate: "Adequado",
     attention: "Atenção",
+  },
+  statusTooltip: {
+    attention: "Requer atenção: valor fora da faixa considerada adequada para o atributo.",
   },
   clayBands: {
     lte15: "≤ 15%",

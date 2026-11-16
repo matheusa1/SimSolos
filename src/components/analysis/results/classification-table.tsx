@@ -7,8 +7,9 @@ import { Disclaimer } from "@/components/shared/disclaimer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ptBR } from "@/i18n/pt-BR";
-import type { ClayBandKey } from "@/reference-data";
+import type { AttributeKey, ClayBandKey } from "@/reference-data";
 import { AttributeSearch } from "./attribute-search";
+import { CustomizedRulesNotice } from "./customized-rules-notice";
 import { ResultsCardHeader } from "./results-card-header";
 import {
   clayBandText,
@@ -25,9 +26,10 @@ const TABLE_ID = "results-classification-table";
 export type ClassificationTableProps = {
   classifications: Classification[];
   clayBand: ClayBandKey;
+  customizedAttributes: AttributeKey[];
 };
 
-export function ClassificationTable({ classifications, clayBand }: ClassificationTableProps) {
+export function ClassificationTable({ classifications, clayBand, customizedAttributes }: ClassificationTableProps) {
   const [query, setQuery] = useState("");
   const rows = useMemo(() => classificationRows(classifications), [classifications]);
   const visibleRows = filterClassificationRows(rows, query);
@@ -49,6 +51,7 @@ export function ClassificationTable({ classifications, clayBand }: Classificatio
           <ClassificationRows rows={visibleRows} />
         </Table>
         <p className="text-sm text-muted-foreground">{clayBandText(clayBand)}</p>
+        <CustomizedRulesNotice attributes={customizedAttributes} />
         <NonClassifiableNotice show={hasNonClassifiable(classifications)} />
       </CardContent>
     </Card>

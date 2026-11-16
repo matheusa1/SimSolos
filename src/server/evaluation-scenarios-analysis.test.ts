@@ -7,7 +7,6 @@ import { interpretAnalysis, type AnalysisResult } from "./analysis/interpret-ana
  */
 
 const sampleInput = {
-  clayBand: "gt35lte60",
   clayPercent: "42",
   sandPercent: "28",
   siltPercent: "30",
