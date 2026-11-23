@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatNumber, formatQuantity, formatInterval, formatValueForTrace, fillTemplate, stepLabel, noteText } from "./format";
+import { formatCost, formatNumber, formatQuantity, formatInterval, formatValueForTrace, fillTemplate, stepLabel, noteText } from "./format";
 import { ptBR } from "@/i18n/pt-BR";
 import { interpretationRules } from "@/reference-data/interpretation-rules";
 import { products } from "@/reference-data/products";
@@ -225,5 +225,12 @@ describe("label coverage", () => {
     for (const unit of units) {
       expect(ptBR.common.units).toHaveProperty(unit);
     }
+  });
+});
+
+describe("formatCost", () => {
+  it("formats with 2 decimals, comma and thousands separator", () => {
+    expect(formatCost(1234.5)).toBe("1.234,50");
+    expect(formatCost(0)).toBe("0,00");
   });
 });

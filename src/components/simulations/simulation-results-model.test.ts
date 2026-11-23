@@ -208,3 +208,109 @@ describe("gypsumResultModel", () => {
     ]);
   });
 });
+
+describe("cost and benefit", () => {
+  const priced = (price: number | null, product = calciticLime) => ({ ...product, pricePerTon: price });
+
+  it("CA03: adds the cost column with dose x price, and a dash for unpriced products", () => {
+    const { table } = limingResultModel(liming(34.6, [priced(200), priced(null, dolomiticLime)]));
+
+    expect(table.columns.at(-1)).toBe("Custo (R$/ha)");
+    expect(table.rows[0]!.cells.at(-1)).toBe("745,76");
+    expect(table.rows[1]!.cells.at(-1)).toBe("—");
+  });
+
+  it("CA03: divides kg/ha doses by 1000 for phosphorus, potassium and gypsum", () => {
+    const p = phosphorusResultModel(
+      resultOf(simulatePhosphorus({ current: 5, target: 22, depthCm: 20, products: [{ ...tripleSuperphosphate, pricePerTon: 3000 }] })),
+    );
+    const k = potassiumResultModel(
+      resultOf(simulatePotassium({ current: 50, potassiumUnit: "mg/dm3", target: 0.3, depthCm: 20, products: [{ ...potassiumChloride, pricePerTon: 2000 }] })),
+    );
+    const g = gypsumResultModel(
+      resultOf(simulateGypsum({ clayPercent: 40, products: [{ ...gypsumProducts[0]!, pricePerTon: 100 }] })),
+    );
+
+    expect(p.table.rows[0]!.cells.at(-1)).toBe("1.693,64");
+    expect(k.table.rows[0]!.cells.at(-1)).toBe("772,02");
+    expect(g.table.rows[0]!.cells.at(-1)).toBe("200,00");
+  });
+
+  it("CA08: leaves the table unchanged and hides the chart when no price is given", () => {
+    const model = limingResultModel(liming(34.6));
+
+    expect(model.table.columns).not.toContain("Custo (R$/ha)");
+    expect(model.costBenefit).toMatchObject({ status: "hidden", warning: null });
+  });
+
+  it("CA10: costs zero when the dose is null and a price is given", () => {
+    const l = limingResultModel(liming(75, [priced(200)]));
+    const p = phosphorusResultModel(
+      resultOf(simulatePhosphorus({ current: 30, target: 22, depthCm: 20, products: [{ ...tripleSuperphosphate, pricePerTon: 3000 }] })),
+    );
+
+    expect(l.table.rows[0]!.cells.at(-1)).toBe("0,00");
+    expect(p.table.rows[0]!.cells.at(-1)).toBe("0,00");
+    expect(p.costBenefit.status).toBe("needMorePrices");
+  });
+
+  it("CA05: warns that two priced products are needed, naming the unpriced ones", () => {
+    const { costBenefit } = limingResultModel(liming(34.6, [priced(200), priced(null, dolomiticLime)]));
+
+    expect(costBenefit.status).toBe("needMorePrices");
+    expect(costBenefit.points).toEqual([]);
+    expect(costBenefit.warning).toContain("pelo menos dois produtos com preço");
+    expect(costBenefit.warning).toContain("Calcário dolomítico");
+  });
+
+  it("CA04/CA07: builds one point per priced product with a textual description", () => {
+    const { costBenefit } = limingResultModel(liming(34.6, [priced(200), priced(300, dolomiticLime)]));
+
+    expect(costBenefit.status).toBe("chart");
+    expect(costBenefit.warning).toBeNull();
+    expect(costBenefit.benefitUnit).toBe("cmolc/dm³");
+    expect(costBenefit.points[0]).toMatchObject({
+      id: "calciticLime",
+      label: "Calcário calcítico",
+      costFormatted: "745,76",
+      benefitFormatted: "2,85",
+    });
+    expect(costBenefit.points[0]!.cost).toBeCloseTo(745.76, 2);
+    expect(costBenefit.ariaLabel).toContain("Calcário calcítico: custo R$ 745,76/ha, benefício 2,85 cmolc/dm³");
+  });
+
+  it("CA06: lists unpriced products left out of the chart", () => {
+    const magnesianLime = { productId: "magnesianLime", prnt: 78, caoPercent: 32, mgoPercent: 12, pricePerTon: null };
+    const { costBenefit } = limingResultModel(
+      liming(34.6, [priced(200), priced(300, dolomiticLime), magnesianLime]),
+    );
+
+    expect(costBenefit.status).toBe("chart");
+    expect(costBenefit.points).toHaveLength(2);
+    expect(costBenefit.excluded).toEqual(["Calcário magnesiano"]);
+    expect(costBenefit.warning).toContain("Calcário magnesiano");
+  });
+
+  it("uses sulfur kg/ha as the gypsum benefit", () => {
+    const { costBenefit } = gypsumResultModel(
+      resultOf(simulateGypsum({ clayPercent: 40, products: gypsumProducts.map((product) => ({ ...product, pricePerTon: 100 })) })),
+    );
+
+    expect(costBenefit.benefitLabel).toBe("Enxofre fornecido (kg/ha)");
+    expect(costBenefit.points.map((point) => point.benefitFormatted)).toEqual(["280", "272"]);
+  });
+
+  it("uses oxide kg/ha as benefit for phosphorus and potassium, zero when not needed", () => {
+    const p = phosphorusResultModel(
+      resultOf(simulatePhosphorus({ current: 5, target: 22, depthCm: 20, products: [{ ...tripleSuperphosphate, pricePerTon: 1 }, { ...tripleSuperphosphate, productId: "monoammoniumPhosphate", pricePerTon: 2 }] })),
+    ).costBenefit;
+    const k = potassiumResultModel(
+      resultOf(simulatePotassium({ current: 0.5, potassiumUnit: "cmolc/dm3", target: 0.3, depthCm: 20, products: [{ ...potassiumChloride, pricePerTon: 1 }, { ...potassiumChloride, productId: "potassiumSulfate", pricePerTon: 2 }] })),
+    ).costBenefit;
+
+    expect(p.benefitLabel).toBe("P₂O₅ aplicado (kg/ha)");
+    expect(p.points[0]!.benefitFormatted).toBe("78");
+    expect(k.benefitLabel).toBe("K₂O aplicado (kg/ha)");
+    expect(k.points[0]).toMatchObject({ benefit: 0, cost: 0 });
+  });
+});

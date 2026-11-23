@@ -1,11 +1,12 @@
 import type { Unit } from "@/agronomy/types";
 import type { TraceGroup } from "@/components/shared/calculation-trace";
 import { ptBR } from "@/i18n/pt-BR";
-import { fillTemplate, formatNumber, formatQuantity } from "@/lib/format";
+import { fillTemplate, formatCost, formatNumber, formatQuantity } from "@/lib/format";
 import type { ProductKind } from "@/reference-data";
 import type { SimulationResult } from "@/server/simulations/types";
 import { productLabel, productParamFields } from "../simulation-form-model";
-import type { DoseChartModel, GypsumCriteriaModel, KindColumns, SimulationResultModel } from "./types";
+import { costBenefitModel, costPerHa } from "./cost-benefit";
+import type { DoseChartModel, DoseTableModel, DoseTableRow, GypsumCriteriaModel, KindColumns, SimulationResultModel } from "./types";
 
 const { common, simulations } = ptBR;
 const texts = simulations.results;
@@ -74,26 +75,54 @@ function chartValueText(dose: number | null, unit: Unit): string {
   return formatQuantity(dose, unit);
 }
 
-export function buildModel<P extends object, R>(
+function costCell(cost: number | null): string {
+  return cost === null ? texts.emptyValue : formatCost(cost);
+}
+
+function buildRows<P extends object, R>(
   kind: ProductKind,
   result: SimulationResult<P, R>,
   columns: KindColumns<P, R>,
-  gypsumCriteria: GypsumCriteriaModel | null = null,
-): SimulationResultModel {
-  const doseColumn = columnWithUnit(texts.dose, unitLabel(columns.doseUnit));
-  const rows = result.products.map((product) => ({
+  withCost: boolean,
+): DoseTableRow[] {
+  return result.products.map((product) => ({
     id: product.productId,
     product: productLabel(product.productId),
     cells: [
       ...paramCells(kind, product.params),
       doseText(columns.dose(product.result), columns.doseUnit),
       ...columns.extraCells(product),
+      ...(withCost ? [costCell(costPerHa(product, columns))] : []),
     ],
   }));
+}
+
+function tableColumns<P, R>(kind: ProductKind, columns: KindColumns<P, R>, withCost: boolean): string[] {
+  const doseColumn = columnWithUnit(texts.dose, unitLabel(columns.doseUnit));
+  const costColumns = withCost ? [simulations.costBenefit.costColumn] : [];
+  return [texts.product, ...paramColumns(kind), doseColumn, ...columns.extraColumns, ...costColumns];
+}
+
+function tableModel<P extends object, R>(
+  kind: ProductKind,
+  result: SimulationResult<P, R>,
+  columns: KindColumns<P, R>,
+): DoseTableModel {
+  const withCost = result.products.some((product) => product.pricePerTon !== null);
+  return { columns: tableColumns(kind, columns, withCost), rows: buildRows(kind, result, columns, withCost) };
+}
+
+export function buildModel<P extends object, R>(
+  kind: ProductKind,
+  result: SimulationResult<P, R>,
+  columns: KindColumns<P, R>,
+  gypsumCriteria: GypsumCriteriaModel | null = null,
+): SimulationResultModel {
   return {
-    table: { columns: [texts.product, ...paramColumns(kind), doseColumn, ...columns.extraColumns], rows },
+    table: tableModel(kind, result, columns),
     chart: chartModel(result, columns),
     traceGroups: traceGroups(result),
     gypsumCriteria,
+    costBenefit: costBenefitModel(result, columns),
   };
 }

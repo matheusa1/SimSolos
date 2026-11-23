@@ -87,6 +87,22 @@ export const simulations = {
     chartItem: "{product}: {value}",
     traceSharedGroup: "Dados de entrada",
   },
+  costBenefit: {
+    title: "Custo × benefício",
+    costColumn: "Custo (R$/ha)",
+    xAxis: "Custo (R$/ha)",
+    benefitLabels: {
+      phosphorus: "P₂O₅ aplicado (kg/ha)",
+      potassium: "K₂O aplicado (kg/ha)",
+      lime: "Ca²⁺ + Mg²⁺ fornecidos (cmolc/dm³)",
+      gypsum: "Enxofre fornecido (kg/ha)",
+    },
+    ariaLabel: "Gráfico de dispersão de custo por benefício: {items}.",
+    point: "{product}: custo R$ {cost}/ha, benefício {benefit} {unit}",
+    needMorePrices: "O gráfico de custo × benefício exige pelo menos dois produtos com preço.",
+    needMorePricesExcluded: "Sem preço: {products}.",
+    excluded: "Ficaram de fora do gráfico por não terem preço: {products}.",
+  },
   gypsumCriteria: {
     title: "Indicação pela subsuperfície (20–40 cm)",
     notEvaluated: "Critérios não avaliados: dados da camada 20–40 cm não informados. A dose é calculada mesmo assim.",

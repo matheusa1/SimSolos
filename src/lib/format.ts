@@ -33,6 +33,11 @@ export function formatNumber(value: number, unit: Unit): string {
   return formatted.replace(/^-(?=0(,0+)?$)/, "");
 }
 
+/** Format a monetary amount (R$) with 2 decimals, comma and thousands separator. */
+export function formatCost(value: number): string {
+  return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+}
+
 /**
  * Format value and unit as "number unit", with special handling for some units.
  */
