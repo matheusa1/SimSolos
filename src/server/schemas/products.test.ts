@@ -141,3 +141,31 @@ describe("potassiumSourceParamsSchema", () => {
     ]);
   });
 });
+
+describe("pricePerTon", () => {
+  const cases = [
+    ["lime", limeProductParamsSchema, lime],
+    ["gypsum", gypsumProductParamsSchema, gypsum],
+    ["phosphorus", phosphorusSourceParamsSchema, phosphorus],
+    ["potassium", potassiumSourceParamsSchema, potassium],
+  ] as const;
+
+  describe.each(cases)("%s", (_name, schema, base) => {
+    it("should parse a comma decimal price", () => {
+      expect(schema.parse({ ...base, pricePerTon: "1234,5" })).toMatchObject({ pricePerTon: 1234.5 });
+    });
+
+    it.each([undefined, "", "  ", null])("CA08: should treat %j as no price", (pricePerTon) => {
+      const parsed = schema.parse({ ...base, pricePerTon });
+      expect(parsed.pricePerTon).toBeUndefined();
+    });
+
+    it.each([
+      ["0", "Valor deve ser maior que 0"],
+      ["-5", "Valor deve ser maior que 0"],
+      ["abc", "Informe um número válido"],
+    ])("CA02: should reject price %s", (pricePerTon, message) => {
+      expect(issuesOf(schema.safeParse({ ...base, pricePerTon }))).toEqual([["pricePerTon", message]]);
+    });
+  });
+});

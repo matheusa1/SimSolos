@@ -61,6 +61,6 @@ export function initialFormValues(kind: ProductKind): FormValues {
 export function buildPayload(kind: ProductKind, values: FormValues, state: ProductsState) {
   const productIds = checkedProductIds(kind, state);
   const fields = Object.fromEntries(Object.entries(values).filter(([name]) => name !== CLAY_BAND_FIELD));
-  const productsPayload = productIds.map((productId) => ({ productId, ...state[productId]?.params }));
+  const productsPayload = productIds.map((productId): FormValues => ({ productId, ...state[productId]?.params }));
   return { productIds, raw: { ...fields, products: productsPayload } };
 }

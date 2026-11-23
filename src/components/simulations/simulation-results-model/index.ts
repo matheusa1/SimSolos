@@ -1,4 +1,6 @@
 export type {
+  CostBenefitModel,
+  CostBenefitPoint,
   DoseChartItem,
   DoseChartModel,
   DoseTableModel,

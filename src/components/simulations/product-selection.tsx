@@ -1,7 +1,6 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { NumberField } from "@/components/shared/number-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -11,14 +10,14 @@ import type { ProductKind } from "@/reference-data";
 import type { FieldErrors } from "@/server/schemas/parse";
 import {
   canToggleProduct,
-  productErrorPath,
   productOptions,
-  productParamFields,
   productsHint,
   type ProductEntry,
   type ProductOption,
   type ProductsState,
 } from "./simulation-form-model";
+import { PriceField } from "./price-field";
+import { RequiredParamFields } from "./product-param-fields";
 
 const texts = ptBR.simulations.products;
 
@@ -80,8 +79,11 @@ function ProductItem(props: ProductItemProps) {
 type ProductParamsProps = ProductItemProps & { entry: ProductEntry | undefined };
 
 /** Editable parameters, shown only while the product is selected. */
-function ProductParams({ kind, option, entry, fieldErrors, submittedIds, disabled, onParamChange, onRestore }: ProductParamsProps) {
+function ProductParams(props: ProductParamsProps) {
+  const { option, entry, disabled, onRestore } = props;
   if (!entry?.checked) return null;
+  const { kind, fieldErrors, submittedIds, onParamChange } = props;
+  const fieldProps = { kind, option, entry, fieldErrors, submittedIds, disabled, onParamChange };
   const groupLabel = fillTemplate(texts.paramsLabel, { product: option.label });
   const restoreLabel = fillTemplate(texts.restoreDefaultsLabel, { product: option.label });
   const handleRestore = () => onRestore(option.id);
@@ -89,20 +91,8 @@ function ProductParams({ kind, option, entry, fieldErrors, submittedIds, disable
   return (
     <div role="group" aria-label={groupLabel} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-        {productParamFields(kind).map((field) => (
-          <NumberField
-            key={field.name}
-            id={`${kind}-${option.id}-${field.name}`}
-            name={`${option.id}.${field.name}`}
-            label={field.label}
-            unit={field.unit}
-            value={entry.params[field.name] ?? ""}
-            onChange={(value) => onParamChange(option.id, field.name, value)}
-            error={fieldErrors[productErrorPath(submittedIds, option.id, field.name)]}
-            required
-            disabled={disabled}
-          />
-        ))}
+        <RequiredParamFields {...fieldProps} />
+        <PriceField {...fieldProps} />
       </div>
       <Button type="button" variant="outline" size="sm" onClick={handleRestore} disabled={disabled} aria-label={restoreLabel} className="h-10 self-start sm:self-auto md:h-7">
         <RotateCcw aria-hidden="true" />

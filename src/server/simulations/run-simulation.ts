@@ -3,7 +3,7 @@ import type { CalculationStep, Traced } from "@/agronomy/types";
 import { parseInput } from "@/server/schemas/parse";
 import type { SimulationResponse } from "./types";
 
-type SimulationInput<P> = { products: Array<P & { productId: string }> };
+type SimulationInput<P> = { products: Array<P & { productId: string; pricePerTon?: number }> };
 
 /** What every product shares (already traced) and how each product is computed. */
 export type SimulationPlan<P, R> = {
@@ -21,11 +21,11 @@ export function runSimulation<P, R, I extends SimulationInput<P>>(
   if (!parsed.ok) return parsed;
 
   const { sharedSteps, computeProduct } = plan(parsed.data);
-  const products = parsed.data.products.map(({ productId, ...rest }) => {
-    // The validated item without its id is exactly the product parameters.
+  const products = parsed.data.products.map(({ productId, pricePerTon, ...rest }) => {
+    // The validated item without its id and price is exactly the product parameters.
     const params = rest as P;
     const { value, steps } = computeProduct(params);
-    return { productId, params, result: value, steps };
+    return { productId, params, pricePerTon: pricePerTon ?? null, result: value, steps };
   });
   return { ok: true, result: { sharedSteps, products } };
 }
