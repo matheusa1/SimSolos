@@ -12,11 +12,11 @@ import type { CostBenefitModel, CostBenefitPoint } from "./simulation-results-mo
 const texts = ptBR.simulations.costBenefit;
 
 const chartConfig = {
-  benefit: { label: texts.title, color: "var(--chart-1)" },
+  cost: { label: texts.title, color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
 /** Room on the right for the product name drawn beside the last points. */
-const CHART_MARGIN = { top: 40, right: 16, bottom: 24, left: 8 };
+const CHART_MARGIN = { top: 40, right: 16, bottom: 24, left: 16 };
 
 const formatTick = (value: unknown) => formatNumber(Number(value), "none");
 
@@ -34,26 +34,26 @@ function ChartFigure({ costBenefit }: { costBenefit: CostBenefitModel }) {
     <figure className="flex flex-col gap-2">
       <figcaption className="flex flex-col gap-0.5">
         <span className="font-medium">{texts.title}</span>
-        <span className="text-xs text-muted-foreground">{costBenefit.benefitLabel}</span>
+        <span className="text-xs text-muted-foreground">{costBenefit.doseLabel}</span>
       </figcaption>
       <ScatterBody costBenefit={costBenefit} describedBy={listId} />
-      <PointsList id={listId} points={costBenefit.points} unit={costBenefit.benefitUnit} />
+      <PointsList id={listId} points={costBenefit.points} unit={costBenefit.doseUnit} />
       <Warning text={costBenefit.warning} />
     </figure>
   );
 }
 
 function ScatterBody({ costBenefit, describedBy }: { costBenefit: CostBenefitModel; describedBy: string }) {
-  const label = fillTemplate(texts.chartLabel, { benefit: costBenefit.benefitLabel });
+  const label = fillTemplate(texts.chartLabel, { unit: costBenefit.doseUnit });
 
   return (
     <ChartContainer config={chartConfig} role="img" aria-label={label} aria-describedby={describedBy} className="aspect-auto h-64 min-h-48 w-full sm:h-80">
       <ScatterChart accessibilityLayer={false} margin={CHART_MARGIN}>
         <CartesianGrid />
-        <XAxis type="number" dataKey="cost" name={texts.xAxis} tickCount={3} minTickGap={16} tickFormatter={formatTick} label={{ value: texts.xAxis, position: "insideBottom", offset: -16 }} />
-        <YAxis type="number" dataKey="benefit" width={40} domain={[0, "auto"]} tickFormatter={formatTick} />
-        <Tooltip cursor={false} content={<PointTooltip unit={costBenefit.benefitUnit} />} />
-        <Scatter data={costBenefit.points} fill="var(--color-benefit)" isAnimationActive={false}>
+        <XAxis type="number" dataKey="dose" name={costBenefit.doseLabel} tickCount={3} minTickGap={16} tickFormatter={formatTick} label={{ value: costBenefit.doseLabel, position: "insideBottom", offset: -16 }} />
+        <YAxis type="number" dataKey="cost" name={texts.yAxis} width={56} domain={[0, "auto"]} tickFormatter={formatTick} label={{ value: texts.yAxis, angle: -90, position: "insideLeft", offset: 4 }} />
+        <Tooltip cursor={false} content={<PointTooltip unit={costBenefit.doseUnit} />} />
+        <Scatter data={costBenefit.points} fill="var(--color-cost)" isAnimationActive={false}>
           <LabelList dataKey="label" content={pointNameLabel(costBenefit.points)} />
         </Scatter>
       </ScatterChart>
@@ -68,7 +68,7 @@ function PointTooltip({ active, payload, unit }: Partial<TooltipContentProps> & 
 
   return (
     <div className="rounded-lg border bg-background px-2.5 py-1.5 text-xs shadow-md">
-      {fillTemplate(texts.point, { product: point.label, cost: point.costFormatted, benefit: point.benefitFormatted, unit })}
+      {fillTemplate(texts.point, { product: point.label, dose: point.doseFormatted, cost: point.costFormatted, unit })}
     </div>
   );
 }
@@ -92,7 +92,7 @@ function PointsList({ id, points, unit }: { id: string; points: CostBenefitPoint
     <ul id={id} className="sr-only">
       {points.map((point) => (
         <li key={point.id}>
-          {fillTemplate(texts.point, { product: point.label, cost: point.costFormatted, benefit: point.benefitFormatted, unit })}
+          {fillTemplate(texts.point, { product: point.label, dose: point.doseFormatted, cost: point.costFormatted, unit })}
         </li>
       ))}
     </ul>

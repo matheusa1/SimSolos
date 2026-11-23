@@ -29,11 +29,6 @@ export function gypsumResultModel(
     {
       doseUnit: "kg/ha",
       dose: (gypsumResult) => gypsumResult.doseKgHa,
-      benefit: {
-        label: simulations.costBenefit.benefitLabels.gypsum,
-        unit: "kg/ha",
-        value: (gypsumResult) => gypsumResult.sulfurKgHa,
-      },
       extraColumns: [columnWithUnit(texts.calcium, kgHa), columnWithUnit(texts.sulfur, kgHa)],
       extraCells: ({ result: gypsumResult }) => [
         formatNumber(gypsumResult.calciumKgHa, "kg/ha"),

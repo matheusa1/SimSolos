@@ -209,7 +209,7 @@ describe("gypsumResultModel", () => {
   });
 });
 
-describe("cost and benefit", () => {
+describe("cost by dose", () => {
   const priced = (price: number | null, product = calciticLime) => ({ ...product, pricePerTon: price });
 
   it("CA03: adds the cost column with dose x price, and a dash for unpriced products", () => {
@@ -268,15 +268,16 @@ describe("cost and benefit", () => {
 
     expect(costBenefit.status).toBe("chart");
     expect(costBenefit.warning).toBeNull();
-    expect(costBenefit.benefitUnit).toBe("cmolc/dm³");
+    expect(costBenefit.doseLabel).toBe("Dose (t/ha)");
     expect(costBenefit.points[0]).toMatchObject({
       id: "calciticLime",
       label: "Calcário calcítico",
       costFormatted: "745,76",
-      benefitFormatted: "2,85",
+      doseFormatted: "3,73",
     });
+    expect(costBenefit.points[0]!.dose).toBeCloseTo(3.7288, 3);
     expect(costBenefit.points[0]!.cost).toBeCloseTo(745.76, 2);
-    expect(costBenefit.ariaLabel).toContain("Calcário calcítico: custo R$ 745,76/ha, benefício 2,85 cmolc/dm³");
+    expect(costBenefit.ariaLabel).toContain("Calcário calcítico: dose 3,73 t/ha, custo R$ 745,76/ha");
   });
 
   it("CA06: lists unpriced products left out of the chart", () => {
@@ -291,16 +292,16 @@ describe("cost and benefit", () => {
     expect(costBenefit.warning).toContain("Calcário magnesiano");
   });
 
-  it("uses sulfur kg/ha as the gypsum benefit", () => {
+  it("uses the kg/ha dose on the X axis for gypsum", () => {
     const { costBenefit } = gypsumResultModel(
       resultOf(simulateGypsum({ clayPercent: 40, products: gypsumProducts.map((product) => ({ ...product, pricePerTon: 100 })) })),
     );
 
-    expect(costBenefit.benefitLabel).toBe("Enxofre fornecido (kg/ha)");
-    expect(costBenefit.points.map((point) => point.benefitFormatted)).toEqual(["280", "272"]);
+    expect(costBenefit.doseLabel).toBe("Dose (kg/ha)");
+    expect(costBenefit.points[0]).toMatchObject({ dose: 2000, cost: 200 });
   });
 
-  it("uses oxide kg/ha as benefit for phosphorus and potassium, zero when not needed", () => {
+  it("uses the kg/ha dose for phosphorus and potassium, zero when not needed", () => {
     const p = phosphorusResultModel(
       resultOf(simulatePhosphorus({ current: 5, target: 22, depthCm: 20, products: [{ ...tripleSuperphosphate, pricePerTon: 1 }, { ...tripleSuperphosphate, productId: "monoammoniumPhosphate", pricePerTon: 2 }] })),
     ).costBenefit;
@@ -308,9 +309,9 @@ describe("cost and benefit", () => {
       resultOf(simulatePotassium({ current: 0.5, potassiumUnit: "cmolc/dm3", target: 0.3, depthCm: 20, products: [{ ...potassiumChloride, pricePerTon: 1 }, { ...potassiumChloride, productId: "potassiumSulfate", pricePerTon: 2 }] })),
     ).costBenefit;
 
-    expect(p.benefitLabel).toBe("P₂O₅ aplicado (kg/ha)");
-    expect(p.points[0]!.benefitFormatted).toBe("78");
-    expect(k.benefitLabel).toBe("K₂O aplicado (kg/ha)");
-    expect(k.points[0]).toMatchObject({ benefit: 0, cost: 0 });
+    expect(p.doseLabel).toBe("Dose (kg/ha)");
+    expect(p.points[0]!.dose).toBeGreaterThan(0);
+    expect(k.doseLabel).toBe("Dose (kg/ha)");
+    expect(k.points[0]).toMatchObject({ dose: 0, cost: 0, doseFormatted: "0" });
   });
 });

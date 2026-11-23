@@ -2,19 +2,19 @@ import { describe, expect, it } from "vitest";
 import { labelSide } from "./cost-benefit-label-side";
 import type { CostBenefitPoint } from "./simulation-results-model";
 
-const point = (cost: number): CostBenefitPoint => ({
-  id: String(cost),
+const point = (dose: number): CostBenefitPoint => ({
+  id: String(dose),
   label: "p",
-  cost,
-  benefit: 1,
+  dose,
+  cost: 1,
+  doseFormatted: "",
   costFormatted: "",
-  benefitFormatted: "",
 });
 
 describe("labelSide", () => {
   const points = [point(100), point(200), point(400)];
 
-  it("keeps the label on the right for points in the left half of the cost range", () => {
+  it("keeps the label on the right for points in the left half of the dose range", () => {
     expect(labelSide(points, 0)).toBe(1);
     expect(labelSide(points, 1)).toBe(1);
   });

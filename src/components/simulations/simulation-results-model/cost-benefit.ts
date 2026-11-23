@@ -13,11 +13,11 @@ export type CostBenefitEntry = {
   id: string;
   label: string;
   cost: number | null;
-  benefit: number;
-  benefitFormatted: string;
+  dose: number;
+  doseFormatted: string;
 };
 
-export type CostBenefitAxis = { label: string; unit: string };
+export type CostBenefitAxis = { unit: string };
 
 function toPoint(entry: CostBenefitEntry & { cost: number }): CostBenefitPoint {
   return { ...entry, costFormatted: formatCost(entry.cost) };
@@ -28,8 +28,8 @@ function describePoints(points: CostBenefitPoint[], unit: string): string {
   const described = points.map((point) =>
     fillTemplate(texts.point, {
       product: point.label,
+      dose: point.doseFormatted,
       cost: point.costFormatted,
-      benefit: point.benefitFormatted,
       unit,
     }),
   );
@@ -54,8 +54,8 @@ export function buildCostBenefit(entries: CostBenefitEntry[], axis: CostBenefitA
     status,
     points,
     excluded,
-    benefitLabel: axis.label,
-    benefitUnit: axis.unit,
+    doseLabel: fillTemplate(texts.xAxis, { unit: axis.unit }),
+    doseUnit: axis.unit,
     ariaLabel: describePoints(points, axis.unit),
     warning: warningFor(status, excluded),
   };
@@ -70,16 +70,15 @@ export function costPerHa<P, R>(product: ProductSimulation<P, R>, columns: KindC
 }
 
 export function costBenefitModel<P, R>(result: SimulationResult<P, R>, columns: KindColumns<P, R>): CostBenefitModel {
-  const { benefit } = columns;
   const entries = result.products.map((product) => {
-    const value = benefit.value(product.result);
+    const dose = columns.dose(product.result) ?? 0;
     return {
       id: product.productId,
       label: productLabel(product.productId),
       cost: costPerHa(product, columns),
-      benefit: value,
-      benefitFormatted: formatNumber(value, benefit.unit),
+      dose,
+      doseFormatted: formatNumber(dose, columns.doseUnit),
     };
   });
-  return buildCostBenefit(entries, { label: benefit.label, unit: ptBR.common.units[benefit.unit] });
+  return buildCostBenefit(entries, { unit: ptBR.common.units[columns.doseUnit] });
 }

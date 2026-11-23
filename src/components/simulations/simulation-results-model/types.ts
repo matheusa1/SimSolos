@@ -14,16 +14,16 @@ export type CostBenefitPoint = {
   id: string;
   label: string;
   cost: number;
-  benefit: number;
+  dose: number;
   costFormatted: string;
-  benefitFormatted: string;
+  doseFormatted: string;
 };
 export type CostBenefitModel = {
   status: "chart" | "needMorePrices" | "hidden";
   points: CostBenefitPoint[];
   excluded: string[];
-  benefitLabel: string;
-  benefitUnit: string;
+  doseLabel: string;
+  doseUnit: string;
   ariaLabel: string;
   warning: string | null;
 };
@@ -42,6 +42,4 @@ export type KindColumns<P, R> = {
   dose: (result: R) => number | null;
   extraColumns: string[];
   extraCells: (product: ProductSimulation<P, R>) => string[];
-  /** Y axis of the cost x benefit chart: what the dose delivers (0 when not needed). */
-  benefit: { label: string; unit: Unit; value: (result: R) => number };
 };

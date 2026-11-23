@@ -18,7 +18,7 @@ type PriceFieldProps = {
   onParamChange: (id: string, name: string, value: string) => void;
 };
 
-/** Optional price per tonne, used only to compare cost x benefit. */
+/** Optional price per tonne, used only to compare cost x dose. */
 export function PriceField({ kind, option, entry, fieldErrors, submittedIds, disabled, onParamChange }: PriceFieldProps) {
   const handleChange = (value: string) => onParamChange(option.id, PRICE_FIELD, value);
 
