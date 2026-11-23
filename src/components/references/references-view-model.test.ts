@@ -10,6 +10,7 @@ import {
   limingItems,
   mainSourceCitation,
   nutrientTargetRows,
+  organicMatterItems,
   productTables,
   shortCitations,
 } from "./references-view-model";
@@ -187,6 +188,15 @@ describe("parameter tables", () => {
       { label: "Ca²⁺ abaixo de", value: "0,50 cmolc/dm³" },
       { label: "Al³⁺ acima de", value: "0,50 cmolc/dm³" },
       { label: "m% acima de", value: "20,0%" },
+    ]);
+  });
+});
+
+describe("organic matter parameters", () => {
+  it("CA07: should show the Van Bemmelen factor with its source", () => {
+    expect(organicMatterItems()).toEqual([
+      { label: "Fator de Van Bemmelen (C = MO ÷ fator)", value: "1,724" },
+      { label: "Fonte", value: "TEIXEIRA et al. (2017)" },
     ]);
   });
 });

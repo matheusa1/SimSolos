@@ -11,6 +11,7 @@ import {
   gypsumItems,
   limingItems,
   nutrientTargetRows,
+  organicMatterItems,
   productTables,
 } from "./references-view-model";
 
@@ -37,6 +38,9 @@ export function ParametersCard() {
             <LabeledValueList items={gypsumItems()} />
             <p className="pt-2 text-xs font-medium text-muted-foreground">{labels.gypsum.subsoilCriteria}</p>
             <LabeledValueList items={gypsumCriteriaItems()} />
+          </ParameterGroup>
+          <ParameterGroup title={labels.organicMatter.title}>
+            <LabeledValueList items={organicMatterItems()} />
           </ParameterGroup>
         </div>
         <Separator />
