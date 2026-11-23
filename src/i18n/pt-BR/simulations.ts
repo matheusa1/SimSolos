@@ -56,6 +56,7 @@ export const simulations = {
     paramsLabel: "Parâmetros de {product}",
     restoreDefaults: "Restaurar padrão",
     restoreDefaultsLabel: "Restaurar padrão — {product}",
+    priceHint: "Opcional: informe para comparar custo × benefício.",
     editNote:
       "Os parâmetros preenchidos pelo produto são editáveis e valem apenas para este cálculo. Os valores são validados no servidor; não há cadastro nem persistência.",
   },
