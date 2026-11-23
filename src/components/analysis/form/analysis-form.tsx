@@ -8,6 +8,7 @@ import { analysisFieldSpecs } from "../analysis-form-model";
 import type { AnalysisViewState } from "../use-analysis-view";
 import { AnalysisField } from "./analysis-field";
 import { ConfigErrorSummary } from "./config-error-summary";
+import { AverageNotice } from "./average-notice";
 import { FormActions } from "./form-actions";
 import { InputErrorSummary } from "./input-error-summary";
 
@@ -31,7 +32,8 @@ export function AnalysisForm({ view, inputSummaryRef, configSummaryRef }: Analys
         </CardTitle>
         <CardDescription>{texts.hint}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        <AverageNotice active={Boolean(view.samples.model?.average.active)} />
         <form
           noValidate
           aria-labelledby={TITLE_ID}

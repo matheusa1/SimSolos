@@ -1,14 +1,18 @@
 import type { AnalysisFormValues } from "../../analysis-form-model";
 import { fillTemplate } from "@/lib/format";
 import { ptBR } from "@/i18n/pt-BR";
-import type { Sample } from "./sample-types";
+import type { Sample, SampleStatus } from "./sample-types";
 import { averageSamples } from "./samples-average";
 import { persistEdits } from "./samples-average-mode";
 import { canSelectNext, canSelectPrevious, sampleCounts, selectedIndex, selectedSample, type SamplesState } from "./samples-state";
 
 const texts = ptBR.csvImport.samples;
 
-export type SampleOption = { value: string; label: string };
+export type SampleOption = {
+  value: string;
+  name: string;
+  status: SampleStatus;
+};
 
 export type AverageInfo = { active: boolean; available: boolean; used: number; ignored: number; total: number };
 
@@ -23,8 +27,7 @@ export type SamplesPanelModel = {
 };
 
 function optionOf(sample: Sample): SampleOption {
-  if (sample.status === "ok") return { value: sample.id, label: sample.name };
-  return { value: sample.id, label: `${sample.name} (${texts.status[sample.status]})` };
+  return { value: sample.id, name: sample.name, status: sample.status };
 }
 
 function positionOf(state: SamplesState, pending: number): string {

@@ -21,9 +21,9 @@ describe("samples panel model", () => {
   it("CA15: lists every sample, marking pending and error ones", () => {
     const model = samplesPanelModel(stateOf(sample("a"), sample("b", "incomplete"), sample("c", "error")), FORM, false);
     expect(model.options).toEqual([
-      { value: "a", label: "Name a" },
-      { value: "b", label: "Name b (Incompleta)" },
-      { value: "c", label: "Name c (Com erro)" },
+      { value: "a", name: "Name a", status: "ok" },
+      { value: "b", name: "Name b", status: "incomplete" },
+      { value: "c", name: "Name c", status: "error" },
     ]);
     expect(model.pending).toBe(2);
     expect(model.selectedId).toBe("a");
@@ -40,7 +40,7 @@ describe("samples panel model", () => {
     const state = stateOf(sample("a"));
     const cleared = samplesPanelModel(state, initialAnalysisValues(), false);
     expect(cleared.pending).toBe(1);
-    expect(cleared.options[0]?.label).toBe("Name a (Incompleta)");
+    expect(cleared.options[0]).toMatchObject({ name: "Name a", status: "incomplete" });
     expect(cleared.announcement).toBe("Amostra 1 de 1: Name a \u2014 1 com pendência");
     expect(state.samples[0]?.status).toBe("ok");
     expect(samplesPanelModel(state, FORM, false).pending).toBe(0);
