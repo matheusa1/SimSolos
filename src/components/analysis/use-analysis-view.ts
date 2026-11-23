@@ -7,6 +7,7 @@ import { initialAnalysisValues, setAnalysisField, type AnalysisFieldName, type A
 import { applyDraft, initialConfigValues, type CorrectionConfigValues } from "./correction-config-model";
 import { useSamplesView } from "./csv-import/use-samples-view";
 import { INITIAL_OUTCOME, useAnalysisSubmission, type Outcome } from "./use-analysis-submission";
+import { useAnalysisReset } from "./use-analysis-reset";
 import { useConfigDraft } from "./use-config-draft";
 
 /** Whole analysis screen state: report values, correction settings, modal draft, samples and last outcome. */
@@ -54,12 +55,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
     submitAnalysis(values, config);
   };
 
-  /** Clears the form, settings and result; the sampling, if any, stays. */
-  const reset = () => {
-    setValues(initialAnalysisValues());
-    setConfig(initialConfigValues(defaults));
-    clearOutcome();
-  };
+  const reset = useAnalysisReset({ defaults, setValues, setConfig, clearOutcome, resetAverage: samples.resetAverage });
 
   return {
     values,

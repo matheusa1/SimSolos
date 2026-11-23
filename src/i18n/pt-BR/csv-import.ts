@@ -139,5 +139,17 @@ export const csvImport = {
     },
     discard: "Descartar amostragem",
     discarded: "Amostragem descartada",
+    average: {
+      label: "Média das amostras",
+      description: "Calcula a média das amostras válidas e interpreta o resultado.",
+      badge: "Média ativa",
+      summary: "Média de {used} de {total} amostras",
+      ignored: "{count} amostras ignoradas por pendência ou erro",
+      ignoredOne: "1 amostra ignorada por pendência ou erro",
+      unavailable: "Não há amostras válidas para calcular a média.",
+      formNotice: "Valores médios das amostras: desligue a média ou escolha uma amostra para editar.",
+      activated: "Média das amostras ativada: {used} de {total} amostras",
+      deactivated: "Média das amostras desativada",
+    },
   },
 } as const;

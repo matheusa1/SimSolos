@@ -47,7 +47,7 @@ export function AnalysisForm({ view, inputSummaryRef, configSummaryRef }: Analys
                 spec={spec}
                 value={view.values[spec.name]}
                 error={errorsAt(view.fieldErrors.input, spec.name)}
-                disabled={view.isPending}
+                disabled={view.isPending || view.samples.model?.average.active}
                 calculated={view.samples.calculatedFields.includes(spec.name)}
                 onChange={(value) => view.setField(spec.name, value)}
               />

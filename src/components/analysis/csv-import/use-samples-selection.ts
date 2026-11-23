@@ -1,27 +1,39 @@
 "use client";
 
 import type { AnalysisFormValues } from "../analysis-form-model";
-import { selectNext, selectPrevious, selectSample, updateSelectedValues, type SamplesState } from "./model/samples-state";
+import { resolveSelection } from "./model/samples-average-mode";
+import { selectNext, selectPrevious, selectSample, type SamplesState } from "./model/samples-state";
 
 type SelectionDeps = {
   state: SamplesState | null;
   setState: (state: SamplesState) => void;
   values: AnalysisFormValues;
   load: (state: SamplesState) => void;
+  averageMode: boolean;
+  setAverageMode: (on: boolean) => void;
+  setNotice: (notice: string) => void;
 };
 
-/** Moves between samples, saving the form edits into the current one first so they survive the trip. */
-export function useSamplesSelection({ state, setState, values, load }: SelectionDeps) {
+/**
+ * Moves between samples, saving the form edits into the current one first so they survive the trip.
+ * Choosing a sample from the list while the average is on turns it off; Previous/Next do nothing then.
+ */
+export function useSamplesSelection({ state, setState, values, load, averageMode, setAverageMode, setNotice }: SelectionDeps) {
   const moveSelection = (move: (current: SamplesState) => SamplesState) => {
     if (!state) return;
-    const next = move(updateSelectedValues(state, values));
-    setState(next);
-    if (next.selectedId !== state.selectedId) load(next);
+    const result = resolveSelection(state, values, averageMode, move);
+    setState(result.state);
+    setAverageMode(false);
+    setNotice("");
+    if (result.load) load(result.state);
+  };
+  const step = (move: (current: SamplesState) => SamplesState) => {
+    if (!averageMode) moveSelection(move);
   };
 
   return {
     select: (id: string) => moveSelection((current) => selectSample(current, id)),
-    selectNext: () => moveSelection(selectNext),
-    selectPrevious: () => moveSelection(selectPrevious),
+    selectNext: () => step(selectNext),
+    selectPrevious: () => step(selectPrevious),
   };
 }
