@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { DEFAULT_GYPSUM_METHOD, gypsumMethods, type GypsumMethod } from "@/reference-data";
 import { ptBR } from "@/i18n/pt-BR";
 import { potassiumUnits } from "./analysis";
-import { bounds, enumField, numberField, optionalNumberField } from "./fields";
+import { bounds, enumField, isBlank, numberField, optionalNumberField } from "./fields";
 import { fillTemplate } from "./messages";
 import {
   gypsumProductParamsSchema,
@@ -75,13 +76,37 @@ export const limingSimulationSchema = z.object({
   products: productListField(limeProductParamsSchema),
 });
 
-export const gypsumSimulationSchema = z.object({
-  clayPercent: numberField(bounds.positivePercent),
-  subsoilCalcium: optionalNumberField(bounds.nonNegative),
-  subsoilAluminum: optionalNumberField(bounds.nonNegative),
-  subsoilAluminumSaturation: optionalNumberField(bounds.percent),
-  products: productListField(gypsumProductParamsSchema),
-});
+/** Blank method falls back to the default one. */
+const gypsumMethodField = z
+  .unknown()
+  .optional()
+  .transform((raw) => (isBlank(raw) ? DEFAULT_GYPSUM_METHOD : raw))
+  .pipe(enumField(gypsumMethods));
+
+const CLAY_METHODS: readonly GypsumMethod[] = ["clay50", "clay60"];
+const CEC_FIELDS = ["subsoilCalcium", "subsoilMagnesium", "subsoilPotassium", "subsoilAluminum"] as const;
+
+/** Clay is required only by the clay methods; the four CEC cations only by the calcium saturation method. */
+export const gypsumSimulationSchema = z
+  .object({
+    method: gypsumMethodField,
+    clayPercent: optionalNumberField(bounds.positivePercent),
+    subsoilCalcium: optionalNumberField(bounds.nonNegative),
+    subsoilMagnesium: optionalNumberField(bounds.nonNegative),
+    subsoilPotassium: optionalNumberField(bounds.nonNegative),
+    subsoilAluminum: optionalNumberField(bounds.nonNegative),
+    subsoilAluminumSaturation: optionalNumberField(bounds.percent),
+    products: productListField(gypsumProductParamsSchema),
+  })
+  .superRefine(
+    (input, ctx) => {
+      const missing = CLAY_METHODS.includes(input.method)
+        ? (["clayPercent"] as const).filter((name) => input[name] === undefined)
+        : CEC_FIELDS.filter((name) => input[name] === undefined);
+      for (const name of missing) ctx.addIssue({ code: "custom", path: [name], message: messages.required });
+    },
+    { when: () => true },
+  );
 
 export type PhosphorusSimulationInput = z.output<typeof phosphorusSimulationSchema>;
 export type PotassiumSimulationInput = z.output<typeof potassiumSimulationSchema>;

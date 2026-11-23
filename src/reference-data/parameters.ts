@@ -14,8 +14,17 @@ export type NutrientTarget = { readonly phosphorusMgDm3: number; readonly potass
 /** Default targets for raising P and K, keyed by clay band. */
 export type NutrientTargets = Reviewable & { readonly byClayBand: { readonly [K in ClayBandKey]: NutrientTarget } };
 
+export const gypsumMethods = ["calciumCec", "clay50", "clay60"] as const;
+export type GypsumMethod = (typeof gypsumMethods)[number];
+/** Method used when the user does not choose one (elevation of Ca saturation on the effective CEC). */
+export const DEFAULT_GYPSUM_METHOD: GypsumMethod = "calciumCec";
+
 export type GypsumParameters = Reviewable & {
-  readonly clayFactorKgHaPerPercent: number;
+  /** NG factor (kg/ha per % clay) of the clay-content methods. */
+  readonly clayFactorsKgHaPerPercent: { readonly clay50: number; readonly clay60: number };
+  /** NG (t/ha) = (targetFraction × CTCe − Ca) × factorTHaPerCmolc. */
+  readonly calciumSaturation: { readonly targetFraction: number; readonly factorTHaPerCmolc: number };
+  readonly methodSourceIds: Readonly<Record<GypsumMethod, readonly SourceId[]>>;
   readonly referenceCalciumPercent: number;
   /** Subsoil (20–40 cm) thresholds; any one met indicates gypsum. */
   readonly subsoilCriteria: {
@@ -51,7 +60,13 @@ export const parameters: ReferenceParameters = {
     needsReview: true,
   },
   gypsum: {
-    clayFactorKgHaPerPercent: 50,
+    clayFactorsKgHaPerPercent: { clay50: 50, clay60: 60 },
+    calciumSaturation: { targetFraction: 0.6, factorTHaPerCmolc: 6.4 },
+    methodSourceIds: {
+      calciumCec: ["caires-guimaraes-2016"],
+      clay50: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
+      clay60: ["raij-1997"],
+    },
     referenceCalciumPercent: 17,
     subsoilCriteria: { calciumBelowCmolcDm3: 0.5, aluminumAboveCmolcDm3: 0.5, aluminumSaturationAbovePercent: 20 },
     sourceIds: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],

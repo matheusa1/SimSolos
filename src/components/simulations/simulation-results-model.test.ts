@@ -45,7 +45,7 @@ const gypsumProducts = [
 ];
 
 function gypsum(subsoil: Record<string, number> = {}) {
-  return resultOf(simulateGypsum({ clayPercent: 40, ...subsoil, products: gypsumProducts }));
+  return resultOf(simulateGypsum({ method: "clay50", clayPercent: 40, ...subsoil, products: gypsumProducts }));
 }
 
 describe("limingResultModel", () => {

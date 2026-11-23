@@ -200,6 +200,7 @@ describe("limingSimulationSchema", () => {
 
 describe("gypsumSimulationSchema", () => {
   const input = {
+    method: "clay50",
     clayPercent: "40",
     subsoilCalcium: "0,4",
     subsoilAluminum: "",
@@ -211,8 +212,11 @@ describe("gypsumSimulationSchema", () => {
     expect(parseInput(gypsumSimulationSchema, input)).toEqual({
       ok: true,
       data: {
+        method: "clay50",
         clayPercent: 40,
         subsoilCalcium: 0.4,
+        subsoilMagnesium: undefined,
+        subsoilPotassium: undefined,
         subsoilAluminum: undefined,
         subsoilAluminumSaturation: undefined,
         products: [{ productId: "agriculturalGypsum", calciumPercent: 17, sulfurPercent: 14 }],

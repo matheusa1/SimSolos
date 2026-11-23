@@ -17,6 +17,8 @@ export {
   buildPayload,
   CLAY_BAND_FIELD,
   clayBandOptions,
+  gypsumMethodOptions,
+  selectedGypsumMethod,
   initialFormValues,
   potassiumUnitOptions,
 } from "./form-values";

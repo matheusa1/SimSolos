@@ -17,6 +17,7 @@ const allIds: CalculationRuleId[] = [
   "phosphorusRaise",
   "potassiumRaise",
   "gypsumRequirement",
+  "gypsumRequirementCec",
   "gypsumCriteria",
 ];
 

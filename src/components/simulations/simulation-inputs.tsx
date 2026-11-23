@@ -5,7 +5,7 @@ import { SelectField } from "@/components/shared/select-field";
 import { ptBR } from "@/i18n/pt-BR";
 import type { ProductKind } from "@/reference-data";
 import type { FieldErrors } from "@/server/schemas/parse";
-import { clayBandOptions, potassiumUnitOptions, type FormValues } from "./simulation-form-model";
+import { clayBandOptions, gypsumMethodOptions, potassiumUnitOptions, selectedGypsumMethod, type FormValues } from "./simulation-form-model";
 
 const { common, simulations } = ptBR;
 const labels = simulations.fields;
@@ -97,22 +97,44 @@ export function LimingInputs(props: SimulationInputsProps) {
   );
 }
 
+function GypsumClayField(props: SimulationInputsProps) {
+  if (selectedGypsumMethod(props.values) === "calciumCec") return null;
+  return <InputField {...props} name="clayPercent" label={labels.clayPercent} unit={units.percent} />;
+}
+
+/** Mg and K only matter to the CTCe method, where Ca and Al also become mandatory. */
+function GypsumCecFields(props: SimulationInputsProps) {
+  if (selectedGypsumMethod(props.values) !== "calciumCec") return null;
+  return (
+    <>
+      <InputField {...props} name="subsoilMagnesium" label={labels.subsoilMagnesium} unit={units["cmolc/dm3"]} />
+      <InputField {...props} name="subsoilPotassium" label={labels.subsoilPotassium} unit={units["cmolc/dm3"]} />
+    </>
+  );
+}
+
 export function GypsumInputs(props: SimulationInputsProps) {
   const hintId = `${props.kind}-subsoil-hint`;
+  const method = selectedGypsumMethod(props.values);
+  const isCec = method === "calciumCec";
+  const methodHint = ptBR.simulations.gypsumMethods[method].description;
+  const subsoilHint = isCec ? labels.subsoilHintCec : labels.subsoilHint;
 
   return (
     <div className="flex flex-col gap-4">
       <div className={fieldGridClassName}>
-        <InputField {...props} name="clayPercent" label={labels.clayPercent} unit={units.percent} />
+        <ChoiceField {...props} name="method" label={labels.gypsumMethod} options={gypsumMethodOptions()} hint={methodHint} />
+        <GypsumClayField {...props} />
       </div>
       <fieldset aria-describedby={hintId} className="flex flex-col gap-3 rounded-lg border border-border p-3">
         <legend className="px-1 text-sm font-medium">{labels.subsoilTitle}</legend>
         <p id={hintId} className="text-xs text-muted-foreground">
-          {labels.subsoilHint}
+          {subsoilHint}
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <InputField {...props} name="subsoilCalcium" label={labels.subsoilCalcium} unit={units["cmolc/dm3"]} required={false} />
-          <InputField {...props} name="subsoilAluminum" label={labels.subsoilAluminum} unit={units["cmolc/dm3"]} required={false} />
+          <InputField {...props} name="subsoilCalcium" label={labels.subsoilCalcium} unit={units["cmolc/dm3"]} required={isCec} />
+          <GypsumCecFields {...props} />
+          <InputField {...props} name="subsoilAluminum" label={labels.subsoilAluminum} unit={units["cmolc/dm3"]} required={isCec} />
           <InputField
             {...props}
             name="subsoilAluminumSaturation"

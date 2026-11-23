@@ -6,7 +6,8 @@ export type SourceId =
   | "teixeira-2017"
   | "brasil-lima-cravo-2020"
   | "raij-1997"
-  | "sousa-lobato-2004";
+  | "sousa-lobato-2004"
+  | "caires-guimaraes-2016";
 
 /** A bibliographic reference; `citation` follows ABNT (bibliographic data kept in Portuguese). */
 export type Source = { id: SourceId; shortCitation: string; citation: string };
@@ -103,6 +104,7 @@ export type CalculationRuleId =
   | "phosphorusRaise"
   | "potassiumRaise"
   | "gypsumRequirement"
+  | "gypsumRequirementCec"
   | "gypsumCriteria";
 
 export type CalculationRule = {
