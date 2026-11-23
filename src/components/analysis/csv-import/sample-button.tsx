@@ -20,6 +20,7 @@ export function SampleButton({ option, selected, onSelect }: SampleButtonProps) 
       type="button"
       variant={selected ? "default" : "outline"}
       aria-pressed={selected}
+      title={option.name}
       onClick={() => onSelect(option.value)}
       className={cn("h-10 max-w-full min-w-0 gap-1.5 md:h-8", selected && "font-semibold")}
     >
