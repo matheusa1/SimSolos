@@ -16,7 +16,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 /** Room on the right for the product name drawn beside the last points. */
-const CHART_MARGIN = { top: 16, right: 16, bottom: 24, left: 8 };
+const CHART_MARGIN = { top: 28, right: 16, bottom: 24, left: 8 };
 
 export function CostBenefitChart({ costBenefit }: { costBenefit: CostBenefitModel }) {
   if (costBenefit.status === "hidden") return null;
@@ -49,7 +49,7 @@ function ScatterBody({ costBenefit, describedBy }: { costBenefit: CostBenefitMod
       <ScatterChart accessibilityLayer={false} margin={CHART_MARGIN}>
         <CartesianGrid />
         <XAxis type="number" dataKey="cost" name={texts.xAxis} tickCount={3} minTickGap={16} label={{ value: texts.xAxis, position: "insideBottom", offset: -16 }} />
-        <YAxis type="number" dataKey="benefit" width={40} />
+        <YAxis type="number" dataKey="benefit" width={40} domain={[0, (max: number) => max * 1.15]} />
         <Scatter data={costBenefit.points} fill="var(--color-benefit)" isAnimationActive={false}>
           <LabelList dataKey="label" content={pointNameLabel(costBenefit.points)} />
         </Scatter>
