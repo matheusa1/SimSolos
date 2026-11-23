@@ -100,6 +100,7 @@ export const simulations = {
       gypsum: "Enxofre fornecido (kg/ha)",
     },
     ariaLabel: "Gráfico de dispersão de custo por benefício: {items}.",
+    chartLabel: "Gráfico de dispersão: {benefit} em função do custo (R$/ha).",
     point: "{product}: custo R$ {cost}/ha, benefício {benefit} {unit}",
     needMorePrices: "O gráfico de custo × benefício exige pelo menos dois produtos com preço.",
     needMorePricesExcluded: "Sem preço: {products}.",
