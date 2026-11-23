@@ -6,9 +6,12 @@ export function valuesForSample(sampleValues: AnalysisFormValues, currentTargetB
   return { ...sampleValues, targetBaseSaturation: currentTargetBaseSaturation };
 }
 
-/** Only complete, valid samples are interpreted without the user asking. */
+/**
+ * Valid samples are interpreted without the user asking, and so are samples with an invalid value,
+ * so the server reports which field needs correction. Incomplete samples wait for the user.
+ */
 export function shouldInterpret(sample: Sample): boolean {
-  return sample.status === "ok";
+  return sample.status !== "incomplete";
 }
 
 /** Calculated fields the user has not touched on the form since the sample was loaded. */

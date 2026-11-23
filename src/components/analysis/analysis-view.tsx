@@ -38,6 +38,7 @@ export function AnalysisView({ defaults }: { defaults: DefaultCorrectionConfig }
         open={view.samples.importDialog.isOpen}
         onOpenChange={view.samples.importDialog.setOpen}
         onImport={view.samples.importDialog.onImport}
+        finalFocusRef={view.samples.importDialog.buttonRef}
       />
       <ReplaceSamplesDialog
         open={view.samples.replaceDialog.isOpen}

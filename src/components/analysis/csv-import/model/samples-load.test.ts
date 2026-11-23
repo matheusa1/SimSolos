@@ -21,10 +21,10 @@ describe("samples load", () => {
     expect(original.values.targetBaseSaturation).not.toBe("99");
   });
 
-  it("interprets automatically only samples with ok status", () => {
+  it("interprets automatically valid and invalid samples, but not incomplete ones", () => {
     expect(shouldInterpret(sample({ status: "ok" }))).toBe(true);
     expect(shouldInterpret(sample({ status: "incomplete" }))).toBe(false);
-    expect(shouldInterpret(sample({ status: "error" }))).toBe(false);
+    expect(shouldInterpret(sample({ status: "error" }))).toBe(true);
   });
 
   it("CA07: keeps a field as calculated until the user edits it", () => {
