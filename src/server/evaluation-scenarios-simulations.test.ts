@@ -117,7 +117,7 @@ describe("CEN-13 — gypsum, independent from liming", () => {
 
   it("should compute the dose, Ca and S of each product and evaluate the subsoil criteria", () => {
     const [agricultural, highPurity] = simulationProducts(
-      simulateGypsum({ clayPercent: 42, subsoilCalcium: 0.3, subsoilAluminum: 0.6, subsoilAluminumSaturation: 25, products }),
+      simulateGypsum({ method: "clay50", clayPercent: 42, subsoilCalcium: 0.3, subsoilAluminum: 0.6, subsoilAluminumSaturation: 25, products }),
     );
     expect(agricultural!.doseKgHa).toBeCloseTo(2100, 6);
     expect(agricultural!.calciumKgHa).toBeCloseTo(357, 6);
@@ -128,7 +128,7 @@ describe("CEN-13 — gypsum, independent from liming", () => {
   });
 
   it("should leave the criteria not evaluated without subsoil data", () => {
-    const [result] = simulationProducts(simulateGypsum({ clayPercent: 42, products }));
+    const [result] = simulationProducts(simulateGypsum({ method: "clay50", clayPercent: 42, products }));
     expect(result!.criteria.evaluated).toBe(false);
     expect(result!.doseKgHa).toBeCloseTo(2100, 6);
   });

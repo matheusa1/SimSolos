@@ -30,8 +30,20 @@ export function gypsumItems(): LabeledValue[] {
   const labels = references.parameters.gypsum;
   return [
     {
-      label: labels.clayFactor,
-      value: `${formatNumber(parameters.gypsum.clayFactorKgHaPerPercent, "none")} ${labels.clayFactorUnit}`,
+      label: labels.clayFactor50,
+      value: `${formatNumber(parameters.gypsum.clayFactorsKgHaPerPercent.clay50, "none")} ${labels.clayFactorUnit}`,
+    },
+    {
+      label: labels.clayFactor60,
+      value: `${formatNumber(parameters.gypsum.clayFactorsKgHaPerPercent.clay60, "none")} ${labels.clayFactorUnit}`,
+    },
+    {
+      label: labels.calciumSaturationTarget,
+      value: formatNumber(parameters.gypsum.calciumSaturation.targetFraction, "none"),
+    },
+    {
+      label: labels.calciumSaturationFactor,
+      value: `${formatNumber(parameters.gypsum.calciumSaturation.factorTHaPerCmolc, "none")} ${labels.calciumSaturationFactorUnit}`,
     },
     { label: labels.referenceCalcium, value: formatQuantity(parameters.gypsum.referenceCalciumPercent, "percent") },
   ];

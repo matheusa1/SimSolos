@@ -26,7 +26,8 @@ export const references = {
     limingScenario: "Cenário após calagem",
     phosphorusRaise: "Elevação de fósforo",
     potassiumRaise: "Elevação de potássio",
-    gypsumRequirement: "Necessidade de gesso",
+    gypsumRequirement: "Necessidade de gesso (teor de argila)",
+    gypsumRequirementCec: "Necessidade de gesso (saturação por Ca na CTCe)",
     gypsumCriteria: "Critérios de indicação do gesso",
   },
   interpretation: {
@@ -80,7 +81,11 @@ export const references = {
     },
     gypsum: {
       title: "Gesso agrícola",
-      clayFactor: "Fator de argila",
+      clayFactor50: "Fator de argila (Sousa & Lobato)",
+      clayFactor60: "Fator de argila (Raij et al.)",
+      calciumSaturationTarget: "Saturação por Ca desejada na CTCe (fração)",
+      calciumSaturationFactor: "Fator da saturação por Ca",
+      calciumSaturationFactorUnit: "t/ha por cmolc/dm³",
       clayFactorUnit: "kg/ha por % de argila",
       referenceCalcium: "Teor de Ca de referência",
       subsoilCriteria: "Critérios de subsolo (20–40 cm, basta um)",

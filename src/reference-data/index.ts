@@ -2,9 +2,10 @@ export * from "./types";
 export { sources } from "./sources";
 export { clayBands } from "./clay-bands";
 export { interpretationRules } from "./interpretation-rules";
-export { parameters } from "./parameters";
+export { DEFAULT_GYPSUM_METHOD, gypsumMethods, parameters } from "./parameters";
 export type {
   CalciumMagnesiumTolerance,
+  GypsumMethod,
   GypsumParameters,
   LimingParameters,
   NutrientTarget,

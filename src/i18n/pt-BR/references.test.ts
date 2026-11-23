@@ -18,6 +18,7 @@ const allRuleIds: Record<CalculationRuleId, true> = {
   phosphorusRaise: true,
   potassiumRaise: true,
   gypsumRequirement: true,
+  gypsumRequirementCec: true,
   gypsumCriteria: true,
 };
 

@@ -18,8 +18,11 @@ export {
   buildPayload,
   CLAY_BAND_FIELD,
   clayBandOptions,
+  gypsumFormView,
+  gypsumMethodOptions,
   initialFormValues,
   potassiumUnitOptions,
+  selectedGypsumMethod,
 } from "./form-values";
 export type { ErrorSummary } from "./errors";
 export { errorSummary, errorsAt, productErrorPath } from "./errors";

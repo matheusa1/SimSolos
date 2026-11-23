@@ -11,6 +11,7 @@ const catalogProducts = [
 const subsoil = { calcium: 0.3, aluminum: 0.6, aluminumSaturation: 25 };
 
 const baseInput = {
+  method: "clay50",
   clayPercent: 42,
   subsoilCalcium: 0.3,
   subsoilAluminum: 0.6,
@@ -27,7 +28,7 @@ describe("simulateGypsum", () => {
     expect(response.result.products).toHaveLength(2);
     response.result.products.forEach((simulation, index) => {
       const { productId, ...product } = catalogProducts[index]!;
-      const direct = computeGypsum({ clayPercent: 42, product, subsoil }, parameters.gypsum);
+      const direct = computeGypsum({ method: "clay50", clayPercent: 42, product, subsoil }, parameters.gypsum);
       expect(simulation).toEqual({
         productId,
         params: product,
@@ -39,22 +40,22 @@ describe("simulateGypsum", () => {
   });
 
   it("should not evaluate the criteria when no subsoil data is given", () => {
-    const response = simulateGypsum({ clayPercent: "42", products: catalogProducts, subsoilCalcium: "" });
+    const response = simulateGypsum({ method: "clay50", clayPercent: "42", products: catalogProducts, subsoilCalcium: "" });
     if (!response.ok) throw new Error("expected ok");
 
     const [simulation] = response.result.products;
     expect(simulation!.result.criteria).toEqual({ evaluated: false, indicated: null, triggers: [] });
     expect(simulation!.result).toEqual(
-      computeGypsum({ clayPercent: 42, product: { calciumPercent: 20, sulfurPercent: 16 } }, parameters.gypsum).value,
+      computeGypsum({ method: "clay50", clayPercent: 42, product: { calciumPercent: 20, sulfurPercent: 16 } }, parameters.gypsum).value,
     );
   });
 
   it("should evaluate only the subsoil values that were informed", () => {
-    const response = simulateGypsum({ clayPercent: 42, subsoilAluminum: "0,6", products: [catalogProducts[0]] });
+    const response = simulateGypsum({ method: "clay50", clayPercent: 42, subsoilAluminum: "0,6", products: [catalogProducts[0]] });
     if (!response.ok) throw new Error("expected ok");
 
     const direct = computeGypsum(
-      { clayPercent: 42, product: { calciumPercent: 20, sulfurPercent: 16 }, subsoil: { aluminum: 0.6 } },
+      { method: "clay50", clayPercent: 42, product: { calciumPercent: 20, sulfurPercent: 16 }, subsoil: { aluminum: 0.6 } },
       parameters.gypsum,
     );
     expect(response.result.products[0]!.steps).toEqual(direct.steps);
@@ -71,7 +72,7 @@ describe("simulateGypsum", () => {
     const product = { calciumPercent: 18.5, sulfurPercent: 14 };
     expect(response.result.products[0]!.params).toEqual(product);
     expect(response.result.products[0]!.result).toEqual(
-      computeGypsum({ clayPercent: 42, product, subsoil }, parameters.gypsum).value,
+      computeGypsum({ method: "clay50", clayPercent: 42, product, subsoil }, parameters.gypsum).value,
     );
   });
 
@@ -84,7 +85,7 @@ describe("simulateGypsum", () => {
 
     const [priced, unpriced] = response.result.products;
     const { productId, ...product } = catalogProducts[1]!;
-    const direct = computeGypsum({ clayPercent: 42, product, subsoil }, parameters.gypsum);
+    const direct = computeGypsum({ method: "clay50", clayPercent: 42, product, subsoil }, parameters.gypsum);
     expect(priced).toEqual({ productId, params: product, pricePerTon: 350.5, result: direct.value, steps: direct.steps });
     expect(priced!.params).not.toHaveProperty("pricePerTon");
     expect(unpriced!.pricePerTon).toBeNull();
@@ -125,5 +126,45 @@ describe("simulateGypsum", () => {
     const response = simulateGypsum(baseInput);
 
     expect(JSON.parse(JSON.stringify(response))).toEqual(response);
+  });
+
+  describe("method selection", () => {
+    const cecInput = {
+      subsoilCalcium: "0,2",
+      subsoilMagnesium: "0,2",
+      subsoilPotassium: "0,09",
+      subsoilAluminum: "1,4",
+      products: [catalogProducts[1]],
+    };
+
+    it("should use the calcium saturation on CTCe method when none is chosen", () => {
+      const response = simulateGypsum(cecInput);
+      if (!response.ok) throw new Error("expected ok");
+      expect(response.result.products[0]!.result.requirementKgHa).toBeCloseTo(5977.6, 6);
+    });
+
+    it("should require the four CEC cations and not the clay for calciumCec", () => {
+      const response = simulateGypsum({ method: "calciumCec", products: [catalogProducts[1]], subsoilCalcium: "0,2" });
+      if (response.ok) throw new Error("expected errors");
+      expect(Object.keys(response.fieldErrors).sort()).toEqual(["subsoilAluminum", "subsoilMagnesium", "subsoilPotassium"]);
+    });
+
+    it.each(["clay50", "clay60"])("should require the clay content for %s", (method) => {
+      const response = simulateGypsum({ method, products: [catalogProducts[1]] });
+      if (response.ok) throw new Error("expected errors");
+      expect(Object.keys(response.fieldErrors)).toEqual(["clayPercent"]);
+    });
+
+    it("should use factor 60 for clay60", () => {
+      const response = simulateGypsum({ method: "clay60", clayPercent: 17, products: [catalogProducts[1]] });
+      if (!response.ok) throw new Error("expected ok");
+      expect(response.result.products[0]!.result.requirementKgHa).toBe(1020);
+    });
+
+    it("should reject an unknown method", () => {
+      const response = simulateGypsum({ ...cecInput, method: "other" });
+      if (response.ok) throw new Error("expected errors");
+      expect(Object.keys(response.fieldErrors)).toEqual(["method"]);
+    });
   });
 });

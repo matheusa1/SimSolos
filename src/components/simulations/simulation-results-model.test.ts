@@ -45,7 +45,7 @@ const gypsumProducts = [
 ];
 
 function gypsum(subsoil: Record<string, number> = {}) {
-  return resultOf(simulateGypsum({ clayPercent: 40, ...subsoil, products: gypsumProducts }));
+  return resultOf(simulateGypsum({ method: "clay50", clayPercent: 40, ...subsoil, products: gypsumProducts }));
 }
 
 describe("limingResultModel", () => {
@@ -228,7 +228,7 @@ describe("cost by dose", () => {
       resultOf(simulatePotassium({ current: 50, potassiumUnit: "mg/dm3", target: 0.3, depthCm: 20, products: [{ ...potassiumChloride, pricePerTon: 2000 }] })),
     );
     const g = gypsumResultModel(
-      resultOf(simulateGypsum({ clayPercent: 40, products: [{ ...gypsumProducts[0]!, pricePerTon: 100 }] })),
+      resultOf(simulateGypsum({ method: "clay50", clayPercent: 40, products: [{ ...gypsumProducts[0]!, pricePerTon: 100 }] })),
     );
 
     expect(p.table.rows[0]!.cells.at(-1)).toBe("1.693,64");
@@ -294,7 +294,7 @@ describe("cost by dose", () => {
 
   it("uses the kg/ha dose on the X axis for gypsum", () => {
     const { costBenefit } = gypsumResultModel(
-      resultOf(simulateGypsum({ clayPercent: 40, products: gypsumProducts.map((product) => ({ ...product, pricePerTon: 100 })) })),
+      resultOf(simulateGypsum({ method: "clay50", clayPercent: 40, products: gypsumProducts.map((product) => ({ ...product, pricePerTon: 100 })) })),
     );
 
     expect(costBenefit.doseLabel).toBe("Dose (kg/ha)");

@@ -10,6 +10,8 @@ import {
   defaultParamValues,
   errorSummary,
   errorsAt,
+  gypsumFormView,
+  gypsumMethodOptions,
   initialFormValues,
   initialProductsState,
   PRICE_FIELD,
@@ -17,6 +19,7 @@ import {
   productParamFields,
   productsHint,
   restoreProductDefaults,
+  selectedGypsumMethod,
   toggleProduct,
   updateProductParam,
 } from "./simulation-form-model";
@@ -93,13 +96,33 @@ describe("initialFormValues", () => {
     });
   });
 
-  it("should leave every gypsum field empty", () => {
+  it("should start gypsum on the calcium saturation (CTCe) method with every other field empty", () => {
     expect(initialFormValues("gypsum")).toEqual({
+      method: "calciumCec",
       clayPercent: "",
       subsoilCalcium: "",
+      subsoilMagnesium: "",
+      subsoilPotassium: "",
       subsoilAluminum: "",
       subsoilAluminumSaturation: "",
     });
+  });
+
+  it("should offer the three gypsum methods, the default first", () => {
+    expect(gypsumMethodOptions().map((option) => option.value)).toEqual(["calciumCec", "clay50", "clay60"]);
+  });
+
+  it("should make Ca/Mg/K/Al mandatory and hint accordingly only for the CTCe method", () => {
+    expect(gypsumFormView({ method: "calciumCec" }).isCec).toBe(true);
+    const clay = gypsumFormView({ method: "clay50" });
+    expect(clay.isCec).toBe(false);
+    expect(clay.subsoilHint).not.toBe(gypsumFormView({ method: "calciumCec" }).subsoilHint);
+  });
+
+  it("should fall back to the default method for unknown values", () => {
+    expect(selectedGypsumMethod({ method: "clay60" })).toBe("clay60");
+    expect(selectedGypsumMethod({ method: "x" })).toBe("calciumCec");
+    expect(selectedGypsumMethod({})).toBe("calciumCec");
   });
 });
 

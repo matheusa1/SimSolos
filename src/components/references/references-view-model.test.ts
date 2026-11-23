@@ -181,7 +181,10 @@ describe("parameter tables", () => {
 
   it("should format the gypsum parameters and subsoil criteria", () => {
     expect(gypsumItems()).toEqual([
-      { label: "Fator de argila", value: "50 kg/ha por % de argila" },
+      { label: "Fator de argila (Sousa & Lobato)", value: "50 kg/ha por % de argila" },
+      { label: "Fator de argila (Raij et al.)", value: "60 kg/ha por % de argila" },
+      { label: "Saturação por Ca desejada na CTCe (fração)", value: "0,6" },
+      { label: "Fator da saturação por Ca", value: "6,4 t/ha por cmolc/dm³" },
       { label: "Teor de Ca de referência", value: "17,0%" },
     ]);
     expect(gypsumCriteriaItems()).toEqual([

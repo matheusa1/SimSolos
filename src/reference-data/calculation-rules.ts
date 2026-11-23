@@ -58,8 +58,14 @@ export const calculationRules: CalculationRule[] = [
   },
   {
     id: "gypsumRequirement",
-    formula: "NG = 50 × argila% × Ca_ref% / Ca_produto%",
+    formula: "NG = (50 ou 60) × argila% × Ca_ref% / Ca_produto%",
     sourceIds: gypsumSources,
+    needsReview: true,
+  },
+  {
+    id: "gypsumRequirementCec",
+    formula: "CTCe = K + Mg + Ca + Al; NG (t/ha) = (0,6 × CTCe − Ca) × 6,4; dose = NG × Ca_ref% / Ca_produto%",
+    sourceIds: ["caires-guimaraes-2016"],
     needsReview: true,
   },
   {

@@ -43,7 +43,8 @@ describe("parameters", () => {
 
   it("should define gypsum requirement factors and subsoil criteria", () => {
     expect(parameters.gypsum).toMatchObject({
-      clayFactorKgHaPerPercent: 50,
+      clayFactorsKgHaPerPercent: { clay50: 50, clay60: 60 },
+      calciumSaturation: { targetFraction: 0.6, factorTHaPerCmolc: 6.4 },
       referenceCalciumPercent: 17,
       subsoilCriteria: { calciumBelowCmolcDm3: 0.5, aluminumAboveCmolcDm3: 0.5, aluminumSaturationAbovePercent: 20 },
       sourceIds: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
