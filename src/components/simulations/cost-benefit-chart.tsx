@@ -32,10 +32,7 @@ function ChartFigure({ costBenefit }: { costBenefit: CostBenefitModel }) {
 
   return (
     <figure className="flex flex-col gap-2">
-      <figcaption className="flex flex-col gap-0.5">
-        <span className="font-medium">{texts.title}</span>
-        <span className="text-xs text-muted-foreground">{costBenefit.doseLabel}</span>
-      </figcaption>
+      <figcaption className="font-medium">{texts.title}</figcaption>
       <ScatterBody costBenefit={costBenefit} describedBy={listId} />
       <PointsList id={listId} points={costBenefit.points} unit={costBenefit.doseUnit} />
       <Warning text={costBenefit.warning} />
