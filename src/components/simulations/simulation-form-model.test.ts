@@ -10,6 +10,7 @@ import {
   defaultParamValues,
   errorSummary,
   errorsAt,
+  gypsumFormView,
   gypsumMethodOptions,
   initialFormValues,
   initialProductsState,
@@ -94,6 +95,13 @@ describe("initialFormValues", () => {
 
   it("should offer the three gypsum methods, the default first", () => {
     expect(gypsumMethodOptions().map((option) => option.value)).toEqual(["calciumCec", "clay50", "clay60"]);
+  });
+
+  it("should make Ca/Mg/K/Al mandatory and hint accordingly only for the CTCe method", () => {
+    expect(gypsumFormView({ method: "calciumCec" }).isCec).toBe(true);
+    const clay = gypsumFormView({ method: "clay50" });
+    expect(clay.isCec).toBe(false);
+    expect(clay.subsoilHint).not.toBe(gypsumFormView({ method: "calciumCec" }).subsoilHint);
   });
 
   it("should fall back to the default method for unknown values", () => {

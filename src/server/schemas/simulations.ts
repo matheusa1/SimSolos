@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_GYPSUM_METHOD, gypsumMethods, type GypsumMethod } from "@/reference-data";
+import { DEFAULT_GYPSUM_METHOD, gypsumMethods } from "@/reference-data";
 import { ptBR } from "@/i18n/pt-BR";
 import { potassiumUnits } from "./analysis";
 import { bounds, enumField, isBlank, numberField, optionalNumberField } from "./fields";
@@ -83,7 +83,7 @@ const gypsumMethodField = z
   .transform((raw) => (isBlank(raw) ? DEFAULT_GYPSUM_METHOD : raw))
   .pipe(enumField(gypsumMethods));
 
-const CLAY_METHODS: readonly GypsumMethod[] = ["clay50", "clay60"];
+const CLAY_FIELDS = ["clayPercent"] as const;
 const CEC_FIELDS = ["subsoilCalcium", "subsoilMagnesium", "subsoilPotassium", "subsoilAluminum"] as const;
 
 /** Clay is required only by the clay methods; the four CEC cations only by the calcium saturation method. */
@@ -100,11 +100,13 @@ export const gypsumSimulationSchema = z
   })
   .superRefine(
     (input, ctx) => {
-      const missing = CLAY_METHODS.includes(input.method)
-        ? (["clayPercent"] as const).filter((name) => input[name] === undefined)
-        : CEC_FIELDS.filter((name) => input[name] === undefined);
-      for (const name of missing) ctx.addIssue({ code: "custom", path: [name], message: messages.required });
+      if (!gypsumMethods.includes(input.method)) return; // invalid method already reported on its own field
+      const required = input.method === "calciumCec" ? CEC_FIELDS : CLAY_FIELDS;
+      for (const name of required.filter((field) => input[field] === undefined)) {
+        ctx.addIssue({ code: "custom", path: [name], message: messages.required });
+      }
     },
+    // Runs even when other fields failed, so every missing required field is reported at once.
     { when: () => true },
   );
 

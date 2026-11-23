@@ -1,5 +1,12 @@
 import { ptBR } from "@/i18n/pt-BR";
-import { clayBands, DEFAULT_GYPSUM_METHOD, gypsumMethods, type ClayBandKey, type GypsumMethod, type ProductKind } from "@/reference-data";
+import {
+  clayBands,
+  DEFAULT_GYPSUM_METHOD,
+  gypsumMethods,
+  type ClayBandKey,
+  type GypsumMethod,
+  type ProductKind,
+} from "@/reference-data";
 import { simulationDefaults } from "@/server/simulations/defaults";
 import { checkedProductIds, stringify } from "./products-state";
 import type { FormValues, ProductsState } from "./types";
@@ -49,6 +56,18 @@ export function gypsumMethodOptions() {
 /** The method currently picked in the gypsum form; falls back to the default for unknown values. */
 export function selectedGypsumMethod(values: FormValues): GypsumMethod {
   return gypsumMethods.find((method) => method === values[GYPSUM_METHOD_FIELD]) ?? DEFAULT_GYPSUM_METHOD;
+}
+
+/** What the gypsum form shows for the picked method: its explanation, the subsoil hint and which fields are mandatory. */
+export function gypsumFormView(values: FormValues) {
+  const method = selectedGypsumMethod(values);
+  const isCec = method === "calciumCec";
+  const { fields, gypsumMethods: methods } = ptBR.simulations;
+  return {
+    isCec,
+    methodHint: methods[method].description,
+    subsoilHint: isCec ? fields.subsoilHintCec : fields.subsoilHint,
+  };
 }
 
 /** Initial values of the shared (non-product) fields of each simulation. */
