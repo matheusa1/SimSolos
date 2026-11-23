@@ -2,8 +2,9 @@
 
 import type * as React from "react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { FieldError, FieldHint, RequiredMarker, fieldMessageIds } from "./field-messages";
+import { buildDescribedBy } from "./described-by";
+import { FieldError, FieldHint, fieldMessageIds } from "./field-messages";
+import { FieldLabel } from "./field-label";
 
 export type NumberFieldProps = {
   id: string;
@@ -17,21 +18,20 @@ export type NumberFieldProps = {
   onChange: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  /** Value derived from other fields rather than typed or read from a file. */
+  calculated?: boolean;
 };
 
 /** Decimal input kept as a string; the server parses comma decimals. */
-export function NumberField({ id, name, label, unit, hint, error, required, value, onChange, placeholder, disabled }: NumberFieldProps) {
+export function NumberField({ id, name, label, unit, hint, error, required, value, onChange, placeholder, disabled, calculated }: NumberFieldProps) {
   const { hintId, errorId, hasError, describedBy } = fieldMessageIds(id, hint, error);
   const unitId = `${id}-unit`;
-  const inputDescribedBy = [unit ? unitId : null, describedBy].filter(Boolean).join(" ") || undefined;
+  const inputDescribedBy = buildDescribedBy(id, unit, calculated, describedBy);
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value);
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="gap-1">
-        {label}
-        <RequiredMarker required={required} />
-      </Label>
+      <FieldLabel id={id} label={label} required={required} calculated={calculated} />
       <div className="flex items-stretch has-data-[slot=unit-addon]:*:data-[slot=input]:rounded-r-none">
         <Input
           id={id}

@@ -52,7 +52,7 @@ export function SelectField({ id, label, value, onChange, options, name, error, 
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <SelectItem key={option.value} value={option.value} title={option.label}>
               {option.label}
             </SelectItem>
           ))}

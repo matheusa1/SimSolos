@@ -126,6 +126,7 @@ export const csvImport = {
     status: { incomplete: "Incompleta", error: "Com erro" },
     calculated: "calculado",
     calculatedHint: "Valor calculado a partir de outros campos",
+    selectLabel: "Escolher amostra",
     previous: "Anterior",
     next: "Próxima",
     position: "Amostra {current} de {total}",
@@ -137,5 +138,6 @@ export const csvImport = {
       cancel: "Cancelar",
     },
     discard: "Descartar amostragem",
+    discarded: "Amostragem descartada",
   },
 } as const;
