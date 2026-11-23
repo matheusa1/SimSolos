@@ -12,7 +12,9 @@ import {
   errorsAt,
   initialFormValues,
   initialProductsState,
+  PRICE_FIELD,
   productErrorPath,
+  productParamFields,
   productsHint,
   restoreProductDefaults,
   toggleProduct,
@@ -39,8 +41,8 @@ describe("initialProductsState", () => {
   it("should prefill every product with its catalog values as pt-BR strings", () => {
     const state = initialProductsState("lime");
 
-    expect(state.dolomiticLime!.params).toEqual({ prnt: "85", caoPercent: "30", mgoPercent: "18" });
-    expect(state.calciticLime!.params).toEqual({ prnt: "90", caoPercent: "42", mgoPercent: "4" });
+    expect(state.dolomiticLime!.params).toEqual({ prnt: "85", caoPercent: "30", mgoPercent: "18", pricePerTon: "" });
+    expect(state.calciticLime!.params).toEqual({ prnt: "90", caoPercent: "42", mgoPercent: "4", pricePerTon: "" });
     expect(state.calciticLime!.checked).toBe(false);
   });
 
@@ -48,9 +50,22 @@ describe("initialProductsState", () => {
     expect(defaultParamValues("phosphorus", "tripleSuperphosphate")).toEqual({
       p2o5Percent: "46",
       efficiencyPercent: "30",
+      pricePerTon: "",
     });
-    expect(defaultParamValues("potassium", "potassiumChloride")).toEqual({ k2oPercent: "60", efficiencyPercent: "70" });
-    expect(defaultParamValues("gypsum", "highPurityGypsum")).toEqual({ calciumPercent: "20", sulfurPercent: "16" });
+    expect(defaultParamValues("potassium", "potassiumChloride")).toEqual({
+      k2oPercent: "60",
+      efficiencyPercent: "70",
+      pricePerTon: "",
+    });
+    expect(defaultParamValues("gypsum", "highPurityGypsum")).toEqual({
+      calciumPercent: "20",
+      sulfurPercent: "16",
+      pricePerTon: "",
+    });
+  });
+
+  it.each(kinds)("CA01: should keep the price out of the editable catalog fields of %s", (kind) => {
+    expect(productParamFields(kind).map((field) => field.name)).not.toContain(PRICE_FIELD);
   });
 });
 
@@ -133,7 +148,7 @@ describe("product selection", () => {
     state = updateProductParam(state, "calciticLime", "prnt", "95,5");
     state = toggleProduct("lime", state, "calciticLime", false);
 
-    expect(state.calciticLime).toEqual({ checked: false, params: { prnt: "95,5", caoPercent: "42", mgoPercent: "4" } });
+    expect(state.calciticLime).toEqual({ checked: false, params: { prnt: "95,5", caoPercent: "42", mgoPercent: "4", pricePerTon: "" } });
   });
 
   it("should describe the selection limits", () => {
@@ -150,9 +165,18 @@ describe("restoreProductDefaults", () => {
 
     expect(state.dolomiticLime).toEqual({
       checked: true,
-      params: { prnt: "85", caoPercent: "30", mgoPercent: "18" },
+      params: { prnt: "85", caoPercent: "30", mgoPercent: "18", pricePerTon: "" },
     });
     expect(state.calciticLime!.params.prnt).toBe("99");
+  });
+
+  it("CA09: should restore the catalog params but keep the typed price", () => {
+    let state = initialProductsState("lime");
+    state = updateProductParam(state, "dolomiticLime", "prnt", "70");
+    state = updateProductParam(state, "dolomiticLime", PRICE_FIELD, "250,50");
+    state = restoreProductDefaults("lime", state, "dolomiticLime");
+
+    expect(state.dolomiticLime!.params).toEqual({ prnt: "85", caoPercent: "30", mgoPercent: "18", pricePerTon: "250,50" });
   });
 });
 
@@ -207,11 +231,21 @@ describe("buildPayload", () => {
         potentialCec: "9,48",
         depthCm: "20",
         products: [
-          { productId: "dolomiticLime", prnt: "85", caoPercent: "30", mgoPercent: "18" },
-          { productId: "magnesianLime", prnt: "78,5", caoPercent: "32", mgoPercent: "12" },
+          { productId: "dolomiticLime", prnt: "85", caoPercent: "30", mgoPercent: "18", pricePerTon: "" },
+          { productId: "magnesianLime", prnt: "78,5", caoPercent: "32", mgoPercent: "12", pricePerTon: "" },
         ],
       },
     });
+  });
+
+  it("CA02: should send the typed price as a raw string and accept an empty one", () => {
+    let state = toggleProduct("lime", initialProductsState("lime"), "magnesianLime", true);
+    state = updateProductParam(state, "magnesianLime", PRICE_FIELD, "310,5");
+    const values = { ...initialFormValues("lime"), baseSaturation: "34,6", potentialCec: "9,48" };
+    const { raw } = buildPayload("lime", values, state);
+
+    expect(raw.products.map((product) => product.pricePerTon)).toEqual(["", "310,5"]);
+    expect(simulateLiming(raw).ok).toBe(true);
   });
 
   it("should not send the clay band", () => {
@@ -250,6 +284,12 @@ describe("server field errors", () => {
     expect(errorsAt(fieldErrors, productErrorPath(productIds, "singleSuperphosphate", "p2o5Percent"))).toBeUndefined();
   });
 
+  it("should map a price error to the product by its submitted position", () => {
+    const ids = ["singleSuperphosphate", "monoammoniumPhosphate"];
+
+    expect(productErrorPath(ids, "monoammoniumPhosphate", PRICE_FIELD)).toBe("products.1.pricePerTon");
+  });
+
   it("should expose top-level field errors by name", () => {
     const { fieldErrors } = failedPhosphorus();
 
@@ -276,6 +316,13 @@ describe("errorSummary", () => {
     const summary = errorSummary({ baseSaturation: ["x"], "products.0.prnt": ["y"], "products.1.mgoPercent": ["z"] }, values);
 
     expect(summary).toEqual({ fieldsText: "Corrija os 3 campos indicados no formulário.", messages: [] });
+  });
+
+  it("should count a product price error as a field error", () => {
+    expect(errorSummary({ "products.0.pricePerTon": ["x"] }, values)).toEqual({
+      fieldsText: "Corrija o campo indicado no formulário.",
+      messages: [],
+    });
   });
 
   it("should list unique general messages not tied to a visible field", () => {

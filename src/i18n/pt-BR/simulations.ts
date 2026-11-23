@@ -48,6 +48,7 @@ export const simulations = {
     mgoPercent: "MgO",
     calciumPercent: "Ca",
     sulfurPercent: "S",
+    pricePerTon: "Preço (R$/t)",
   },
   products: {
     legend: "Produtos para comparar",
