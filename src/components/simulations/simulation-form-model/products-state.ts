@@ -16,6 +16,9 @@ const PRODUCT_PARAM_NAMES: Record<ProductKind, readonly string[]> = {
   gypsum: ["calciumPercent", "sulfurPercent"],
 };
 
+/** Optional price (R$/t) typed per product; not an editable catalog param. */
+export const PRICE_FIELD = "pricePerTon";
+
 export function stringify(value: number): string {
   return formatNumber(value, "none");
 }
@@ -34,10 +37,11 @@ export function productParamFields(kind: ProductKind): ProductParamField[] {
   return PRODUCT_PARAM_NAMES[kind].map((name) => ({ name, label: labels[name] ?? name, unit: percentUnit }));
 }
 
-/** Catalog values of the product as pt-BR strings (comma decimals), ready for the inputs. */
+/** Catalog values of the product as pt-BR strings (comma decimals), plus the empty price. */
 export function defaultParamValues(kind: ProductKind, id: string): FormValues {
   const params: Record<string, number> = defaultProductParams(kind, id) ?? {};
-  return Object.fromEntries(PRODUCT_PARAM_NAMES[kind].map((name) => [name, stringify(params[name] ?? 0)]));
+  const catalog = PRODUCT_PARAM_NAMES[kind].map((name) => [name, stringify(params[name] ?? 0)]);
+  return { ...Object.fromEntries(catalog), [PRICE_FIELD]: "" };
 }
 
 /** All catalog products prefilled; only the first one starts checked. */
@@ -76,7 +80,7 @@ export function updateProductParam(state: ProductsState, id: string, name: strin
 export function restoreProductDefaults(kind: ProductKind, state: ProductsState, id: string): ProductsState {
   const entry = state[id];
   if (!entry) return state;
-  return { ...state, [id]: { ...entry, params: defaultParamValues(kind, id) } };
+  return { ...state, [id]: { ...entry, params: { ...defaultParamValues(kind, id), [PRICE_FIELD]: entry.params[PRICE_FIELD] ?? "" } } };
 }
 
 export function productsHint(): string {

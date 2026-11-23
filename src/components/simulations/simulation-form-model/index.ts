@@ -4,6 +4,7 @@ export {
   checkedProductIds,
   defaultParamValues,
   initialProductsState,
+  PRICE_FIELD,
   productLabel,
   productOptions,
   productParamFields,

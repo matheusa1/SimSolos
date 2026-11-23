@@ -29,7 +29,13 @@ describe("simulateGypsum", () => {
     response.result.products.forEach((simulation, index) => {
       const { productId, ...product } = catalogProducts[index]!;
       const direct = computeGypsum({ method: "clay50", clayPercent: 42, product, subsoil }, parameters.gypsum);
-      expect(simulation).toEqual({ productId, params: product, result: direct.value, steps: direct.steps });
+      expect(simulation).toEqual({
+        productId,
+        params: product,
+        pricePerTon: null,
+        result: direct.value,
+        steps: direct.steps,
+      });
     });
   });
 
@@ -68,6 +74,32 @@ describe("simulateGypsum", () => {
     expect(response.result.products[0]!.result).toEqual(
       computeGypsum({ method: "clay50", clayPercent: 42, product, subsoil }, parameters.gypsum).value,
     );
+  });
+
+  it("should carry the price apart from params and the computation", () => {
+    const response = simulateGypsum({
+      ...baseInput,
+      products: [{ ...catalogProducts[1], pricePerTon: "350,5" }, catalogProducts[0]],
+    });
+    if (!response.ok) throw new Error("expected ok");
+
+    const [priced, unpriced] = response.result.products;
+    const { productId, ...product } = catalogProducts[1]!;
+    const direct = computeGypsum({ method: "clay50", clayPercent: 42, product, subsoil }, parameters.gypsum);
+    expect(priced).toEqual({ productId, params: product, pricePerTon: 350.5, result: direct.value, steps: direct.steps });
+    expect(priced!.params).not.toHaveProperty("pricePerTon");
+    expect(unpriced!.pricePerTon).toBeNull();
+  });
+
+  it("CA02: should report an invalid price at products.<i>.pricePerTon", () => {
+    const response = simulateGypsum({
+      ...baseInput,
+      products: [catalogProducts[0], { ...catalogProducts[1], pricePerTon: "-1" }],
+    });
+
+    expect(response.ok).toBe(false);
+    if (response.ok) return;
+    expect(Object.keys(response.fieldErrors)).toEqual(["products.1.pricePerTon"]);
   });
 
   it("should return field errors for invalid inputs", () => {

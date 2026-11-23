@@ -29,7 +29,7 @@ describe("simulatePhosphorus", () => {
     response.result.products.forEach((simulation, index) => {
       const { productId, ...params } = catalogProducts[index]!;
       const direct = expected(params);
-      expect(simulation).toEqual({ productId, params, result: direct.value, steps: direct.steps });
+      expect(simulation).toEqual({ productId, params, pricePerTon: null, result: direct.value, steps: direct.steps });
     });
   });
 

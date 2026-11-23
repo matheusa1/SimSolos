@@ -3,6 +3,7 @@
 import { CalculationTrace } from "@/components/shared/calculation-trace";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ptBR } from "@/i18n/pt-BR";
+import { CostBenefitChart } from "./cost-benefit-chart";
 import { DoseChart } from "./dose-chart";
 import { DoseTable } from "./dose-table";
 import { GypsumCriteriaSummary } from "./gypsum-criteria-summary";
@@ -26,6 +27,7 @@ export function SimulationResults({ model }: { model: SimulationResultModel | nu
           <GypsumCriteriaSummary criteria={model.gypsumCriteria} />
           <DoseTable table={model.table} />
           <DoseChart chart={model.chart} />
+          <CostBenefitChart costBenefit={model.costBenefit} />
         </CardContent>
       </Card>
       <CalculationTrace groups={model.traceGroups} />

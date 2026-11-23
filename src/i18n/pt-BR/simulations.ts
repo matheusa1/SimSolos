@@ -60,6 +60,7 @@ export const simulations = {
     mgoPercent: "MgO",
     calciumPercent: "Ca",
     sulfurPercent: "S",
+    pricePerTon: "Preço (R$/t)",
   },
   products: {
     legend: "Produtos para comparar",
@@ -67,6 +68,7 @@ export const simulations = {
     paramsLabel: "Parâmetros de {product}",
     restoreDefaults: "Restaurar padrão",
     restoreDefaultsLabel: "Restaurar padrão — {product}",
+    priceHint: "Opcional: informe para comparar custo × dose.",
     editNote:
       "Os parâmetros preenchidos pelo produto são editáveis e valem apenas para este cálculo. Os valores são validados no servidor; não há cadastro nem persistência.",
   },
@@ -98,6 +100,18 @@ export const simulations = {
     chartAriaLabel: "Gráfico de barras da dose necessária por produto: {items}.",
     chartItem: "{product}: {value}",
     traceSharedGroup: "Dados de entrada",
+  },
+  costBenefit: {
+    title: "Custo × dose",
+    costColumn: "Custo (R$/ha)",
+    xAxis: "Dose ({unit})",
+    yAxis: "Custo (R$/ha)",
+    ariaLabel: "Gráfico de dispersão de custo por dose: {items}.",
+    chartLabel: "Gráfico de dispersão: custo (R$/ha) em função da dose ({unit}).",
+    point: "{product}: dose {dose} {unit}, custo R$ {cost}/ha",
+    needMorePrices: "O gráfico de custo × dose exige pelo menos dois produtos com preço.",
+    needMorePricesExcluded: "Sem preço: {products}.",
+    excluded: "Ficaram de fora do gráfico por não terem preço: {products}.",
   },
   gypsumCriteria: {
     title: "Indicação pela subsuperfície (20–40 cm)",
