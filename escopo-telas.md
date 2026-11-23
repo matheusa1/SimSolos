@@ -51,6 +51,14 @@ Tela única, com resultados exibidos progressivamente após o envio dos dados. C
 - gráficos comparativos (RF12)
 - busca/filtro por atributo na tabela de resultados
 
+**Importação de amostragem por CSV:**
+
+- botão "Importar CSV" abre um assistente em passos: arquivo (selecionar ou arrastar; separador "," ou ";" detectado), mapeamento de colunas com unidade por coluna e conclusão
+- carbono é calculado a partir da matéria orgânica (MO ÷ 1,724) quando falta; Ca, Mg ou Ca + Mg ausente é calculado a partir dos outros dois
+- o mapeamento pode ser salvo com nome no navegador (localStorage) e reaplicado em outros CSVs, associando colunas pelo nome do cabeçalho
+- a amostragem importada fica em memória (não é persistida): a tela lista as amostras, permite alternar entre elas e usa a mesma configuração de correção para todas
+- amostras com dados faltantes ou inválidos são importadas sinalizadas e corrigidas no formulário
+
 ### 1.3 Tela de simulações
 
 Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
@@ -87,13 +95,13 @@ Removido em relação à proposta:
 - **preço de produto, custo estimado por área e comparação por custo** (RF11)
 - equivalência kg/ha e kg/alqueire e gráfico de dose × custo
 - entrada de área pelo usuário — dose sempre por hectare
-- histórico de análises e comparação entre múltiplas amostras
+- histórico de análises persistido e comparação lado a lado entre múltiplas amostras (a importação de CSV permite alternar entre as amostras de uma amostragem, em memória)
 
 Já estava fora pela proposta e continua fora:
 
 - recomendação de adubação para cultura específica, exigência nutricional, produtividade esperada, época de aplicação e manejo
 - emissão de receituário agronômico
-- integração automática com laboratórios e leitura de laudos em formatos externos
+- integração automática com laboratórios e leitura de laudos em formatos externos (exceto a importação manual de CSV de amostragem descrita na seção 1.2; PDF, xlsx e outros formatos seguem fora)
 - compra de insumos e controle da aplicação no campo
 - múltiplos papéis de usuário, níveis de permissão e fluxo de aprovação
 

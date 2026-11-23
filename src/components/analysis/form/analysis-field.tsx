@@ -11,6 +11,7 @@ export type AnalysisFieldProps = {
   value: string;
   error?: string[];
   disabled?: boolean;
+  calculated?: boolean;
   onChange: (value: string) => void;
 };
 
@@ -45,6 +46,7 @@ export function AnalysisField(props: AnalysisFieldProps) {
       value={props.value}
       error={props.error}
       disabled={props.disabled}
+      calculated={props.calculated}
       onChange={props.onChange}
     />
   );

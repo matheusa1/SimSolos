@@ -1,4 +1,10 @@
-export { gypsumCriteriaItems, gypsumItems, limingItems, nutrientTargetRows } from "./parameters";
+export {
+  gypsumCriteriaItems,
+  gypsumItems,
+  limingItems,
+  nutrientTargetRows,
+  organicMatterItems,
+} from "./parameters";
 export { productTables } from "./products";
 export { attributesWithoutRuleLabels, calculationRuleRows } from "./rules";
 export { interpretationTableViews } from "./interpretation-tables";

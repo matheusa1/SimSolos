@@ -88,6 +88,11 @@ export const references = {
       aluminumAbove: "Al³⁺ acima de",
       aluminumSaturationAbove: "m% acima de",
     },
+    organicMatter: {
+      title: "Carbono a partir da matéria orgânica",
+      factor: "Fator de Van Bemmelen (C = MO ÷ fator)",
+      source: "Fonte",
+    },
     products: {
       title: "Produtos padrão",
       productColumn: "Produto",

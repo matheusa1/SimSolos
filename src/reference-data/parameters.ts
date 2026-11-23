@@ -25,11 +25,15 @@ export type GypsumParameters = Reviewable & {
   };
 };
 
+/** Carbon (g/dm3) = organic matter (g/dm3) / divisor (Van Bemmelen). */
+export type OrganicMatterToCarbonParameters = Reviewable & { readonly divisor: number };
+
 export type ReferenceParameters = {
   readonly liming: LimingParameters;
   readonly calciumMagnesiumTolerance: CalciumMagnesiumTolerance;
   readonly nutrientTargets: NutrientTargets;
   readonly gypsum: GypsumParameters;
+  readonly organicMatterToCarbon: OrganicMatterToCarbonParameters;
 };
 
 export const parameters: ReferenceParameters = {
@@ -57,4 +61,5 @@ export const parameters: ReferenceParameters = {
     sourceIds: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
     needsReview: true,
   },
+  organicMatterToCarbon: { divisor: 1.724, sourceIds: ["teixeira-2017"], needsReview: true },
 };

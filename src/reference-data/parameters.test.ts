@@ -9,8 +9,17 @@ describe("parameters", () => {
       ...parameters.liming.sourceIds,
       ...parameters.nutrientTargets.sourceIds,
       ...parameters.gypsum.sourceIds,
+      ...parameters.organicMatterToCarbon.sourceIds,
     ];
     for (const sourceId of sourceIds) expect(sources).toHaveProperty(sourceId);
+  });
+
+  it("CA07: should convert organic matter to carbon with the Van Bemmelen factor 1.724", () => {
+    expect(parameters.organicMatterToCarbon).toEqual({
+      divisor: 1.724,
+      sourceIds: ["teixeira-2017"],
+      needsReview: true,
+    });
   });
 
   it("should define liming for a 20 cm layer targeting 70 percent base saturation", () => {

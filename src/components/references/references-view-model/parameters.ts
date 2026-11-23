@@ -1,6 +1,6 @@
 import { formatNumber, formatQuantity } from "@/lib/format";
 import { clayBands, parameters } from "@/reference-data";
-import { common, references } from "./shared";
+import { common, references, shortCitations } from "./shared";
 import type { LabeledValue, NutrientTargetRow } from "./types";
 
 export function limingItems(): LabeledValue[] {
@@ -34,6 +34,15 @@ export function gypsumItems(): LabeledValue[] {
       value: `${formatNumber(parameters.gypsum.clayFactorKgHaPerPercent, "none")} ${labels.clayFactorUnit}`,
     },
     { label: labels.referenceCalcium, value: formatQuantity(parameters.gypsum.referenceCalciumPercent, "percent") },
+  ];
+}
+
+export function organicMatterItems(): LabeledValue[] {
+  const labels = references.parameters.organicMatter;
+  const { divisor, sourceIds } = parameters.organicMatterToCarbon;
+  return [
+    { label: labels.factor, value: formatNumber(divisor, "none") },
+    { label: labels.source, value: shortCitations(sourceIds) },
   ];
 }
 
