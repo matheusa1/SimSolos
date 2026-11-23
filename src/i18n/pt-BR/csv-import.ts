@@ -7,6 +7,12 @@ export const csvImport = {
   },
   steps: { file: "Arquivo", columns: "Colunas", finish: "Concluir" },
   stepCounter: "Passo {current} de {total}",
+  stepsLabel: "Passos da importação",
+  stepTitles: {
+    file: "Escolher o arquivo",
+    columns: "Associar colunas",
+    finish: "Importação concluída",
+  },
   actions: {
     cancel: "Cancelar",
     back: "Voltar",
@@ -17,6 +23,9 @@ export const csvImport = {
   file: {
     dropzone:
       "Arraste o arquivo CSV para esta área ou escolha no seu dispositivo.",
+    dropzoneActive: "Solte o arquivo para carregá-lo.",
+    inputLabel: "Arquivo CSV",
+    previewCaption: "Primeiras linhas do arquivo",
     chooseButton: "Escolher arquivo",
     fileName: "Arquivo selecionado: {name}",
     dataRowsOne: "1 linha de dados",
@@ -45,6 +54,19 @@ export const csvImport = {
     carbonFromOrganicMatter:
       "O carbono será calculado a partir da matéria orgânica (MO ÷ 1,724).",
     calculatedWarning: "Será calculado: {element}",
+    convertedPreview: "{raw} → {converted}",
+    previewLabel: "Prévia de {element}",
+    unitFixed: "Unidade: {unit}",
+    missingInfo: {
+      clayPercent: "Argila",
+      phosphorus: "Fósforo",
+      carbon: "Carbono (ou matéria orgânica)",
+      phCaCl2: "pH em CaCl₂",
+      aluminum: "Alumínio",
+      potentialAcidity: "H + Al",
+      potassium: "Potássio",
+      calciumMagnesium: "Cálcio e magnésio (ao menos dois entre Ca, Mg e Ca + Mg)",
+    },
     missingRequired: "Informações obrigatórias ausentes: {items}",
     savedColumnMissing: 'Coluna "{header}" não encontrada',
     noUsableSamples: "Nenhuma amostra utilizável com as colunas escolhidas.",
@@ -73,6 +95,9 @@ export const csvImport = {
       percent: "%",
     },
     savedMappings: {
+      removed: "Mapeamento {name} excluído",
+      applyLabel: "Aplicar mapeamento {name}",
+      deleteLabel: "Excluir mapeamento {name}",
       title: "Mapeamentos salvos",
       apply: "Aplicar",
       delete: "Excluir",
