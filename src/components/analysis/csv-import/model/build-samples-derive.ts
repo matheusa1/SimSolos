@@ -1,20 +1,17 @@
 import { parameters } from "@/reference-data";
-import { stringifyNumber, type AnalysisFieldName, type AnalysisFormValues } from "../../analysis-form-model";
+import type { AnalysisFieldName, AnalysisFormValues } from "../../analysis-form-model";
 import { parseCsvNumber } from "./csv-number";
-
-const DECIMALS = 4;
+import { formatPrecise } from "./format-precise";
 
 type Derivation = { values: AnalysisFormValues; calculated: AnalysisFieldName[] };
-
-const round = (value: number): number => Number(value.toFixed(DECIMALS));
 
 const isBlank = (text: string): boolean => text.trim() === "";
 
 /** Carbon from organic matter (already in g/dm3); an informed carbon always prevails. */
 export function deriveCarbon(values: AnalysisFormValues, organicMatter: number | null): Derivation {
   if (!isBlank(values.carbon) || organicMatter === null || organicMatter < 0) return { values, calculated: [] };
-  const carbon = round(organicMatter / parameters.organicMatterToCarbon.divisor);
-  return { values: { ...values, carbon: stringifyNumber(carbon) }, calculated: ["carbon"] };
+  const carbon = organicMatter / parameters.organicMatterToCarbon.divisor;
+  return { values: { ...values, carbon: formatPrecise(carbon) }, calculated: ["carbon"] };
 }
 
 type Resolved = { field: AnalysisFieldName; value: number };
@@ -32,5 +29,5 @@ export function deriveCalciumMagnesium(values: AnalysisFormValues): Derivation {
   else if (isBlank(calcium) && mg !== null && sum !== null) derived = { field: "calcium", value: sum - mg };
   else if (isBlank(magnesium) && ca !== null && sum !== null) derived = { field: "magnesium", value: sum - ca };
   if (derived === null || derived.value < 0) return none;
-  return { values: { ...values, [derived.field]: stringifyNumber(round(derived.value)) }, calculated: [derived.field] };
+  return { values: { ...values, [derived.field]: formatPrecise(derived.value) }, calculated: [derived.field] };
 }

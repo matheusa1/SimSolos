@@ -69,8 +69,8 @@ describe("averageSamples", () => {
     expect(averageSamples([sample("a", { targetBaseSaturation: "50" })], "70").values.targetBaseSaturation).toBe("70");
   });
 
-  it("rounds to four decimals", () => {
-    expect(averageSamples(field("aluminum", ["1", "0", "0"]), "60").values.aluminum).toBe("0,3333");
+  it("CA03: does not round the average to four decimals", () => {
+    expect(averageSamples(field("aluminum", ["1", "0", "0"]), "60").values.aluminum).toBe("0,3333333333");
   });
 
   it("does not change the original samples", () => {

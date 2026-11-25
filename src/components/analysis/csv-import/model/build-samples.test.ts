@@ -27,12 +27,12 @@ describe("buildSamples", () => {
     const [p1, p2] = samples as [Sample, Sample, Sample];
     expect(samples).toHaveLength(3);
     expect(p1.name).toBe("P1");
-    expect(p1.values.carbon).toBe("17,4014");
+    expect(p1.values.carbon).toBe("17,4013921114");
     expect(p1.values.calciumPlusMagnesium).toBe("4,3");
     expect(p1.values.phosphorus).toBe("12,5");
     expect(p1.calculated).toEqual(["carbon", "calciumPlusMagnesium"]);
     expect(p1.status).toBe("ok");
-    expect(p2.values.carbon).toBe("11,6009");
+    expect(p2.values.carbon).toBe("11,6009280742");
     expect(new Set(samples.map((s) => s.id)).size).toBe(3);
   });
 
@@ -49,6 +49,11 @@ describe("buildSamples", () => {
     expect(samples[0]!.calculated).toEqual(["calcium"]);
   });
 
+  it("CA03: does not round the derived Ca, Mg or Ca+Mg term to four decimals", () => {
+    const { samples } = run(`${HEADER_B}\nP1,40,12,17,5,0.2,4,,1,3.123456,0.2`, ",");
+    expect(samples[0]!.values.calcium).toBe("2,123456");
+  });
+
   it("CA08: negative derived value is not filled", () => {
     const { samples } = run(`${HEADER_B}\nP1,40,12,17,5,0.2,4,,5,4,0.2`, ",");
     expect(samples[0]!.values.calcium).toBe("");
@@ -63,7 +68,7 @@ describe("buildSamples", () => {
   it("CA06: organic matter in percent becomes g/dm3 before the carbon derivation", () => {
     const text = "Ponto;Argila;P;MO;pH;Al;HAl;Ca;Mg;K\nP1;40;12;3;5;0,2;4;3;1;0,2";
     const { samples } = run(text, ";", (m) => setUnit(m, "organicMatter", "percent"));
-    expect(samples[0]!.values.carbon).toBe("17,4014");
+    expect(samples[0]!.values.carbon).toBe("17,4013921114");
   });
 
   it("CA07: informed carbon prevails over organic matter", () => {
