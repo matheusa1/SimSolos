@@ -13,11 +13,18 @@ export function GypsumCriteriaSummary({ criteria }: { criteria: GypsumCriteriaMo
       <ClipboardList aria-hidden="true" />
       <AlertTitle>{texts.title}</AlertTitle>
       <AlertDescription className="flex flex-col gap-1">
+        <CalciumSaturationLine text={criteria.calciumSaturation} />
         <p>{criteria.status}</p>
         <TriggerList triggers={criteria.triggers} />
       </AlertDescription>
     </Alert>
   );
+}
+
+function CalciumSaturationLine({ text }: { text?: string }) {
+  if (!text) return null;
+
+  return <p>{text}</p>;
 }
 
 function TriggerList({ triggers }: { triggers: string[] }) {

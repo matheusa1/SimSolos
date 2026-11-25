@@ -1,5 +1,5 @@
 export const analysis = {
-  metadataTitle: "Interpretação da análise — SoloPR",
+  metadataTitle: "Interpretação da análise — SimSolo",
   title: "Interpretação da análise",
   description:
     "Preencha os dados do laudo. A validação e os cálculos são executados no servidor. Nenhum campo obrigatório é preenchido com valor presumido.",

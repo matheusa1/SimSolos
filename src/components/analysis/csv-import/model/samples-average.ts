@@ -16,21 +16,15 @@ export type SamplesAverage = {
   total: number;
 };
 
-const AVERAGE_DECIMALS = 4;
 const NON_NUMERIC_FIELDS: readonly AnalysisFieldName[] = ["potassiumUnit", "targetBaseSaturation"];
 const NUMERIC_FIELDS = ANALYSIS_FIELDS.filter((name) => !NON_NUMERIC_FIELDS.includes(name));
-
-function roundAverage(value: number): number {
-  const factor = 10 ** AVERAGE_DECIMALS;
-  return Math.round(value * factor) / factor;
-}
 
 /** Mean of the valid numbers of a field, as form text; empty when no sample has one. */
 function averageField(samples: readonly Sample[], name: AnalysisFieldName): string {
   const numbers = samples.map((sample) => parseCsvNumber(sample.values[name])).filter((value) => value !== null);
   if (numbers.length === 0) return "";
   const sum = numbers.reduce((total, value) => total + value, 0);
-  return formatPrecise(roundAverage(sum / numbers.length));
+  return formatPrecise(sum / numbers.length);
 }
 
 function averageValues(used: readonly Sample[], currentTargetBaseSaturation: string): AnalysisFormValues {

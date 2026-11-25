@@ -65,7 +65,7 @@ export const calculationRules: CalculationRule[] = [
   {
     id: "gypsumRequirementCec",
     formula: "CTCe = K + Mg + Ca + Al; NG (t/ha) = (0,6 × CTCe − Ca) × 6,4; dose = NG × Ca_ref% / Ca_produto%",
-    sourceIds: ["caires-guimaraes-2016"],
+    sourceIds: ["caires-guimaraes-2018"],
     needsReview: true,
   },
   {

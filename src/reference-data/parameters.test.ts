@@ -18,7 +18,7 @@ describe("parameters", () => {
     expect(parameters.organicMatterToCarbon).toEqual({
       divisor: 1.724,
       sourceIds: ["teixeira-2017"],
-      needsReview: true,
+      needsReview: false,
     });
   });
 

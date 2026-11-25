@@ -7,7 +7,7 @@ export type SourceId =
   | "brasil-lima-cravo-2020"
   | "raij-1997"
   | "sousa-lobato-2004"
-  | "caires-guimaraes-2016";
+  | "caires-guimaraes-2018";
 
 /** A bibliographic reference; `citation` follows ABNT (bibliographic data kept in Portuguese). */
 export type Source = { id: SourceId; shortCitation: string; citation: string };

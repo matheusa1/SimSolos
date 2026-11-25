@@ -26,6 +26,8 @@ export type GypsumParameters = Reviewable & {
   readonly calciumSaturation: { readonly targetFraction: number; readonly factorTHaPerCmolc: number };
   readonly methodSourceIds: Readonly<Record<GypsumMethod, readonly SourceId[]>>;
   readonly referenceCalciumPercent: number;
+  /** Calcium saturation of the 20–40 cm CTCe below which the calciumCec method indicates gypsum. */
+  readonly calciumSaturationIndicationPercent: number;
   /** Subsoil (20–40 cm) thresholds; any one met indicates gypsum. */
   readonly subsoilCriteria: {
     readonly calciumBelowCmolcDm3: number;
@@ -67,14 +69,15 @@ export const parameters: ReferenceParameters = {
     clayFactorsKgHaPerPercent: { clay50: 50, clay60: 60 },
     calciumSaturation: { targetFraction: 0.6, factorTHaPerCmolc: 6.4 },
     methodSourceIds: {
-      calciumCec: ["caires-guimaraes-2016"],
+      calciumCec: ["caires-guimaraes-2018"],
       clay50: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
       clay60: ["raij-1997"],
     },
     referenceCalciumPercent: 17,
+    calciumSaturationIndicationPercent: 54,
     subsoilCriteria: { calciumBelowCmolcDm3: 0.5, aluminumAboveCmolcDm3: 0.5, aluminumSaturationAbovePercent: 20 },
     sourceIds: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
     needsReview: true,
   },
-  organicMatterToCarbon: { divisor: 1.724, sourceIds: ["teixeira-2017"], needsReview: true },
+  organicMatterToCarbon: { divisor: 1.724, sourceIds: ["teixeira-2017"], needsReview: false },
 };

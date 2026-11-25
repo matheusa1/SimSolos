@@ -209,6 +209,29 @@ describe("gypsumResultModel", () => {
   });
 });
 
+describe("gypsum calcium saturation", () => {
+  const cec = (subsoilCalcium: number) =>
+    resultOf(
+      simulateGypsum({
+        method: "calciumCec",
+        subsoilCalcium,
+        subsoilMagnesium: 0.2,
+        subsoilPotassium: 0.09,
+        subsoilAluminum: 1.4,
+        products: gypsumProducts,
+      }),
+    );
+
+  it("CA04: should show the calcium saturation and its indication", () => {
+    expect(gypsumResultModel(cec(0.2)).gypsumCriteria?.calciumSaturation).toBe(
+      "Saturação por Ca na CTCe (20–40 cm): 10,6%, abaixo de 54%.",
+    );
+    expect(gypsumResultModel(cec(3)).gypsumCriteria?.calciumSaturation).toBe(
+      "Saturação por Ca na CTCe (20–40 cm): 64,0%, igual ou acima de 54%.",
+    );
+  });
+});
+
 describe("cost by dose", () => {
   const priced = (price: number | null, product = calciticLime) => ({ ...product, pricePerTon: price });
 

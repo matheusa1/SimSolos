@@ -31,10 +31,10 @@ export const sources: Record<SourceId, Source> = {
     citation:
       "RAIJ, B. van et al. (Ed.). Recomendações de adubação e calagem para o Estado de São Paulo. 2. ed. Campinas: Instituto Agronômico, 1997. (Boletim Técnico, 100).",
   },
-  "caires-guimaraes-2016": {
-    id: "caires-guimaraes-2016",
-    shortCitation: "CAIRES; GUIMARÃES (2016)",
-    citation: "CAIRES, E. F.; GUIMARÃES, A. M. (2016). Referência conforme material de aula; dados bibliográficos completos pendentes de conferência.",
+  "caires-guimaraes-2018": {
+    id: "caires-guimaraes-2018",
+    shortCitation: "CAIRES; GUIMARÃES (2018)",
+    citation: "CAIRES, E. F.; GUIMARÃES, A. M. A novel phosphogypsum application recommendation method under continuous no-till management in Brazil. Agronomy Journal, v. 110, n. 5, p. 1987–1995, 2018. DOI: 10.2134/agronj2017.11.0642.",
   },
   "sousa-lobato-2004": {
     id: "sousa-lobato-2004",

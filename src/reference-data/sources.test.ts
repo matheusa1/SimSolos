@@ -18,7 +18,7 @@ describe("sources", () => {
   it("should include the reference works", () => {
     expect(Object.keys(sources).sort()).toEqual([
       "brasil-lima-cravo-2020",
-      "caires-guimaraes-2016",
+      "caires-guimaraes-2018",
       "pauletti-motta-2019",
       "raij-1997",
       "sobral-2015",

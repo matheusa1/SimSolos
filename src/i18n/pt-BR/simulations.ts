@@ -1,5 +1,5 @@
 export const simulations = {
-  metadataTitle: "Simulações — SoloPR",
+  metadataTitle: "Simulações — SimSolo",
   title: "Simulações",
   description:
     "Cálculos isolados com entrada reduzida. Cada aba mantém estado próprio e permite comparar mais de um produto lado a lado. Doses expressas por hectare.",
@@ -22,7 +22,7 @@ export const simulations = {
   gypsumMethods: {
     calciumCec: {
       label: "Elevação da saturação por Ca na CTCe (padrão)",
-      description: "NG (t/ha) = (0,6 × CTCe − Ca) × 6,4, com CTCe = K + Mg + Ca + Al da camada 20–40 cm (Caires & Guimarães, 2016).",
+      description: "NG (t/ha) = (0,6 × CTCe − Ca) × 6,4, com CTCe = K + Mg + Ca + Al da camada 20–40 cm (Caires & Guimarães, 2018).",
     },
     clay50: { label: "Teor de argila × 50", description: "NG (kg/ha) = 50 × argila (%) (Sousa & Lobato)." },
     clay60: { label: "Teor de argila × 60", description: "NG (kg/ha) = 60 × argila (%) (Raij et al.)." },
@@ -44,7 +44,7 @@ export const simulations = {
     clayPercent: "Teor de argila",
     subsoilTitle: "Subsuperfície (20–40 cm)",
     subsoilHint: "Opcional — usado apenas para indicar se os dados de subsuperfície sugerem o uso de gesso",
-    subsoilHintCec: "Ca²⁺, Mg²⁺, K⁺ e Al³⁺ são obrigatórios neste método (compõem a CTCe). A saturação por alumínio (m) é opcional e só indica o uso de gesso.",
+    subsoilHintCec: "Ca²⁺, Mg²⁺, K⁺ e Al³⁺ são obrigatórios neste método (compõem a CTCe). A saturação por alumínio (m) é opcional: sem ela, é deduzida dos cátions. Serve só para indicar o uso de gesso.",
     subsoilCalcium: "Ca²⁺",
     subsoilMagnesium: "Mg²⁺",
     subsoilPotassium: "K⁺",
@@ -119,6 +119,10 @@ export const simulations = {
     indicated: "Os dados de subsuperfície sugerem o uso de gesso.",
     notIndicated: "Os dados de subsuperfície não sugerem o uso de gesso.",
     triggersLabel: "Critérios atendidos:",
+    calciumSaturation: {
+      below: "Saturação por Ca na CTCe (20–40 cm): {percent}%, abaixo de {threshold}%.",
+      atOrAbove: "Saturação por Ca na CTCe (20–40 cm): {percent}%, igual ou acima de {threshold}%.",
+    },
     triggers: {
       lowCalcium: "Ca²⁺ abaixo do limite",
       highAluminum: "Al³⁺ acima do limite",
