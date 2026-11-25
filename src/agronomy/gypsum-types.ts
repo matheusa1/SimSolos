@@ -18,6 +18,7 @@ export type GypsumInput = { product: GypsumProductParameters } & (
   | { method: "calciumCec"; subsoil: CecSubsoilData }
 );
 export type GypsumCriteria = { evaluated: boolean; indicated: boolean | null; triggers: GypsumTrigger[] };
+export type CalciumSaturation = { percent: number; thresholdPercent: number; below: boolean };
 export type GypsumResult = {
   /** NG for the reference gypsum, kg/ha */
   requirementKgHa: number;
@@ -25,6 +26,8 @@ export type GypsumResult = {
   doseKgHa: number;
   calciumKgHa: number;
   sulfurKgHa: number;
+  /** Informative, only for the calcium saturation method; null when it does not apply. */
+  calciumSaturation: CalciumSaturation | null;
   /** Informative only: the dose is always calculated and the user decides. */
   criteria: GypsumCriteria;
 };

@@ -8,7 +8,7 @@ export type DoseTableModel = { columns: string[]; rows: DoseTableRow[] };
 export type DoseChartItem = { id: string; label: string; value: number; formatted: string };
 export type DoseChartModel = { unit: string; ariaLabel: string; items: DoseChartItem[] };
 
-export type GypsumCriteriaModel = { status: string; triggers: string[] };
+export type GypsumCriteriaModel = { status: string; triggers: string[]; calciumSaturation?: string };
 
 export type CostBenefitPoint = {
   id: string;

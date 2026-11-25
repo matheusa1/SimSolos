@@ -169,7 +169,8 @@ describe("computeGypsum", () => {
 
     it("should still evaluate the indication criteria from the same subsoil data", () => {
       const { value } = runCec({ calcium: 0.3, aluminum: 0.6 });
-      expect(value.criteria.triggers).toEqual(["lowCalcium", "highAluminum"]);
+      // m is deduced from the four cations (0.6 / 1.19 = 50%).
+      expect(value.criteria.triggers).toEqual(["lowCalcium", "highAluminum", "highAluminumSaturation"]);
     });
   });
 });

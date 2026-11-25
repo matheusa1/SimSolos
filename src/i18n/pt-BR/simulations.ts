@@ -44,7 +44,7 @@ export const simulations = {
     clayPercent: "Teor de argila",
     subsoilTitle: "Subsuperfície (20–40 cm)",
     subsoilHint: "Opcional — usado apenas para indicar se os dados de subsuperfície sugerem o uso de gesso",
-    subsoilHintCec: "Ca²⁺, Mg²⁺, K⁺ e Al³⁺ são obrigatórios neste método (compõem a CTCe). A saturação por alumínio (m) é opcional e só indica o uso de gesso.",
+    subsoilHintCec: "Ca²⁺, Mg²⁺, K⁺ e Al³⁺ são obrigatórios neste método (compõem a CTCe). A saturação por alumínio (m) é opcional: sem ela, é deduzida dos cátions. Serve só para indicar o uso de gesso.",
     subsoilCalcium: "Ca²⁺",
     subsoilMagnesium: "Mg²⁺",
     subsoilPotassium: "K⁺",
@@ -119,6 +119,10 @@ export const simulations = {
     indicated: "Os dados de subsuperfície sugerem o uso de gesso.",
     notIndicated: "Os dados de subsuperfície não sugerem o uso de gesso.",
     triggersLabel: "Critérios atendidos:",
+    calciumSaturation: {
+      below: "Saturação por Ca na CTCe (20–40 cm): {percent}%, abaixo de {threshold}%.",
+      atOrAbove: "Saturação por Ca na CTCe (20–40 cm): {percent}%, igual ou acima de {threshold}%.",
+    },
     triggers: {
       lowCalcium: "Ca²⁺ abaixo do limite",
       highAluminum: "Al³⁺ acima do limite",

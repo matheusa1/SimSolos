@@ -1,11 +1,13 @@
 import type { GypsumParameters } from "@/reference-data";
 import { evaluateCriteria } from "./gypsum-criteria";
 import { gypsumRequirement } from "./gypsum-requirement";
+import { calciumSaturationIndication, withAluminumSaturation } from "./gypsum-saturation";
 import type { GypsumInput, GypsumProductParameters, GypsumResult } from "./gypsum-types";
 import { formulaStep, noteStep, traced } from "./trace";
 import type { CalculationStep, FormulaStep, Operand, Traced } from "./types";
 
 export type {
+  CalciumSaturation,
   CecSubsoilData,
   GypsumCriteria,
   GypsumInput,
@@ -71,14 +73,23 @@ function supplySteps(doseKgHa: number, product: GypsumProductParameters, sourceI
   };
 }
 
+/** Subsoil verdicts: calcium saturation (CEC method only) and the indication criteria. */
+function evaluateSubsoil(input: GypsumInput, params: GypsumParameters) {
+  const saturation =
+    input.method === "calciumCec" ? calciumSaturationIndication(input.subsoil, params) : { indication: null, steps: [] };
+  const derived = withAluminumSaturation(input.subsoil);
+  const { criteria, steps } = evaluateCriteria(derived.subsoil, params);
+  return { criteria, calciumSaturation: saturation.indication, steps: [...saturation.steps, ...derived.steps, ...steps] };
+}
+
 export function computeGypsum(input: GypsumInput, params: GypsumParameters): Traced<GypsumResult> {
   const sourceIds = [...params.methodSourceIds[input.method]];
   const { requirementKgHa, steps: requirementSteps } = gypsumRequirement(input, params);
   const { doseKgHa, step: doseFormula } = doseStep(requirementKgHa, input.product, params, sourceIds);
   const { calciumKgHa, sulfurKgHa, steps: supply } = supplySteps(doseKgHa, input.product, sourceIds);
-  const { criteria, steps: criteriaSteps } = evaluateCriteria(input.subsoil, params);
-  const steps: CalculationStep[] = [...requirementSteps, doseFormula, ...supply, ...criteriaSteps];
+  const { criteria, calciumSaturation, steps: subsoilSteps } = evaluateSubsoil(input, params);
+  const steps: CalculationStep[] = [...requirementSteps, doseFormula, ...supply, ...subsoilSteps];
 
   steps.push(noteStep("gypsum.notLimeSubstitute"));
-  return traced({ requirementKgHa, doseKgHa, calciumKgHa, sulfurKgHa, criteria }, steps);
+  return traced({ requirementKgHa, doseKgHa, calciumKgHa, sulfurKgHa, calciumSaturation, criteria }, steps);
 }
