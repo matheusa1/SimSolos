@@ -149,7 +149,7 @@ describe("computeGypsum", () => {
       expect(formula(steps, "gypsum.cec").result.value).toBeCloseTo(1.89, 10);
       expect(value.requirementKgHa).toBeCloseTo(5977.6, 6);
       expect(value.doseKgHa).toBeCloseTo(5977.6, 6);
-      expect(formula(steps, "gypsum.requirement").sourceIds).toEqual(["caires-guimaraes-2016"]);
+      expect(formula(steps, "gypsum.requirement").sourceIds).toEqual(["caires-guimaraes-2018"]);
     });
 
     it("should adjust the dose to the product purity", () => {

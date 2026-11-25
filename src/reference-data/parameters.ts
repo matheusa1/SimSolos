@@ -67,7 +67,7 @@ export const parameters: ReferenceParameters = {
     clayFactorsKgHaPerPercent: { clay50: 50, clay60: 60 },
     calciumSaturation: { targetFraction: 0.6, factorTHaPerCmolc: 6.4 },
     methodSourceIds: {
-      calciumCec: ["caires-guimaraes-2016"],
+      calciumCec: ["caires-guimaraes-2018"],
       clay50: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
       clay60: ["raij-1997"],
     },

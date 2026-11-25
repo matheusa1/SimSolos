@@ -22,7 +22,7 @@ export const simulations = {
   gypsumMethods: {
     calciumCec: {
       label: "Elevação da saturação por Ca na CTCe (padrão)",
-      description: "NG (t/ha) = (0,6 × CTCe − Ca) × 6,4, com CTCe = K + Mg + Ca + Al da camada 20–40 cm (Caires & Guimarães, 2016).",
+      description: "NG (t/ha) = (0,6 × CTCe − Ca) × 6,4, com CTCe = K + Mg + Ca + Al da camada 20–40 cm (Caires & Guimarães, 2018).",
     },
     clay50: { label: "Teor de argila × 50", description: "NG (kg/ha) = 50 × argila (%) (Sousa & Lobato)." },
     clay60: { label: "Teor de argila × 60", description: "NG (kg/ha) = 60 × argila (%) (Raij et al.)." },
