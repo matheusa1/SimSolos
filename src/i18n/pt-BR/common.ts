@@ -1,5 +1,5 @@
 export const common = {
-  appName: "SoloPR",
+  appName: "SimSolo",
   appTagline: "Interpretação de análise de solo",
   close: "Fechar",
   emptyValue: "—",
@@ -7,7 +7,7 @@ export const common = {
     "Interpretação de análises químicas de solo e simulação de correções de fertilidade com base nos critérios adotados para o Paraná.",
   nav: {
     label: "Navegação principal",
-    homeLabel: "SoloPR — página inicial",
+    homeLabel: "SimSolo — página inicial",
     analysis: "Interpretar análise",
     simulations: "Simulações",
     references: "Referências e limitações",

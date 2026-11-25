@@ -1,5 +1,5 @@
 export const simulations = {
-  metadataTitle: "Simulações — SoloPR",
+  metadataTitle: "Simulações — SimSolo",
   title: "Simulações",
   description:
     "Cálculos isolados com entrada reduzida. Cada aba mantém estado próprio e permite comparar mais de um produto lado a lado. Doses expressas por hectare.",

@@ -1,5 +1,5 @@
 export const references = {
-  metadataTitle: "Referências e limitações — SoloPR",
+  metadataTitle: "Referências e limitações — SimSolo",
   title: "Referências e limitações",
   description:
     "Cada regra de interpretação registra os limites numéricos, o atributo, a unidade, o método analítico, as condições adicionais e a referência bibliográfica.",

@@ -2,7 +2,7 @@ export const home = {
   badge: "Manual de Adubação e Calagem para o Estado do Paraná (2019)",
   title: "Interprete a análise química do solo e simule as correções",
   subtitle:
-    "A partir do laudo laboratorial, o SoloPR interpreta o solo, calcula a correção com calcário, gesso, fósforo e potássio e interpreta o solo estimado após a correção. Doses sempre por hectare.",
+    "A partir do laudo laboratorial, o SimSolo interpreta o solo, calcula a correção com calcário, gesso, fósforo e potássio e interpreta o solo estimado após a correção. Doses sempre por hectare.",
   steps: {
     title: "Como funciona",
     items: [

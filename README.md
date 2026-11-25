@@ -1,4 +1,4 @@
-# SoloPR
+# SimSolo
 
 Web system for chemical soil analysis interpretation and soil fertility amendment simulation (Paraná, Brazil). UI in Brazilian Portuguese; code in English.
 
