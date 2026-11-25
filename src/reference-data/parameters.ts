@@ -79,5 +79,5 @@ export const parameters: ReferenceParameters = {
     sourceIds: ["sousa-lobato-2004", "brasil-lima-cravo-2020"],
     needsReview: true,
   },
-  organicMatterToCarbon: { divisor: 1.724, sourceIds: ["teixeira-2017"], needsReview: true },
+  organicMatterToCarbon: { divisor: 1.724, sourceIds: ["teixeira-2017"], needsReview: false },
 };
