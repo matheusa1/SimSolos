@@ -6,14 +6,13 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { ptBR } from "@/i18n/pt-BR";
 import type { DefaultCorrectionConfig } from "@/server/analysis/defaults";
-import type { AnalysisResult } from "@/server/analysis/interpret-analysis";
 import { CorrectionConfigDialog } from "./config/correction-config-dialog";
 import { CsvImportDialog } from "./csv-import/csv-import-dialog";
 import { ReplaceSamplesDialog } from "./csv-import/replace-samples-dialog";
 import { SamplesStatus } from "./csv-import/samples-status";
 import { SamplesPanel } from "./csv-import/samples-panel";
 import { AnalysisForm } from "./form/analysis-form";
-import { AnalysisResults, AnalysisResultsPlaceholder } from "./results";
+import { ResultsSlot } from "./results";
 import { useAnalysisView, type AnalysisViewState } from "./use-analysis-view";
 
 const texts = ptBR.analysis;
@@ -33,7 +32,7 @@ export function AnalysisView({ defaults }: { defaults: DefaultCorrectionConfig }
       <SamplesPanel model={view.samples.model} samples={view.samples} />
       <AnalysisForm view={view} inputSummaryRef={inputSummaryRef} configSummaryRef={configSummaryRef} />
       <CorrectionConfigDialog dialog={view.configDialog} fieldErrors={view.fieldErrors} />
-      <ResultsSlot result={view.result} />
+      <ResultsSlot result={view.result} historyStatus={view.historyStatus} isPending={view.isPending} />
       <CsvImportDialog
         open={view.samples.importDialog.isOpen}
         onOpenChange={view.samples.importDialog.setOpen}
@@ -75,10 +74,4 @@ function ConfigButton({ onClick }: { onClick: () => void }) {
       {texts.config.open}
     </Button>
   );
-}
-
-/** The placeholder holds the place until the first successful interpretation. */
-function ResultsSlot({ result }: { result: AnalysisResult | null }) {
-  if (result === null) return <AnalysisResultsPlaceholder />;
-  return <AnalysisResults result={result} />;
 }

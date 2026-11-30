@@ -8,6 +8,7 @@ import { trace } from "./trace";
 import { csvImport } from "./csv-import";
 import { email } from "./email";
 import { auth } from "./auth";
+import { history } from "./history";
 
 export const ptBR = {
   common,
@@ -20,4 +21,5 @@ export const ptBR = {
   csvImport,
   email,
   auth,
+  history,
 } as const;
