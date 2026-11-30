@@ -6,6 +6,7 @@ import { simulations } from "./simulations";
 import { validation } from "./validation";
 import { trace } from "./trace";
 import { csvImport } from "./csv-import";
+import { email } from "./email";
 
 export const ptBR = {
   common,
@@ -16,4 +17,5 @@ export const ptBR = {
   validation,
   trace,
   csvImport,
+  email,
 } as const;
