@@ -1,5 +1,5 @@
 import type { BetterAuthOptions } from "better-auth";
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth-rules";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth-rules";
 import type { EmailSender } from "@/server/email/sender";
 import { createEmailCallbacks, type BackgroundRunner } from "./email-callbacks";
 
@@ -16,6 +16,7 @@ export function createAccountOptions(email: EmailSender, runInBackground: Backgr
       enabled: true,
       requireEmailVerification: true,
       minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: MAX_PASSWORD_LENGTH,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword,
     },

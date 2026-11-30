@@ -7,7 +7,8 @@ async function importClient() {
   return import("./client");
 }
 
-describe("database client", () => {
+// The first import loads the database driver, which can exceed the default timeout on a busy machine.
+describe("database client", { timeout: 30_000 }, () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });

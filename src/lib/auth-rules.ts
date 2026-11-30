@@ -1,5 +1,6 @@
 /** Account rules shared by the auth server config and the account forms (client-safe). */
 export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
 
 /** The name is rendered in e-mails, so it is bounded at sign-up. */
 export const MAX_NAME_LENGTH = 100;
@@ -14,6 +15,7 @@ export const AUTH_ERROR_CODES = {
   emailNotVerified: "EMAIL_NOT_VERIFIED",
   invalidToken: "INVALID_TOKEN",
   tokenExpired: "TOKEN_EXPIRED",
+  userNotFound: "USER_NOT_FOUND",
   validationError: "VALIDATION_ERROR",
   invalidOrigin: "INVALID_ORIGIN",
   serviceUnavailable: "SERVICE_UNAVAILABLE",
