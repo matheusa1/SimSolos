@@ -1,0 +1,50 @@
+import { sql } from "drizzle-orm";
+import { RULES_VERSION } from "@/reference-data/rules-version";
+import type { Database } from "@/server/db/database";
+import { analysis, analysisCorrection, analysisRuleBound } from "@/server/db/schema";
+import { boundColumns, correctionColumns, reportColumns } from "./columns";
+import { contentHash } from "./content-hash";
+import type { HistoryEntry } from "./types";
+
+export type SaveAnalysisResult = { id: string; created: boolean };
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/**
+ * Inserts the analysis or, when the user already has one with the same content, only refreshes
+ * `last_interpreted_at` and `rules_version`. The UNIQUE (user_id, content_hash) makes it atomic.
+ * `xmax = 0` holds only for a row inserted by this statement, not for one updated on conflict.
+ */
+async function upsertAnalysis(tx: Transaction, userId: string, entry: HistoryEntry): Promise<SaveAnalysisResult> {
+  const [row] = await tx
+    .insert(analysis)
+    .values({
+      userId,
+      sampleLabel: entry.sampleLabel,
+      ...reportColumns(entry.input),
+      rulesVersion: RULES_VERSION,
+      contentHash: contentHash(entry),
+    })
+    .onConflictDoUpdate({
+      target: [analysis.userId, analysis.contentHash],
+      set: { lastInterpretedAt: sql`now()`, rulesVersion: RULES_VERSION },
+    })
+    .returning({ id: analysis.id, created: sql<boolean>`xmax = 0` });
+  if (!row) throw new Error("analysis upsert returned no row");
+  return row;
+}
+
+async function insertDetails(tx: Transaction, analysisId: string, entry: HistoryEntry): Promise<void> {
+  await tx.insert(analysisCorrection).values({ analysisId, ...correctionColumns(entry.config) });
+  const bounds = boundColumns(entry.overrides).map((bound) => ({ analysisId, ...bound }));
+  if (bounds.length > 0) await tx.insert(analysisRuleBound).values(bounds);
+}
+
+/** Saves an interpretation in the user's history without duplicates (CA10, CA11). Server-side only. */
+export async function saveAnalysis(db: Database, userId: string, entry: HistoryEntry): Promise<SaveAnalysisResult> {
+  return db.transaction(async (tx) => {
+    const saved = await upsertAnalysis(tx, userId, entry);
+    if (saved.created) await insertDetails(tx, saved.id, entry);
+    return saved;
+  });
+}
