@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { ptBR } from "@/i18n/pt-BR";
 import { NavLink } from "./nav-link";
+import { MapMenuItem } from "./map-menu-item";
 
 const { common } = ptBR;
 
@@ -25,6 +26,7 @@ export function Topbar() {
         <NavLink href="/analysis">{common.nav.analysis}</NavLink>
         <NavLink href="/simulations">{common.nav.simulations}</NavLink>
         <NavLink href="/references">{common.nav.references}</NavLink>
+        <MapMenuItem />
       </nav>
     </header>
   );
