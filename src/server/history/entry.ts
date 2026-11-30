@@ -1,3 +1,4 @@
+import { interpretationRules, sanitizeOverrides } from "@/reference-data";
 import { analysisInputSchema, correctionConfigSchema } from "@/server/schemas/analysis";
 import { parseInterpretationOverrides } from "@/server/schemas/interpretation-overrides";
 import { parseInput } from "@/server/schemas/parse";
@@ -10,6 +11,7 @@ export type RawHistoryEntry = { input: unknown; config: unknown; overrides?: unk
 /**
  * Validates an interpretation for the history with the same rules as `interpretAnalysis`.
  * Returns null when anything is invalid, so a failed interpretation is never saved (CA10).
+ * Bounds equal to the default ones are no customization, so they hash like `{}` (CA11).
  */
 export function parseHistoryEntry(raw: RawHistoryEntry): HistoryEntry | null {
   const input = parseInput(analysisInputSchema, raw.input);
@@ -17,5 +19,6 @@ export function parseHistoryEntry(raw: RawHistoryEntry): HistoryEntry | null {
   const overrides = parseInterpretationOverrides(raw.overrides);
   const sampleLabel = normalizeSampleLabel(raw.sampleLabel);
   if (!input.ok || !config.ok || !overrides.ok || !sampleLabel.ok) return null;
-  return { input: input.data, config: config.data, overrides: overrides.data, sampleLabel: sampleLabel.value };
+  const applicable = sanitizeOverrides(interpretationRules, overrides.data);
+  return { input: input.data, config: config.data, overrides: applicable, sampleLabel: sampleLabel.value };
 }

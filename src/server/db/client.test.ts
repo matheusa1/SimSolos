@@ -36,4 +36,12 @@ describe("database client", () => {
     expect(config.connectionTimeoutMillis).toBe(CONNECTION_TIMEOUT_MS);
     expect(CONNECTION_TIMEOUT_MS).toBeLessThanOrEqual(5000);
   });
+
+  it("CA23: limits each query on the client and on the server so a hanging query fails", async () => {
+    const { createPoolConfig, QUERY_TIMEOUT_MS } = await importClient();
+    const config = createPoolConfig(DATABASE_URL);
+    expect(config.query_timeout).toBe(QUERY_TIMEOUT_MS);
+    expect(config.statement_timeout).toBe(QUERY_TIMEOUT_MS);
+    expect(QUERY_TIMEOUT_MS).toBeLessThanOrEqual(5000);
+  });
 });

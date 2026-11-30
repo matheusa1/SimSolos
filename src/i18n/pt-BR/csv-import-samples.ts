@@ -28,5 +28,7 @@ export const samples = {
     formNotice: "Valores médios das amostras: desligue a média ou escolha uma amostra para editar.",
     activated: "Média das amostras ativada: {used} de {total} amostras",
     deactivated: "Média das amostras desativada",
+    /** Sample identification saved in the history for the average (CA10). */
+    historyLabel: "Média das amostras",
   },
 } as const;

@@ -15,7 +15,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
   const [values, setValues] = useState<AnalysisFormValues>(initialAnalysisValues);
   const [config, setConfig] = useState<CorrectionConfigValues>(() => initialConfigValues(defaults));
   const [outcome, setOutcome] = useState<Outcome>(INITIAL_OUTCOME);
-  const { isPending, submitAnalysis, invalidate } = useAnalysisSubmission(setOutcome);
+  const { isPending, submitAnalysis, invalidate, updateSource } = useAnalysisSubmission(setOutcome);
   const configDraft = useConfigDraft(values, config);
   const inputSummaryRef = useRef<HTMLDivElement>(null);
   const configSummaryRef = useRef<HTMLDivElement>(null);
@@ -28,6 +28,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
     values,
     setValues,
     clearOutcome,
+    updateSource,
     interpret: (sampleValues) => submitAnalysis(sampleValues, config),
   });
 
@@ -55,12 +56,14 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
     submitAnalysis(values, config);
   };
 
-  const reset = useAnalysisReset({ defaults, setValues, setConfig, clearOutcome, resetAverage: samples.resetAverage });
+  const reset = useAnalysisReset({ defaults, setValues, setConfig, clearOutcome, resetAverage: samples.resetAverage, updateSource });
 
   return {
     values,
     fieldErrors: outcome.fieldErrors,
     result: outcome.result,
+    /** Whether the shown result was saved in the history (CA02, CA12); null without a result. */
+    historyStatus: outcome.historyStatus,
     isPending,
     inputSummaryRef,
     configSummaryRef,

@@ -1,0 +1,53 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { analysis } from "@/server/db/schema";
+import { insertUser } from "@/server/db/testing/fixtures";
+import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
+import { accountState, signIn } from "@/server/history/testing/account-stub";
+import { rawConfig, rawInput, rawOverrides } from "@/server/history/testing/fixtures";
+import * as actions from "./actions";
+
+vi.mock("@/server/account", async () => (await import("@/server/history/testing/account-stub")).accountModuleStub);
+
+const { interpretAnalysisAction } = actions;
+
+describe("interpretAnalysisAction", () => {
+  let testDb: TestDatabase;
+
+  beforeAll(async () => {
+    testDb = await createTestDatabase();
+    accountState.db = testDb.db;
+  }, TEST_DATABASE_TIMEOUT_MS);
+
+  beforeEach(() => {
+    accountState.session = { status: "guest" };
+  });
+
+  afterAll(() => testDb.close());
+
+  it("exposes only the interpretation action", () => {
+    expect(Object.keys(actions)).toEqual(["interpretAnalysisAction"]);
+  });
+
+  it("CA10: saves the interpretation of a registered user with the sample label", async () => {
+    const userId = await insertUser(testDb.db);
+    signIn(userId);
+    const response = await interpretAnalysisAction(rawInput, rawConfig, rawOverrides, "Talhão 3");
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    const rows = await testDb.db.select().from(analysis).where(eq(analysis.userId, userId));
+    expect(rows.map((row) => row.sampleLabel)).toEqual(["Talhão 3"]);
+  });
+
+  it("CA02: interprets for a guest without saving", async () => {
+    const response = await interpretAnalysisAction(rawInput, rawConfig);
+    expect(response).toMatchObject({ ok: true, history: "skipped" });
+  });
+
+  it("CA23: interprets and reports failed when the database is unavailable", async () => {
+    signIn("someone");
+    accountState.db = null;
+    const response = await interpretAnalysisAction(rawInput, rawConfig);
+    accountState.db = testDb.db;
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+  });
+});

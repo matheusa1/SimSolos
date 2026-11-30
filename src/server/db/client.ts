@@ -6,6 +6,9 @@ import * as schema from "./schema";
 /** Fails fast when the database is unreachable, so callers can degrade gracefully (CA23). */
 export const CONNECTION_TIMEOUT_MS = 3000;
 
+/** A hanging query (lock, stalled network) fails instead of holding the caller forever (CA23). */
+export const QUERY_TIMEOUT_MS = 5000;
+
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
     super("DATABASE_URL is not set");
@@ -14,7 +17,12 @@ export class DatabaseNotConfiguredError extends Error {
 }
 
 export function createPoolConfig(connectionString: string): PoolConfig {
-  return { connectionString, connectionTimeoutMillis: CONNECTION_TIMEOUT_MS };
+  return {
+    connectionString,
+    connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+    query_timeout: QUERY_TIMEOUT_MS,
+    statement_timeout: QUERY_TIMEOUT_MS,
+  };
 }
 
 /** Kept on `globalThis` so `next dev` hot reloads reuse the same connection pool. */
