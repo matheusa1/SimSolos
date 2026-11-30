@@ -31,7 +31,9 @@ const cache = globalThis as typeof globalThis & { simsoloDb?: Database };
 function createDatabase(connectionString: string): Database {
   const pool = new Pool(createPoolConfig(connectionString));
   // An idle client error must not crash the server; the next query reports the failure.
-  pool.on("error", (error) => console.error("[db] idle client error", error.message));
+  pool.on("error", (error: Error & { code?: string }) =>
+    console.error("[db] idle client error", error.code ?? error.name),
+  );
   return drizzle({ client: pool, schema });
 }
 

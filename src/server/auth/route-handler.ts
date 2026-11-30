@@ -1,4 +1,5 @@
 import { AUTH_ERROR_CODES } from "@/lib/auth-rules";
+import { describeErrorSafely } from "./safe-log";
 
 export type AuthRequestHandler = (request: Request) => Promise<Response>;
 
@@ -8,15 +9,16 @@ export const AUTH_UNAVAILABLE_CODE = AUTH_ERROR_CODES.serviceUnavailable;
 
 const INTERNAL_ERROR_STATUS = 500;
 
+/** The reset link carries its token as a path segment. */
+function loggablePath(url: string): string {
+  return new URL(url).pathname.replace(/(\/reset-password\/)[^/]+/, "$1[token]");
+}
+
 function unavailableResponse(): Response {
   return Response.json(
     { code: AUTH_UNAVAILABLE_CODE, message: "Service temporarily unavailable" },
     { status: 503, headers: { "cache-control": "no-store" } },
   );
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? `${error.name}: ${error.message}` : "unknown error";
 }
 
 /**
@@ -32,9 +34,10 @@ export function createAuthRouteHandler(
     try {
       const response = await resolveHandler()(request);
       if (response.status < INTERNAL_ERROR_STATUS) return response;
-      logger.error(`[auth] ${request.method} ${new URL(request.url).pathname} answered ${response.status}`);
+      logger.error(`[auth] ${request.method} ${loggablePath(request.url)} answered ${response.status}`);
     } catch (error) {
-      logger.error(`[auth] request failed: ${describeError(error)}`);
+      // Never the message: database errors carry the query and its parameters (tokens, e-mails).
+      logger.error(`[auth] request failed: ${describeErrorSafely(error)}`);
     }
     return unavailableResponse();
   };

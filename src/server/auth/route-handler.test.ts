@@ -44,6 +44,22 @@ describe("createAuthRouteHandler", () => {
     expect(logger.error).toHaveBeenCalledOnce();
   });
 
+  it("logs only the error name and code, never the failing query nor its parameters", async () => {
+    const logger = silentLogger();
+    const error = Object.assign(new Error("Failed query: select 1\nparams: secret-token"), { code: "ECONNREFUSED" });
+    const handler = createAuthRouteHandler(() => async () => Promise.reject(error), logger);
+    await handler(request());
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith("[auth] request failed: Error(ECONNREFUSED)");
+  });
+
+  it("never logs a token carried in the path", async () => {
+    const logger = silentLogger();
+    const internal = new Response(null, { status: 500 });
+    const handler = createAuthRouteHandler(() => async () => internal, logger);
+    await handler(new Request("http://localhost:3000/api/auth/reset-password/secret-token?callbackURL=/x"));
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith("[auth] GET /api/auth/reset-password/[token] answered 500");
+  });
+
   it("passes through responses below 500 unchanged", async () => {
     const unauthorized = new Response(JSON.stringify({ code: "INVALID_EMAIL_OR_PASSWORD" }), { status: 401 });
     const handler = createAuthRouteHandler(() => async () => unauthorized, silentLogger());

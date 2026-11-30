@@ -64,4 +64,12 @@ describe("createSessionUserReader", () => {
     );
     await expect(read(withSessionCookie())).resolves.toEqual({ status: "unavailable" });
   });
+
+  it("logs the error name and codes but never the message with the query parameters", async () => {
+    const error = Object.assign(new Error("Failed query\nparams: token"), { code: "ECONNREFUSED" });
+    const logger = { error: vi.fn() };
+    const read = createSessionUserReader(() => async () => Promise.reject(error), logger);
+    await read(withSessionCookie());
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith("[auth] session lookup failed: Error(ECONNREFUSED)");
+  });
 });

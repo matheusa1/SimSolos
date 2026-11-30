@@ -1,4 +1,5 @@
 import { getSessionCookie } from "better-auth/cookies";
+import { describeErrorSafely } from "./safe-log";
 
 export type SessionUser = { id: string; name: string; email: string };
 
@@ -42,7 +43,7 @@ export function createSessionUserReader(
       const session = await resolveLookup()(headers);
       return toResult(session?.user);
     } catch (error) {
-      logger.error(`[auth] session lookup failed: ${error instanceof Error ? error.name : "unknown"}`);
+      logger.error(`[auth] session lookup failed: ${describeErrorSafely(error)}`);
       return { status: "unavailable" };
     }
   };
