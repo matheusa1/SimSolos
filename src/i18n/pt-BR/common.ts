@@ -11,6 +11,7 @@ export const common = {
     analysis: "Interpretar análise",
     simulations: "Simulações",
     references: "Referências e limitações",
+    history: "Histórico",
   },
   pendingReview: {
     tooltip: "Valor pendente de conferência",

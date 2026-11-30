@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { AnonymousSessionBootstrap } from "@/components/auth/session/anonymous-session-bootstrap";
 import { Topbar } from "@/components/layout/topbar";
 import { ptBR } from "@/i18n/pt-BR";
 
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body className="min-h-dvh bg-background text-foreground antialiased flex flex-col">
         <Topbar />
         {children}
+        <AnonymousSessionBootstrap />
       </body>
     </html>
   );

@@ -1,4 +1,36 @@
 export const auth = {
+  fields: {
+    name: "Nome",
+    email: "E-mail",
+    password: "Senha",
+    newPassword: "Nova senha",
+    passwordHint: "Use ao menos {min} caracteres.",
+  },
+  links: {
+    continueWithoutAccount: "Continuar sem conta",
+    login: "Voltar para a entrada",
+    goToLogin: "Ir para a entrada",
+    hasAccount: "Já tenho conta",
+    register: "Criar conta",
+    forgotPassword: "Esqueci minha senha",
+    newResetLink: "Pedir novo link",
+    analysis: "Interpretar análise",
+  },
+  account: {
+    label: "Conta",
+    signIn: "Entrar",
+    register: "Criar conta",
+    signOut: "Sair",
+    signingOut: "Saindo…",
+    connectedAs: "Conectado como",
+    loading: "Carregando conta",
+  },
+  confirmEmail: {
+    title: "Confirmação de e-mail",
+    checking: "Verificando sua sessão…",
+    signedIn: "E-mail confirmado. Você está conectado.",
+    signedOut: "Seu e-mail já pode ser usado para entrar.",
+  },
   errors: {
     required: "Campo obrigatório",
     invalidEmail: "Informe um e-mail válido",
@@ -8,20 +40,39 @@ export const auth = {
     passwordTooLong: "A senha deve ter no máximo {max} caracteres",
   },
   signUp: {
+    title: "Criar conta",
+    description: "Com uma conta, suas análises ficam guardadas.",
+    submit: "Criar conta",
+    submitting: "Criando conta…",
     checkEmail: "Enviamos um link de confirmação para {email}. Confirme seu e-mail antes de entrar.",
   },
   signIn: {
+    title: "Entrar",
+    description: "Acesse sua conta do SimSolo.",
+    submit: "Entrar",
+    submitting: "Entrando…",
+    signedIn: "Login realizado. Abrindo a interpretação de análise…",
     invalidCredentials: "E-mail ou senha incorretos.",
     unverified:
       "Sua conta ainda não foi confirmada. Reenviamos o link de confirmação para o seu e-mail; confirme antes de entrar.",
   },
   forgotPassword: {
+    title: "Esqueci minha senha",
+    description: "Informe o e-mail da conta para receber o link de redefinição.",
+    submit: "Enviar link",
+    submitting: "Enviando…",
     requested: "Se houver uma conta com esse e-mail, você receberá um link para redefinir a senha.",
   },
   resendConfirmation: {
+    description: "Informe o e-mail da conta para receber um novo link de confirmação.",
+    submit: "Reenviar confirmação",
+    submitting: "Reenviando…",
     sent: "Se houver uma conta aguardando confirmação com esse e-mail, você receberá um novo link.",
   },
   resetPassword: {
+    title: "Redefinir senha",
+    submit: "Redefinir senha",
+    submitting: "Redefinindo…",
     done: "Senha redefinida. Entre com a nova senha.",
   },
   invalidLink: {

@@ -8,3 +8,6 @@ export const AUTH_ROUTES = {
   /** `callbackURL` of the account confirmation link. */
   confirmEmail: "/confirm-email",
 } as const;
+
+/** Where a signed-in user goes next. */
+export const AFTER_AUTH_ROUTE = "/analysis";
