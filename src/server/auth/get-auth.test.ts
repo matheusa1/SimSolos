@@ -11,7 +11,8 @@ async function importGetAuth() {
   return import("./get-auth");
 }
 
-describe("getAuth", () => {
+// The first import loads the whole auth library, which can exceed the default timeout on a busy machine.
+describe("getAuth", { timeout: 30_000 }, () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("does not connect nor throw at import time without any environment", async () => {
