@@ -38,3 +38,18 @@ export function historyNoticeFor(
   if (status === "skipped") return "account";
   return FAILED_NOTICE[audience];
 }
+
+export type ResultNotice = { kind: HistoryNoticeKind } | { kind: "defaultRules"; text: string };
+
+type SaveView = { historyStatus: HistoryStatus | null; overridesWarning: string | null };
+
+/**
+ * The one notice announced with a result. The warning about the account bounds (CA23) already says
+ * the analysis was not saved, so it takes the place of the history notice.
+ */
+export function resultNoticeFor(view: SaveView, audience: NoticeAudience, isSubmitting: boolean): ResultNotice | null {
+  if (isSubmitting) return null;
+  if (view.overridesWarning !== null) return { kind: "defaultRules", text: view.overridesWarning };
+  const kind = historyNoticeFor(view.historyStatus, audience);
+  return kind === null ? null : { kind };
+}

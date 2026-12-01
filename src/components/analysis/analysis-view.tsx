@@ -40,7 +40,7 @@ export function AnalysisView({ defaults, initial, loadNotice, onCloseSaved }: An
       <SamplesPanel model={view.samples.model} samples={view.samples} />
       <AnalysisForm view={view} inputSummaryRef={inputSummaryRef} configSummaryRef={configSummaryRef} />
       <CorrectionConfigDialog dialog={view.configDialog} fieldErrors={view.fieldErrors} />
-      <ResultsSlot result={view.result} historyStatus={view.historyStatus} isPending={view.isPending} />
+      <ResultsSlot view={view} />
       <ImportDialogs samples={view.samples} />
     </div>
   );

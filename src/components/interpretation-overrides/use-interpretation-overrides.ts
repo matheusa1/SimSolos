@@ -1,44 +1,26 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import type { InterpretationOverrides } from "@/reference-data";
-import { OVERRIDES_STORAGE_KEY, createOverridesStore, type StorageLike } from "./store";
+import { followingStorage, useActiveSource } from "@/components/account-data/use-active-source";
+import { overridesSource } from "./overrides-source-instance";
+import type { OverridesView } from "./overrides-source";
+import { OVERRIDES_STORAGE_KEY } from "./store";
 
-function browserStorage(): StorageLike | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
+const subscribe = followingStorage(overridesSource, OVERRIDES_STORAGE_KEY);
 
-const store = createOverridesStore(browserStorage);
+/** The server renders the default table; the client catches up with the active source. */
+const SERVER_VIEW: OverridesView = { overrides: {}, availability: "loading", saving: false };
 
-/** The server never sees browser storage: it renders the default table and the client catches up. */
-const SERVER_SNAPSHOT: InterpretationOverrides = {};
-const serverSnapshot = () => SERVER_SNAPSHOT;
-
-/** Also follows changes made in another tab. */
-function subscribe(listener: () => void): () => void {
-  const unsubscribe = store.subscribe(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === OVERRIDES_STORAGE_KEY) store.reload();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    unsubscribe();
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-/** Customized interpretation bounds saved in this browser, with the actions that change them. */
+/**
+ * Customized interpretation bounds of the active source (this browser for visitors, the account
+ * for registered users), with the actions that change them and the preparation of an interpretation.
+ */
 export function useInterpretationOverrides() {
-  const overrides = useSyncExternalStore(subscribe, store.getSnapshot, serverSnapshot);
+  const view = useActiveSource(overridesSource, subscribe, SERVER_VIEW);
   return {
-    overrides,
-    saveRule: store.saveRule,
-    restoreRule: store.restoreRule,
-    restoreAll: store.restoreAll,
+    ...view,
+    apply: overridesSource.apply,
+    restoreAll: overridesSource.restoreAll,
+    prepare: overridesSource.prepare,
   };
 }
 

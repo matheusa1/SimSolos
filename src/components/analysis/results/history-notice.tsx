@@ -7,25 +7,28 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ptBR } from "@/i18n/pt-BR";
 import { AUTH_ROUTES } from "@/lib/auth-routes";
 import type { HistoryStatus } from "@/server/analysis/record-interpretation";
-import { historyNoticeFor, type HistoryNoticeKind } from "../history-notice-model";
+import { resultNoticeFor, type ResultNotice } from "../history-notice-model";
 import { useNoticeAudience } from "./use-notice-audience";
 
 const texts = ptBR.history;
 
+type HistoryNoticeProps = { historyStatus: HistoryStatus | null; overridesWarning: string | null; isPending: boolean };
+
 /** The live region is always mounted: the notice is announced politely and focus stays put. */
-export function HistoryNotice({ status, isPending }: { status: HistoryStatus | null; isPending: boolean }) {
+export function HistoryNotice({ isPending, ...view }: HistoryNoticeProps) {
   const audience = useNoticeAudience();
   return (
     <div role="status" className="empty:sr-only">
-      <NoticeContent kind={historyNoticeFor(status, audience, isPending)} />
+      <NoticeContent notice={resultNoticeFor(view, audience, isPending)} />
     </div>
   );
 }
 
-function NoticeContent({ kind }: { kind: HistoryNoticeKind | null }) {
-  if (kind === null) return null;
-  if (kind === "saved") return <SavedNotice />;
-  if (kind === "failed") return <FailedNotice />;
+function NoticeContent({ notice }: { notice: ResultNotice | null }) {
+  if (notice === null) return null;
+  if (notice.kind === "defaultRules") return <WarningNotice message={notice.text} />;
+  if (notice.kind === "saved") return <SavedNotice />;
+  if (notice.kind === "failed") return <WarningNotice message={texts.notice.failed} />;
   return <AccountNotice />;
 }
 
@@ -42,11 +45,11 @@ function SavedNotice() {
 }
 
 /** `note` instead of the Alert default, which would interrupt: the region around it is polite. */
-function FailedNotice() {
+function WarningNotice({ message }: { message: string }) {
   return (
     <Alert role="note" variant="destructive">
       <AlertTriangle aria-hidden="true" />
-      <AlertDescription>{texts.notice.failed}</AlertDescription>
+      <AlertDescription>{message}</AlertDescription>
     </Alert>
   );
 }

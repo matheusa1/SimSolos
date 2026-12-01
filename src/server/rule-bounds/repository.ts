@@ -33,21 +33,30 @@ function isDefault(ruleId: string, bounds: readonly number[]): boolean {
   return rule !== undefined && sameBounds(bounds, upperBoundsOf(rule));
 }
 
+export async function deleteRule(tx: Executor, userId: string, ruleId: string): Promise<void> {
+  await tx.delete(userRuleBound).where(ownedRule(userId, ruleId));
+}
+
+/** Bounds equal to the default are no customization, so nothing is stored for them. */
+export async function insertUnlessDefault(tx: Executor, userId: string, ruleId: string, bounds: readonly number[]): Promise<void> {
+  if (!isDefault(ruleId, bounds)) await tx.insert(userRuleBound).values(boundsToRows(userId, ruleId, bounds));
+}
+
 /**
  * Replaces the rule's bounds atomically; bounds equal to the default remove the customization.
  * Expects bounds already validated against the rule.
  */
 export function saveRule(db: Database, userId: string, ruleId: string, bounds: readonly number[]) {
   return mutateAccount(db, userId, async (tx) => {
-    await tx.delete(userRuleBound).where(ownedRule(userId, ruleId));
-    if (!isDefault(ruleId, bounds)) await tx.insert(userRuleBound).values(boundsToRows(userId, ruleId, bounds));
+    await deleteRule(tx, userId, ruleId);
+    await insertUnlessDefault(tx, userId, ruleId, bounds);
     return readOverrides(tx, userId);
   });
 }
 
 export function restoreRule(db: Database, userId: string, ruleId: string) {
   return mutateAccount(db, userId, async (tx) => {
-    await tx.delete(userRuleBound).where(ownedRule(userId, ruleId));
+    await deleteRule(tx, userId, ruleId);
     return readOverrides(tx, userId);
   });
 }

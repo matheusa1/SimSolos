@@ -1,4 +1,5 @@
 import type { Outcome } from "../analysis-outcome-model";
+import type { ResultOrigin } from "../results/results-view-model/customized-rules";
 import type { AnalysisViewInitial, ReopenedInfo } from "./view-state";
 
 export type ReopenedWarning = "recalculated" | "needsReview";
@@ -25,4 +26,9 @@ export function reopenedNotice(start: AnalysisViewInitial, outcome: Outcome): Re
   if (!start.reopened) return null;
   const shown = { isSavedOutcome: outcome === start.outcome, hasResult: outcome.result !== null };
   return { ...start.reopened, warning: reopenedWarning(start.reopened, shown) };
+}
+
+/** Whether the shown result is the one the saved analysis was reopened with, from its saved bounds (CA14). */
+export function resultOrigin(start: AnalysisViewInitial, outcome: Outcome): ResultOrigin {
+  return start.reopened !== null && outcome === start.outcome ? "saved" : "current";
 }

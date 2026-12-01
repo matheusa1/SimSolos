@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, type FormEvent } from "react";
 import type { DefaultCorrectionConfig } from "@/server/analysis/defaults";
-import { errorFocusTarget, INITIAL_OUTCOME } from "./analysis-outcome-model";
+import { errorFocusTarget, INITIAL_OUTCOME, resultView } from "./analysis-outcome-model";
 import { applyDraft } from "./correction-config-model";
 import { useSamplesView } from "./csv-import/use-samples-view";
 import type { AnalysisViewInitial } from "./reopen/view-state";
@@ -61,9 +61,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig, initial: Anal
     /** The saved analysis open on the form, with its warning; null when none is. */
     reopened: reopened.notice,
     fieldErrors: outcome.fieldErrors,
-    result: outcome.result,
-    /** Whether the shown result was saved in the history (CA02, CA12); null without a result. */
-    historyStatus: outcome.historyStatus,
+    ...resultView(outcome, reopened.origin),
     isPending,
     inputSummaryRef,
     configSummaryRef,

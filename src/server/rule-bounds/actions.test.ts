@@ -7,6 +7,7 @@ import {
   restoreAllRuleBoundsAction,
   restoreRuleBoundsAction,
   saveRuleBoundsAction,
+  saveRuleTableAction,
 } from "./actions";
 import { readOverrides, saveRule } from "./repository";
 
@@ -64,6 +65,25 @@ describe("rule bounds actions", () => {
     expect(await restoreAllRuleBoundsAction()).toEqual({ ok: true, data: {} });
   });
 
+  it("CA20: saves a whole table at once and returns the resulting overrides", async () => {
+    await saveRule(db(), userId, "potassium", POTASSIUM);
+    const changes = [
+      { ruleId: "calcium", kind: "save", bounds: CALCIUM },
+      { ruleId: "potassium", kind: "restore" },
+    ];
+    expect(await saveRuleTableAction(changes)).toEqual({ ok: true, data: { calcium: CALCIUM } });
+  });
+
+  it("CA23: one invalid change rejects the whole table, storing nothing", async () => {
+    const changes = [
+      { ruleId: "calcium", kind: "save", bounds: CALCIUM },
+      { ruleId: "potassium", kind: "save", bounds: [0.5, 0.1] },
+    ];
+    expect(await saveRuleTableAction(changes)).toEqual({ ok: false, reason: "invalid" });
+    expect(await saveRuleTableAction("calcium")).toEqual({ ok: false, reason: "invalid" });
+    expect(await readOverrides(db(), userId)).toEqual({});
+  });
+
   it("CA21: imports the missing browser rules and returns the count with the overrides", async () => {
     await saveRule(db(), userId, "calcium", [3, 5]);
     const result = await importRuleBoundsAction({ calcium: CALCIUM, potassium: POTASSIUM, magnesium: "bad" });
@@ -86,6 +106,7 @@ describe("rule bounds actions", () => {
     harness.session = { status };
     expect(await getRuleBoundsAction()).toEqual({ ok: false, reason });
     expect(await restoreAllRuleBoundsAction()).toEqual({ ok: false, reason });
+    expect(await saveRuleTableAction([{ ruleId: "calcium", kind: "restore" }])).toEqual({ ok: false, reason });
     expect(await importRuleBoundsAction({ potassium: POTASSIUM })).toEqual({ ok: false, reason });
     expect(await readOverrides(db(), userId)).toEqual({ calcium: CALCIUM });
   });

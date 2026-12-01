@@ -108,6 +108,47 @@ describe("createInterpretationRecorder", () => {
     expect((await rowsOf(userId))[0]?.sampleLabel).toBeNull();
   });
 
+  it("CA23: does not save and reports failed when the client asks to skip the history", async () => {
+    const { userId, session } = await registered();
+    const runForAccount = vi.fn(runnerFor(session));
+    const response = await recorder(session, { runForAccount: runForAccount as AccountRunner })({ ...rawEntry, skipHistory: true });
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(runForAccount).not.toHaveBeenCalled();
+    expect(await rowsOf(userId)).toHaveLength(0);
+  });
+
+  it.each([false, "true", 1, null])("saves when the skip flag is not exactly true (%s)", async (skipHistory) => {
+    const { userId, session } = await registered();
+    const response = await recorder(session)({ ...rawEntry, skipHistory });
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    expect(await rowsOf(userId)).toHaveLength(1);
+  });
+
+  it("CA18: saves when the bounds were prepared for the session user", async () => {
+    const { userId, session } = await registered();
+    const response = await recorder(session)({ ...rawEntry, expectedUserId: userId });
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    expect(await rowsOf(userId)).toHaveLength(1);
+  });
+
+  it.each([
+    ["another account (switched in another tab)", "someone-else"],
+    ["this browser, while an account is now signed in", null],
+    ["something that is not an id", 5],
+  ])("CA18/CA23: does not save bounds prepared for %s and reports failed", async (_label, expectedUserId) => {
+    const { userId, session } = await registered();
+    const save = vi.fn(saveAnalysis);
+    const response = await recorder(session, { save })({ ...rawEntry, expectedUserId });
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(save).not.toHaveBeenCalled();
+    expect(await rowsOf(userId)).toHaveLength(0);
+  });
+
+  it("CA02: browser bounds of a guest are still skipped", async () => {
+    const response = await recorder({ status: "guest" })({ ...rawEntry, expectedUserId: null });
+    expect(response).toMatchObject({ ok: true, history: "skipped" });
+  });
+
   it("CA23: keeps the history wait short", () => {
     expect(HISTORY_SAVE_TIMEOUT_MS).toBeLessThanOrEqual(5000);
   });

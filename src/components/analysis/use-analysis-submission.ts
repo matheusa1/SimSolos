@@ -1,25 +1,31 @@
 "use client";
 
 import { useRef, useTransition } from "react";
+import { SOURCE_READY_TIMEOUT_MS } from "@/components/account-data/model/timeouts";
 import { useInterpretationOverrides } from "@/components/interpretation-overrides";
 import { interpretAnalysisAction } from "@/server/analysis/actions";
-import { outcomeOf, type Outcome } from "./analysis-outcome-model";
+import type { Outcome } from "./analysis-outcome-model";
 import { toRawInput, type AnalysisFormValues } from "./analysis-form-model";
 import { toRawConfig, type CorrectionConfigValues } from "./correction-config-model";
 import type { FormSource } from "./csv-import/model/sample-label";
+import { interpretWhileLatest, type InterpretationRequest, type SentOverrides } from "./interpretation-request";
 import { useFormSource } from "./use-form-source";
 
 export { INITIAL_OUTCOME, type Outcome } from "./analysis-outcome-model";
 
+/** The Server Action, with the bounds of the active source and for whom they were prepared (CA18). */
+const interpret = (request: InterpretationRequest, { overrides, skipHistory, expectedUserId }: SentOverrides) =>
+  interpretAnalysisAction(request.input, request.config, overrides, request.sampleLabel, { skipHistory, expectedUserId });
+
 /**
- * Sends the report, settings, this browser's customized interpretation bounds and the identification
- * of the sample on the form to the server. Each request gets a ticket; a response whose ticket is no
- * longer the latest (a newer request started, or `invalidate` was called because the form moved to
- * another sample) is discarded.
+ * Sends the report, settings, the customized bounds of the active source (this browser or the
+ * account, waited for while loading, CA20/CA23) and the identification of the sample on the form.
+ * Each request gets a ticket; a response whose ticket is no longer the latest (a newer request
+ * started, or `invalidate` was called because the form moved to another sample) is discarded.
  */
 export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void, initialSource: FormSource) {
   const [isPending, startTransition] = useTransition();
-  const { overrides } = useInterpretationOverrides();
+  const { prepare } = useInterpretationOverrides();
   const latestTicket = useRef(0);
   const { updateSource, currentLabel } = useFormSource(initialSource);
   const invalidate = () => {
@@ -27,12 +33,12 @@ export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void, in
   };
 
   const submitAnalysis = (values: AnalysisFormValues, config: CorrectionConfigValues) => {
-    const args = [toRawInput(values), toRawConfig(config), overrides, currentLabel()] as const;
+    const request = { input: toRawInput(values), config: toRawConfig(config), sampleLabel: currentLabel() };
     const ticket = ++latestTicket.current;
     startTransition(async () => {
-      const response = await interpretAnalysisAction(...args);
-      if (ticket !== latestTicket.current) return;
-      startTransition(() => setOutcome(outcomeOf(response)));
+      const isLatest = () => ticket === latestTicket.current;
+      const outcome = await interpretWhileLatest(request, { prepare: () => prepare(SOURCE_READY_TIMEOUT_MS), interpret, isLatest });
+      if (outcome) startTransition(() => setOutcome(outcome));
     });
   };
   return { isPending, submitAnalysis, invalidate, updateSource };

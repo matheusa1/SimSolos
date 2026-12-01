@@ -4,11 +4,12 @@ export type { IndicatorCardView } from "./indicators";
 export {
   classificationRows,
   clayBandText,
-  customizedRulesText,
   filterClassificationRows,
   hasNonClassifiable,
 } from "./classification";
 export type { ClassificationRowView } from "./classification";
+export { customizedRulesNotice } from "./customized-rules";
+export type { CustomizedRulesNoticeView, ResultOrigin } from "./customized-rules";
 export { outOfTargetChips } from "./out-of-target";
 export type { OutOfTargetChipView } from "./out-of-target";
 export { correctionItems } from "./correction";

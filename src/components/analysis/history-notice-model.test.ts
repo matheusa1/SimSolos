@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { historyNoticeFor, nextAudience, readAudience } from "./history-notice-model";
+import { historyNoticeFor, nextAudience, readAudience, resultNoticeFor } from "./history-notice-model";
 
 const session = (over: object = {}) => ({ data: null, error: null, isPending: false, isRefetching: false, ...over });
 
@@ -51,5 +51,26 @@ describe("history notice", () => {
     ["pending", null],
   ] as const)("CA12: a failed save for a %s audience shows %s", (audience, notice) => {
     expect(historyNoticeFor("failed", audience)).toBe(notice);
+  });
+});
+
+describe("the single notice shown with a result", () => {
+  const warning = "Faixas da conta indisponíveis. Não foi salva.";
+  const failed = { historyStatus: "failed", overridesWarning: warning } as const;
+
+  it.each(["pending", "visitor", "registered", "unknown"] as const)(
+    "CA23: the account bounds warning replaces the history failure (%s)",
+    (audience) => {
+      expect(resultNoticeFor(failed, audience, false)).toEqual({ kind: "defaultRules", text: warning });
+    },
+  );
+
+  it("shows none while a new submission is pending, so it is announced again", () => {
+    expect(resultNoticeFor(failed, "registered", true)).toBeNull();
+  });
+
+  it("follows the history notice without a warning", () => {
+    expect(resultNoticeFor({ historyStatus: "failed", overridesWarning: null }, "registered", false)).toEqual({ kind: "failed" });
+    expect(resultNoticeFor({ historyStatus: null, overridesWarning: null }, "registered", false)).toBeNull();
   });
 });

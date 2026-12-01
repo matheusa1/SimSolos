@@ -43,6 +43,22 @@ describe("interpretAnalysisAction", () => {
     expect(response).toMatchObject({ ok: true, history: "skipped" });
   });
 
+  it("CA23: interprets without saving when the client could not load the account customizations", async () => {
+    const userId = await insertUser(testDb.db);
+    signIn(userId);
+    const response = await interpretAnalysisAction(rawInput, rawConfig, {}, null, { skipHistory: true });
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(await testDb.db.select().from(analysis).where(eq(analysis.userId, userId))).toHaveLength(0);
+  });
+
+  it("CA18: does not save under an account other than the one the bounds were prepared for", async () => {
+    const userId = await insertUser(testDb.db);
+    signIn(userId);
+    const response = await interpretAnalysisAction(rawInput, rawConfig, {}, null, { skipHistory: false, expectedUserId: "other" });
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(await testDb.db.select().from(analysis).where(eq(analysis.userId, userId))).toHaveLength(0);
+  });
+
   it("CA23: interprets and reports failed when the database is unavailable", async () => {
     signIn("someone");
     accountState.db = null;

@@ -2,6 +2,11 @@ export const reopen = {
   eyebrow: "Análise aberta do histórico",
   interpretedAt: "Interpretada em",
   backToHistory: "Voltar ao histórico",
+  /** The references screen shows the bounds in effect now, not the ones saved with the analysis (CA14). */
+  customizedRules: {
+    text: "Resultado recalculado com os valores personalizados salvos nesta análise em: {attributes}.",
+    link: "Ver as faixas atuais na tela de referências",
+  },
   warning: {
     recalculated:
       "As regras do sistema foram atualizadas desde a última interpretação. O resultado foi recalculado com as regras atuais e pode diferir do original.",

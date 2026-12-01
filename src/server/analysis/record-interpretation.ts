@@ -10,7 +10,10 @@ import { interpretAnalysis, type AnalysisFieldErrors, type AnalysisResult } from
  */
 export const HISTORY_SAVE_TIMEOUT_MS = 4000;
 
-/** `skipped`: guest or anonymous (CA02); `failed`: account unavailable or the save failed (CA12, CA23). */
+/**
+ * `skipped`: guest or anonymous (CA02); `failed`: account unavailable, the save failed (CA12, CA23) or
+ * the client asked not to save because it could not load the customizations of the account.
+ */
 export type HistoryStatus = "saved" | "failed" | "skipped";
 
 export type InterpretationResponse =
@@ -30,21 +33,33 @@ function labelForHistory(raw: unknown): string | null {
   return typeof raw === "string" ? raw.trim().slice(0, SAMPLE_LABEL_MAX_LENGTH) : null;
 }
 
-async function recordHistory(deps: InterpretationDependencies, raw: RawHistoryEntry): Promise<HistoryStatus> {
+/**
+ * The client tells for whom it prepared the bounds (null: this browser). It can only reduce
+ * persistence: when given, anything else than the session user's id saves nothing (CA18, CA23).
+ */
+const preparedFor = (expectedUserId: unknown, userId: string): boolean => expectedUserId === undefined || expectedUserId === userId;
+
+type Recording = { raw: RawHistoryEntry; expectedUserId: unknown };
+
+async function recordHistory(deps: InterpretationDependencies, { raw, expectedUserId }: Recording): Promise<HistoryStatus> {
   const entry = parseHistoryEntry({ ...raw, sampleLabel: labelForHistory(raw.sampleLabel) });
   if (!entry) {
     deps.logger.error("[history] interpreted analysis is not a valid history entry");
     return "failed";
   }
-  const saved = await deps.runForAccount(({ userId, db }) => deps.save(db, userId, entry));
-  if (saved.ok) return "saved";
+  const saved = await deps.runForAccount(async ({ userId, db }) => {
+    if (!preparedFor(expectedUserId, userId)) return false;
+    await deps.save(db, userId, entry);
+    return true;
+  });
+  if (saved.ok) return saved.data ? "saved" : "failed";
   return saved.reason === "unauthenticated" ? "skipped" : "failed";
 }
 
 /** History problems never reach the interpretation: they only turn into the `failed` status. */
-async function safelyRecordHistory(deps: InterpretationDependencies, raw: RawHistoryEntry): Promise<HistoryStatus> {
+async function safelyRecordHistory(deps: InterpretationDependencies, recording: Recording): Promise<HistoryStatus> {
   try {
-    return await recordHistory(deps, raw);
+    return await recordHistory(deps, recording);
   } catch (error) {
     deps.logger.error(`[history] recording failed: ${error instanceof Error ? error.name : "UnknownError"}`);
     return "failed";
@@ -52,16 +67,23 @@ async function safelyRecordHistory(deps: InterpretationDependencies, raw: RawHis
 }
 
 /**
+ * What the client sends. `skipHistory` and `expectedUserId` come from the client, so they can only
+ * reduce persistence: exactly `true` saves nothing; an expected user other than the session's saves nothing.
+ */
+export type InterpretationRequest = RawHistoryEntry & { skipHistory?: unknown; expectedUserId?: unknown };
+
+/**
  * Interprets first (pure, unchanged) and only then, on success, saves it in the history of the
  * registered session user (CA10, CA23), waiting at most the time limit. An invalid interpretation saves nothing.
  */
 export function createInterpretationRecorder(deps: InterpretationDependencies) {
-  return async (raw: RawHistoryEntry): Promise<InterpretationResponse> => {
+  return async ({ skipHistory, expectedUserId, ...raw }: InterpretationRequest): Promise<InterpretationResponse> => {
     const response = interpretAnalysis(raw.input, raw.config, raw.overrides);
     if (!response.ok) return response;
+    if (skipHistory === true) return { ...response, history: "failed" };
     const timeoutMs = deps.timeoutMs ?? HISTORY_SAVE_TIMEOUT_MS;
     const onTimeout = () => deps.logger.error("[history] recording timed out");
-    const history = await withTimeout(safelyRecordHistory(deps, raw), timeoutMs, "failed" as const, onTimeout);
+    const history = await withTimeout(safelyRecordHistory(deps, { raw, expectedUserId }), timeoutMs, "failed" as const, onTimeout);
     return { ...response, history };
   };
 }

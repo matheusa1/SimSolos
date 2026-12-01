@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Outcome } from "../analysis-outcome-model";
-import { reopenedNotice } from "./notice-model";
+import { reopenedNotice, resultOrigin } from "./notice-model";
 import type { AnalysisViewInitial } from "./view-state";
 
 /**
@@ -15,6 +15,8 @@ export function useReopenedAnalysis(initial: AnalysisViewInitial, outcome: Outco
 
   return {
     notice: isOpen ? reopenedNotice(start, outcome) : null,
+    /** Whether the shown result came from the bounds saved with the analysis (CA14). */
+    origin: resultOrigin(start, outcome),
     close: () => {
       setIsOpen(false);
       onClose();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultCorrectionConfig } from "@/server/analysis/defaults";
-import { reopenedNotice, reopenedWarning } from "./notice-model";
+import { reopenedNotice, reopenedWarning, resultOrigin } from "./notice-model";
 import { blankViewState } from "./view-state";
 
 describe("reopenedWarning", () => {
@@ -20,6 +20,25 @@ describe("reopenedWarning", () => {
 
   it("CA15: the warning leaves with the recalculated result, after a new interpretation", () => {
     expect(reopenedWarning(outdated, { isSavedOutcome: false, hasResult: true })).toBeNull();
+  });
+});
+
+describe("resultOrigin", () => {
+  const reopened = { title: "Talhão", sampleText: null, interpretedAt: "2026-11-20T13:45:00.000Z", rulesOutdated: false };
+  const blank = blankViewState(defaultCorrectionConfig());
+  const result = {} as NonNullable<typeof blank.outcome.result>;
+  const start = { ...blank, reopened, outcome: { ...blank.outcome, result } };
+
+  it("CA14: the result the analysis was reopened with comes from its saved bounds", () => {
+    expect(resultOrigin(start, start.outcome)).toBe("saved");
+  });
+
+  it("CA14: a new interpretation uses the current bounds", () => {
+    expect(resultOrigin(start, { ...start.outcome })).toBe("current");
+  });
+
+  it("a screen without an open analysis always shows current results", () => {
+    expect(resultOrigin(blank, blank.outcome)).toBe("current");
   });
 });
 

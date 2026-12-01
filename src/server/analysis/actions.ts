@@ -10,12 +10,17 @@ const interpretAndRecord = createInterpretationRecorder({ runForAccount: withAcc
  * Server Action: validates the raw form values, interprets them and, for a registered session user,
  * saves the analysis in the history. Returns a plain, serializable response with the history status.
  * `sampleLabel` identifies the CSV sample (or the samples average) on the form; absent for manual entry.
+ * `options.skipHistory: true` interprets without saving (the client could not load the account
+ * customizations, CA23); `options.expectedUserId` is the account the bounds were prepared for (null:
+ * this browser), saved only when it is the session user (CA18). Otherwise the response reports `failed`.
  */
 export async function interpretAnalysisAction(
   input: unknown,
   config: unknown,
   interpretationOverrides?: unknown,
   sampleLabel?: unknown,
+  options?: unknown,
 ): Promise<InterpretationResponse> {
-  return interpretAndRecord({ input, config, overrides: interpretationOverrides, sampleLabel });
+  const { skipHistory, expectedUserId } = (options ?? {}) as { skipHistory?: unknown; expectedUserId?: unknown };
+  return interpretAndRecord({ input, config, overrides: interpretationOverrides, sampleLabel, skipHistory, expectedUserId });
 }

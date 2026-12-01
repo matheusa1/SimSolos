@@ -4,6 +4,7 @@ import type { InterpretationOverrides } from "@/reference-data";
 import { withAccount, type AccountResult } from "@/server/account";
 import { importMissing, type ImportedRuleBounds } from "./import-missing";
 import { readOverrides, restoreAll, restoreRule, saveRule } from "./repository";
+import { applyRuleChanges, parseRuleChanges } from "./rule-changes";
 import { parseRuleBounds, parseRuleId } from "./validation";
 
 type OverridesResult = AccountResult<InterpretationOverrides>;
@@ -19,6 +20,11 @@ export async function saveRuleBoundsAction(ruleId: unknown, bounds: unknown): Pr
     const parsed = parseRuleBounds(ruleId, bounds);
     return saveRule(db, userId, parsed.ruleId, parsed.bounds);
   });
+}
+
+/** Every change of one table at once (all validated first, one transaction): all saved or none (CA20, CA23). */
+export async function saveRuleTableAction(rawChanges: unknown): Promise<OverridesResult> {
+  return withAccount(({ userId, db }) => applyRuleChanges(db, userId, parseRuleChanges(rawChanges)));
 }
 
 export async function restoreRuleBoundsAction(ruleId: unknown): Promise<OverridesResult> {

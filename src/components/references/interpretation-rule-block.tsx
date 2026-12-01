@@ -1,16 +1,23 @@
 import { Pencil, PencilLine } from "lucide-react";
+import { BLOCKED_BUTTON_CLASS } from "@/lib/blocked-button-class";
 import { Button } from "@/components/ui/button";
 import { ptBR } from "@/i18n/pt-BR";
+import { cn } from "@/lib/utils";
 import type { AttributeKey } from "@/reference-data";
 import { InterpretationMatrix } from "./interpretation-matrix";
 import type { InterpretationTableView } from "./references-view-model";
 
 const { interpretation, editor } = ptBR.references;
 
-type InterpretationRuleBlockProps = { table: InterpretationTableView; onEdit: (attribute: AttributeKey) => void };
+type InterpretationRuleBlockProps = {
+  table: InterpretationTableView;
+  onEdit: (attribute: AttributeKey) => void;
+  /** Editing is refused while the active source is unknown or saving; the button stays focusable. */
+  blocked: boolean;
+};
 
 /** All rules of one attribute; split by clay band it takes the full width of the grid. */
-export function InterpretationRuleBlock({ table, onEdit }: InterpretationRuleBlockProps) {
+export function InterpretationRuleBlock({ table, onEdit, blocked }: InterpretationRuleBlockProps) {
   const headingId = `interpretation-${table.id}`;
 
   return (
@@ -27,7 +34,7 @@ export function InterpretationRuleBlock({ table, onEdit }: InterpretationRuleBlo
             </h3>
             <CustomizedNote customized={table.customized} />
           </div>
-          <EditTableButton table={table} onEdit={onEdit} />
+          <EditTableButton table={table} onEdit={onEdit} blocked={blocked} />
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
           <RuleMeta label={interpretation.methodLabel} value={table.methodLabel} />
@@ -50,7 +57,7 @@ function CustomizedNote({ customized }: { customized: boolean }) {
   );
 }
 
-function EditTableButton({ table, onEdit }: InterpretationRuleBlockProps) {
+function EditTableButton({ table, onEdit, blocked }: InterpretationRuleBlockProps) {
   if (!table.editable) return null;
   const handleClick = () => onEdit(table.id);
   return (
@@ -61,7 +68,9 @@ function EditTableButton({ table, onEdit }: InterpretationRuleBlockProps) {
       aria-haspopup="dialog"
       aria-label={table.editLabel}
       onClick={handleClick}
-      className="h-10 md:h-7"
+      disabled={blocked}
+      focusableWhenDisabled
+      className={cn("h-10 md:h-7", BLOCKED_BUTTON_CLASS)}
     >
       <Pencil aria-hidden="true" />
       {editor.open}
