@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // Several files boot an in-memory Postgres; more parallel workers made runs fail or get killed.
+    maxWorkers: 4,
   },
 });
