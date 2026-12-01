@@ -1,6 +1,7 @@
 import { ptBR } from "@/i18n/pt-BR";
 import { clayBandOf } from "@/agronomy/classification";
-import { fillTemplate, formatNumber } from "@/lib/format";
+import { fillTemplate } from "@/lib/format";
+import { formatExact } from "@/lib/format-exact";
 import { parameters } from "@/reference-data";
 import { potassiumUnits } from "@/server/schemas/analysis";
 import { bounds, numberField } from "@/server/schemas/fields";
@@ -43,8 +44,9 @@ export const TARGET_BASE_SATURATION_FIELD = "targetBaseSaturation" satisfies Ana
 
 const DEFAULT_POTASSIUM_UNIT = "cmolc/dm3" satisfies (typeof potassiumUnits)[number];
 
+/** Form text of a stored or catalog number; lossless, so a reopened analysis is not altered. */
 export function stringifyNumber(value: number): string {
-  return formatNumber(value, "none");
+  return formatExact(value);
 }
 
 /** Empty report, potassium in cmolc/dm³ and the reference V% target. */

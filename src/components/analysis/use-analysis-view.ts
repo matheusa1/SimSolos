@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, type FormEvent } from "react";
 import type { DefaultCorrectionConfig } from "@/server/analysis/defaults";
-import { firstErrorTarget } from "./analysis-errors-model";
-import { initialAnalysisValues, setAnalysisField, type AnalysisFieldName, type AnalysisFormValues } from "./analysis-form-model";
-import { applyDraft, initialConfigValues, type CorrectionConfigValues } from "./correction-config-model";
+import { errorFocusTarget, INITIAL_OUTCOME } from "./analysis-outcome-model";
+import { applyDraft } from "./correction-config-model";
 import { useSamplesView } from "./csv-import/use-samples-view";
-import { INITIAL_OUTCOME, useAnalysisSubmission, type Outcome } from "./use-analysis-submission";
+import type { AnalysisViewInitial } from "./reopen/view-state";
+import { useAnalysisSubmission } from "./use-analysis-submission";
 import { useAnalysisReset } from "./use-analysis-reset";
+import { useAnalysisState } from "./use-analysis-state";
 import { useConfigDraft } from "./use-config-draft";
 
 /** Whole analysis screen state: report values, correction settings, modal draft, samples and last outcome. */
-export function useAnalysisView(defaults: DefaultCorrectionConfig) {
-  const [values, setValues] = useState<AnalysisFormValues>(initialAnalysisValues);
-  const [config, setConfig] = useState<CorrectionConfigValues>(() => initialConfigValues(defaults));
-  const [outcome, setOutcome] = useState<Outcome>(INITIAL_OUTCOME);
-  const { isPending, submitAnalysis, invalidate, updateSource } = useAnalysisSubmission(setOutcome);
+export function useAnalysisView(defaults: DefaultCorrectionConfig, initial: AnalysisViewInitial, onCloseSaved: () => void) {
+  const { values, setValues, setField, config, setConfig, outcome, setOutcome, reopened } = useAnalysisState(initial, onCloseSaved);
+  const { isPending, submitAnalysis, invalidate, updateSource } = useAnalysisSubmission(setOutcome, initial.source);
   const configDraft = useConfigDraft(values, config);
   const inputSummaryRef = useRef<HTMLDivElement>(null);
   const configSummaryRef = useRef<HTMLDivElement>(null);
@@ -23,6 +22,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
   const clearOutcome = () => {
     invalidate();
     setOutcome(INITIAL_OUTCOME);
+    reopened.close();
   };
   const samples = useSamplesView({
     values,
@@ -33,15 +33,13 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
   });
 
   const focusFirstError = useCallback(() => {
-    const target = firstErrorTarget(outcome.fieldErrors);
+    const target = errorFocusTarget(outcome, initial.outcome);
     if (target === null) return;
     const summaries = { input: inputSummaryRef, config: configSummaryRef };
     summaries[target].current?.focus();
-  }, [outcome]);
+  }, [outcome, initial.outcome]);
 
   useEffect(focusFirstError, [focusFirstError]);
-
-  const setField = (name: AnalysisFieldName, value: string) => setValues((current) => setAnalysisField(current, name, value));
 
   const applyConfig = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -60,6 +58,8 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig) {
 
   return {
     values,
+    /** The saved analysis open on the form, with its warning; null when none is. */
+    reopened: reopened.notice,
     fieldErrors: outcome.fieldErrors,
     result: outcome.result,
     /** Whether the shown result was saved in the history (CA02, CA12); null without a result. */

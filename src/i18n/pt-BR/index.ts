@@ -9,6 +9,7 @@ import { csvImport } from "./csv-import";
 import { email } from "./email";
 import { auth } from "./auth";
 import { history } from "./history";
+import { reopen } from "./reopen";
 
 export const ptBR = {
   common,
@@ -22,4 +23,5 @@ export const ptBR = {
   email,
   auth,
   history,
+  reopen,
 } as const;

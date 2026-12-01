@@ -35,16 +35,22 @@ function summaryEntries(summary: AnalysisSummary): SummaryEntryView[] {
   ];
 }
 
-function sampleText({ name, sampleLabel }: AnalysisListItem): string | null {
+type Identification = Pick<AnalysisListItem, "name" | "sampleLabel">;
+
+function sampleText({ name, sampleLabel }: Identification): string | null {
   if (!name || !sampleLabel) return null;
   return fillTemplate(texts.sample, { label: sampleLabel });
+}
+
+/** How a saved analysis is identified: its name, else the sample; the sample goes apart only with a name. */
+export function analysisHeading(analysis: Identification): { title: string; sampleText: string | null } {
+  return { title: analysis.name || analysis.sampleLabel || texts.untitled, sampleText: sampleText(analysis) };
 }
 
 export function historyItemView(item: AnalysisListItem): HistoryItemView {
   return {
     id: item.id,
-    title: item.name || item.sampleLabel || texts.untitled,
-    sampleText: sampleText(item),
+    ...analysisHeading(item),
     name: item.name ?? "",
     interpretedAt: item.lastInterpretedAt.toISOString(),
     openHref: `/analysis?analysis=${encodeURIComponent(item.id)}`,

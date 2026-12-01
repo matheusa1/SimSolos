@@ -6,6 +6,7 @@ import { interpretAnalysisAction } from "@/server/analysis/actions";
 import { outcomeOf, type Outcome } from "./analysis-outcome-model";
 import { toRawInput, type AnalysisFormValues } from "./analysis-form-model";
 import { toRawConfig, type CorrectionConfigValues } from "./correction-config-model";
+import type { FormSource } from "./csv-import/model/sample-label";
 import { useFormSource } from "./use-form-source";
 
 export { INITIAL_OUTCOME, type Outcome } from "./analysis-outcome-model";
@@ -16,11 +17,11 @@ export { INITIAL_OUTCOME, type Outcome } from "./analysis-outcome-model";
  * longer the latest (a newer request started, or `invalidate` was called because the form moved to
  * another sample) is discarded.
  */
-export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void) {
+export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void, initialSource: FormSource) {
   const [isPending, startTransition] = useTransition();
   const { overrides } = useInterpretationOverrides();
   const latestTicket = useRef(0);
-  const { updateSource, currentLabel } = useFormSource();
+  const { updateSource, currentLabel } = useFormSource(initialSource);
   const invalidate = () => {
     latestTicket.current += 1;
   };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ptBR } from "@/i18n/pt-BR";
-import { AVERAGE_SOURCE, MANUAL_SOURCE, sampleLabelOf, sampleSource, sourceAfter, type FormSource } from "./sample-label";
+import { AVERAGE_SOURCE, MANUAL_SOURCE, sampleLabelOf, sampleSource, savedSource, sourceAfter, type FormSource } from "./sample-label";
 
 describe("sample label of the form", () => {
   it("CA10: identifies a form loaded from a CSV sample by the sample name", () => {
@@ -16,9 +16,18 @@ describe("sample label of the form", () => {
     expect(sampleLabelOf(MANUAL_SOURCE)).toBeUndefined();
   });
 
+  it("CA11: a reopened analysis keeps its saved label, whatever it is", () => {
+    expect(sampleLabelOf(savedSource("Talhão 3"))).toBe("Talhão 3");
+    expect(sampleLabelOf(savedSource("Média das amostras"))).toBe("Média das amostras");
+  });
+
+  it("CA11: a reopened analysis without a label counts as manual entry", () => {
+    expect(savedSource(null)).toEqual(MANUAL_SOURCE);
+  });
+
   describe("source transitions", () => {
     const talhao = sampleSource({ name: "Talhão 3" });
-    const sources: Array<[string, FormSource]> = [["manual", MANUAL_SOURCE], ["sample", talhao], ["average", AVERAGE_SOURCE]];
+    const sources: Array<[string, FormSource]> = [["manual", MANUAL_SOURCE], ["sample", talhao], ["average", AVERAGE_SOURCE], ["reopened", savedSource("Salva")]];
 
     it.each(sources)("CA10: loading a sample from %s identifies the form by that sample", (_from, current) => {
       expect(sourceAfter(current, { type: "sampleLoaded", sample: { name: "Amostra 2" } })).toEqual(sampleSource({ name: "Amostra 2" }));
