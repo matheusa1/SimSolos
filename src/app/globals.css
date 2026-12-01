@@ -124,6 +124,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* The drawer overlay is absolutely positioned on iOS Safari and needs a positioned body. */
+    position: relative;
   }
   html {
     @apply font-sans;
