@@ -6,7 +6,7 @@ import { canonicalRedirect, historyTitle } from "@/components/history/model/pagi
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { ptBR } from "@/i18n/pt-BR";
-import { loadHistoryPage } from "@/server/history/queries";
+import { loadHistoryScreen } from "@/server/history/history-page";
 
 const texts = ptBR.history;
 
@@ -26,7 +26,7 @@ function redirectToShownPage(rawPage: unknown, state: HistoryPageState) {
 /** Dynamic: it reads the search params first, and the session only here, never in the layout (CA23). */
 export default async function HistoryPage({ searchParams }: HistoryPageProps) {
   const { page } = await searchParams;
-  const state = historyPageState(await loadHistoryPage(page));
+  const state = historyPageState(await loadHistoryScreen(page));
   redirectToShownPage(page, state);
 
   return (
