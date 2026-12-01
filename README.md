@@ -10,12 +10,10 @@ Requirements: [Bun](https://bun.sh) (the version pinned in `package.json`) and D
 
 ```bash
 bun install
-cp .env.example .env
-# Set BETTER_AUTH_SECRET in .env. Generate a value with:
-openssl rand -base64 32
-docker compose up -d        # PostgreSQL 17 on 127.0.0.1:5434
-bun run db:migrate          # applies the SQL migrations in drizzle/
-bun run dev                 # http://localhost:3000
+cp .env.example .env      # set BETTER_AUTH_SECRET: openssl rand -base64 32
+docker compose up -d      # PostgreSQL on port 5434
+bun run db:migrate        # applies the SQL migrations in drizzle/
+bun run dev               # http://localhost:3000
 ```
 
 `bun run db:migrate` reads `DATABASE_URL` from `.env`. Bun loads `.env` for scripts, and `drizzle-kit` also loads it on its own, so the migration command needs no extra flags. Run it again after pulling new migrations. `bun run db:generate` is only needed when you change the schema in `src/server/db/schema/`.
