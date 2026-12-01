@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { AuthLink } from "@/components/auth/auth-link";
+import { HistoryTextButton } from "@/components/history/drawer/history-text-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ptBR } from "@/i18n/pt-BR";
 import { AUTH_ROUTES } from "@/lib/auth-routes";
@@ -37,9 +37,7 @@ function SavedNotice() {
     <p className="flex flex-wrap items-center gap-x-2 text-sm">
       <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" />
       <span>{texts.notice.saved}</span>
-      <Link href="/history" className="inline-flex min-h-10 items-center font-medium text-primary underline underline-offset-4 md:min-h-8">
-        {texts.notice.savedLink}
-      </Link>
+      <HistoryTextButton>{texts.notice.savedLink}</HistoryTextButton>
     </p>
   );
 }

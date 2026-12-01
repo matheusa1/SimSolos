@@ -1,5 +1,5 @@
 import { AlertTriangle } from "lucide-react";
-import { HistoryLink } from "@/components/history/history-link";
+import { HistoryButton } from "@/components/history/history-button";
 import { LocalDateTime } from "@/components/history/local-date-time";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,9 +19,9 @@ export function ReopenedNotice({ notice }: { notice: ReopenedNoticeModel | null 
         <CardContent className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <ReopenedIdentification notice={notice} />
-            <HistoryLink href="/history" variant="outline" className="self-start md:shrink-0 md:self-center">
+            <HistoryButton variant="outline" className="self-start md:shrink-0 md:self-center">
               {texts.backToHistory}
-            </HistoryLink>
+            </HistoryButton>
           </div>
           <RulesWarning warning={notice.warning} />
         </CardContent>

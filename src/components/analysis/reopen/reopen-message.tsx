@@ -1,3 +1,4 @@
+import { HistoryButton } from "@/components/history/history-button";
 import { HistoryLink } from "@/components/history/history-link";
 import { HistoryMessageCard } from "@/components/history/history-message-card";
 import { PageHeader } from "@/components/shared/page-header";
@@ -14,7 +15,7 @@ export function AnalysisNotFound() {
     <div className="flex flex-col gap-6 md:gap-8">
       <PageHeader title={ptBR.analysis.title} />
       <HistoryMessageCard headingId={HEADING_ID} title={texts.notFound.title} text={texts.notFound.text}>
-        <HistoryLink href="/history">{texts.notFound.history}</HistoryLink>
+        <HistoryButton>{texts.notFound.history}</HistoryButton>
         <HistoryLink href="/analysis" variant="outline">
           {texts.notFound.interpret}
         </HistoryLink>
