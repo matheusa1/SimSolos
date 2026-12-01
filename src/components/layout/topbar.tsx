@@ -4,6 +4,7 @@ import { ptBR } from "@/i18n/pt-BR";
 import { NavLink } from "./nav-link";
 import { AccountMenu } from "@/components/auth/session/account-menu";
 import { HistoryNavButton } from "@/components/history/drawer/history-nav-button";
+import { MapMenuItem } from "./map-menu-item";
 
 const { common } = ptBR;
 
@@ -40,6 +41,7 @@ function MainNav() {
       <NavLink href="/analysis">{common.nav.analysis}</NavLink>
       <NavLink href="/simulations">{common.nav.simulations}</NavLink>
       <NavLink href="/references">{common.nav.references}</NavLink>
+      <MapMenuItem />
       <HistoryNavButton>{common.nav.history}</HistoryNavButton>
     </nav>
   );
