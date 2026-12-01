@@ -44,6 +44,6 @@ export type BoundColumns = { ruleId: string; position: number; upperBound: numbe
 /** One row per customized bound, ordered by rule id and position. */
 export function boundColumns(overrides: InterpretationOverrides): BoundColumns[] {
   return Object.keys(overrides)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .flatMap((ruleId) => (overrides[ruleId] ?? []).map((upperBound, position) => ({ ruleId, position, upperBound })));
 }

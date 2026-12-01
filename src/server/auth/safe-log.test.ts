@@ -62,6 +62,25 @@ describe("sanitizeLogMessage", () => {
     expect(sanitizeLogMessage("something params: p1")).toBe("[database query failed]");
   });
 
+  it.each([
+    "select * from users",
+    "INSERT into sessions values",
+    "something\nupdate users set name",
+    "delete\tfrom accounts",
+  ])("recognizes the statement %j on a single line", (message) => {
+    expect(sanitizeLogMessage(message)).toBe("[database query failed]");
+  });
+
+  it("does not take a verb and a clause on different lines for a query", () => {
+    expect(sanitizeLogMessage("could not select\nfrom here")).toBe("could not select");
+  });
+
+  it("answers a long line of repeated verbs without backtracking", () => {
+    const started = Date.now();
+    sanitizeLogMessage(`${"select ".repeat(20000)}x`);
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
   it("keeps only the first line", () => {
     expect(sanitizeLogMessage("first\nsecond secret")).toBe("first");
   });

@@ -6,7 +6,9 @@
 
 const MAX_CAUSE_DEPTH = 4;
 const IDENTIFIER = /^[A-Za-z0-9_.-]{1,64}$/;
-const FAILED_QUERY = /failed query|params:|\b(select|insert|update|delete)\b.+\b(from|into|set)\b/i;
+const FAILED_QUERY = /failed query|params:/i;
+const STATEMENT_VERB = /\b(select|insert|update|delete)\b/i;
+const STATEMENT_CLAUSE = /\b(from|into|set)\b/i;
 const EMAIL = /[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const SECRET_QUERY_PARAM = /([?&](?:token|code|email|password|secret)[^=]*=)[^&\s]*/gi;
 
@@ -34,10 +36,20 @@ export function describeErrorSafely(error: unknown): string {
   return parts.join(" <- ");
 }
 
+/** SQL-looking text: a statement verb, then a clause keyword later on the same line. Linear, no backtracking. */
+function looksLikeQuery(message: string): boolean {
+  if (FAILED_QUERY.test(message)) return true;
+  return message.split("\n").some((line) => {
+    const verb = STATEMENT_VERB.exec(line);
+    if (!verb) return false;
+    return STATEMENT_CLAUSE.test(line.slice(verb.index + verb[0].length + 1));
+  });
+}
+
 /** First line of a string message with queries, e-mails and token-like URL parameters redacted. */
 export function sanitizeLogMessage(message: unknown): string {
   if (typeof message !== "string") return describeErrorSafely(message);
-  if (FAILED_QUERY.test(message)) return "[database query failed]";
+  if (looksLikeQuery(message)) return "[database query failed]";
   const firstLine = message.split("\n", 1)[0] ?? "";
   return firstLine.replace(SECRET_QUERY_PARAM, "$1[redacted]").replace(EMAIL, "[email]");
 }
