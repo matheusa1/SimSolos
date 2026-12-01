@@ -8,7 +8,7 @@ describe("what the list does after an action", () => {
   it("CA17: a refused action changes nothing and keeps its form or dialog", () => {
     for (const settle of [
       (o: typeof failed, b: ReturnType<typeof board>) => settleRename(o, "a", b),
-      (o: typeof failed, b: ReturnType<typeof board>) => settleDelete(o, "a", b, "/history"),
+      (o: typeof failed, b: ReturnType<typeof board>) => settleDelete(o, "a", b, 1),
     ]) {
       const port = board();
       expect(settle(failed, port)).toBe(false);
@@ -35,9 +35,9 @@ describe("what the list does after an action", () => {
 
   it.each(["done", "gone"] as const)("CA17: a %s deletion is announced and reloads the right page", (status) => {
     const port = board();
-    expect(settleDelete({ status, message: "m" }, "a", port, "/history?page=2")).toBe(true);
+    expect(settleDelete({ status, message: "m" }, "a", port, 2)).toBe(true);
     expect(port.keepItem).not.toHaveBeenCalled();
     expect(port.announce).toHaveBeenCalledWith("m");
-    expect(port.reload).toHaveBeenCalledWith("/history?page=2");
+    expect(port.reload).toHaveBeenCalledWith(2);
   });
 });

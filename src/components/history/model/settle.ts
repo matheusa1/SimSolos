@@ -4,8 +4,8 @@ export type BoardPort = {
   announce: (message: string) => void;
   /** This item is not leaving the list. */
   keepItem: (id: string) => void;
-  /** Shows the list again: at the given address, or the current one. */
-  reload: (href: string | null) => void;
+  /** Shows the list again: at the given page, or the current one (null). */
+  reload: (page: number | null) => void;
 };
 
 /** True when the rename form is finished. */
@@ -22,13 +22,13 @@ export function settleDelete(
   outcome: HistoryActionOutcome,
   id: string,
   board: BoardPort,
-  previousPageHref: string | null,
+  previousPage: number | null,
 ): boolean {
   if (outcome.status === "failed") {
     board.keepItem(id);
     return false;
   }
   board.announce(outcome.message);
-  board.reload(previousPageHref);
+  board.reload(previousPage);
   return true;
 }

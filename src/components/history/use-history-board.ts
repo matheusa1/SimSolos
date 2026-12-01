@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { focusHistoryTarget } from "./focus-ids";
 import type { HistoryItemView } from "./model/item-view";
 import { forgetRemoval, pendingFocusTarget, type PendingFocus } from "./model/pending-focus";
@@ -37,8 +36,7 @@ function usePendingFocus(items: HistoryItemView[], page: number) {
 }
 
 /** What the items share: the announcement of their actions, the reload and the focus after it. */
-export function useHistoryBoard(items: HistoryItemView[], page: number) {
-  const router = useRouter();
+export function useHistoryBoard(items: HistoryItemView[], page: number, reload: (page: number | null) => void) {
   const [announcement, setAnnouncement] = useState("");
   const focus = usePendingFocus(items, page);
   /** A new action or page leaves the previous notice behind. */
@@ -49,7 +47,7 @@ export function useHistoryBoard(items: HistoryItemView[], page: number) {
   const actions: HistoryBoardActions = {
     announce: setAnnouncement,
     keepItem: focus.keepItem,
-    reload: (href) => (href ? router.replace(href) : router.refresh()),
+    reload,
     startAction: (id) => clearNoticeAnd(() => focus.expectRemoval(id)),
     startPageChange: () => clearNoticeAnd(focus.expectPageChange),
   };

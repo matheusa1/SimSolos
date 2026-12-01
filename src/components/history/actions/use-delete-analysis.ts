@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { deleteAnalysisAction } from "@/server/history/actions";
 import { deleteOutcome, runHistoryAction, type HistoryActionOutcome } from "../model/action-outcome";
-import { pageAfterDelete } from "../model/pagination";
+import { pageBeforeDelete } from "../model/pagination";
 import { settleDelete } from "../model/settle";
 import type { HistoryBoardActions } from "../use-history-board";
 
@@ -13,7 +13,7 @@ type DeleteOptions = { id: string; page: number; itemCount: number; board: Histo
 async function requestDeletion({ id, page, itemCount, board }: DeleteOptions): Promise<HistoryActionOutcome | null> {
   board.startAction(id);
   const outcome = deleteOutcome(await runHistoryAction(() => deleteAnalysisAction(id)));
-  return settleDelete(outcome, id, board, pageAfterDelete(page, itemCount)) ? null : outcome;
+  return settleDelete(outcome, id, board, pageBeforeDelete(page, itemCount)) ? null : outcome;
 }
 
 /** Confirmation dialog of one deletion; cancelling changes nothing (CA17). */
