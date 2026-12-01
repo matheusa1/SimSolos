@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalRedirect, historyHref, paginationView, pageAfterDelete, historyTitle } from "./pagination";
+import { canonicalRedirect, historyHref, paginationView, pageAfterDelete, pageBeforeDelete, historyTitle } from "./pagination";
 
 describe("history pagination", () => {
   it("builds the address of a page, the first one without a parameter", () => {
@@ -21,11 +21,17 @@ describe("history pagination", () => {
   });
 
   it.each([
-    [1, null, "/history?page=2"],
-    [2, "/history", "/history?page=3"],
-    [3, "/history?page=2", null],
-  ])("CA13: links around page %i of 3", (page, previousHref, nextHref) => {
-    expect(paginationView(page, 3)).toEqual({ position: `Página ${page} de 3`, previousHref, nextHref });
+    [1, null, "/history?page=2", null, 2],
+    [2, "/history", "/history?page=3", 1, 3],
+    [3, "/history?page=2", null, 2, null],
+  ])("CA13: links and pages around page %i of 3", (page, previousHref, nextHref, previousPage, nextPage) => {
+    expect(paginationView(page, 3)).toEqual({
+      position: `Página ${page} de 3`,
+      previousHref,
+      nextHref,
+      previousPage,
+      nextPage,
+    });
   });
 
   it("keeps the address when it shows the requested page", () => {
@@ -50,5 +56,14 @@ describe("history pagination", () => {
   it("CA17: stays when items remain or on the first page", () => {
     expect(pageAfterDelete(3, 2)).toBeNull();
     expect(pageAfterDelete(1, 1)).toBeNull();
+  });
+
+  it("CA04: gives the previous page number when the only item of a later page is deleted", () => {
+    expect(pageBeforeDelete(3, 1)).toBe(2);
+  });
+
+  it("CA05: gives no page when items remain or on the first page", () => {
+    expect(pageBeforeDelete(3, 2)).toBeNull();
+    expect(pageBeforeDelete(1, 1)).toBeNull();
   });
 });
