@@ -15,6 +15,8 @@ export type AccountResource<T> = {
   select: (userId: string | null) => void;
   /** Loads again for the selected account, e.g. to see changes made on another device (CA19, CA20); a load in flight is enough. */
   refresh: () => void;
+  /** Loads again even with a load in flight, which may predate a change made outside this resource (CA21). */
+  reload: () => void;
   /** Applies the result of a change; false (and ignored) when the account is no longer selected. */
   commit: (userId: string, data: T) => boolean;
   /** Resolves once no load is in flight, or after `ms` with the snapshot as it is. */
@@ -64,6 +66,11 @@ function refresh<T>(it: Internals<T>): void {
   if (current.userId !== null && !current.loading) start(it, loadingFrom(current));
 }
 
+function reload<T>(it: Internals<T>): void {
+  const current = it.cell.get();
+  if (current.userId !== null) start(it, loadingFrom(current));
+}
+
 function commit<T>(it: Internals<T>, userId: string, data: T): boolean {
   if (userId !== it.cell.get().userId) return false;
   it.generation += 1;
@@ -79,6 +86,7 @@ export function createAccountResource<T>(options: AccountResourceOptions<T>): Ac
     getSnapshot: it.cell.get,
     select: (userId) => select(it, userId),
     refresh: () => refresh(it),
+    reload: () => reload(it),
     commit: (userId, data) => commit(it, userId, data),
     settled: (ms) => waitFor(it.cell, (snapshot) => !snapshot.loading, ms),
   };

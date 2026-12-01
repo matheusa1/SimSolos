@@ -1,7 +1,7 @@
 "use server";
 
 import type { InterpretationOverrides } from "@/reference-data";
-import { withAccount, type AccountResult } from "@/server/account";
+import { assertExpectedUser, withAccount, type AccountResult } from "@/server/account";
 import { importMissing, type ImportedRuleBounds } from "./import-missing";
 import { readOverrides, restoreAll, restoreRule, saveRule } from "./repository";
 import { applyRuleChanges, parseRuleChanges } from "./rule-changes";
@@ -35,9 +35,13 @@ export async function restoreAllRuleBoundsAction(): Promise<OverridesResult> {
   return withAccount(({ userId, db }) => restoreAll(db, userId));
 }
 
-/** Copies the browser customizations the account lacks; the account wins on conflict (CA21). */
-export async function importRuleBoundsAction(rawOverrides: unknown): Promise<AccountResult<ImportedRuleBounds>> {
+/**
+ * Copies the browser customizations the account lacks, only into the account the user was asked
+ * about; the account version wins on conflict (CA21).
+ */
+export async function importRuleBoundsAction(rawOverrides: unknown, expectedUserId: unknown): Promise<AccountResult<ImportedRuleBounds>> {
   return withAccount(async ({ userId, db }) => {
+    assertExpectedUser(expectedUserId, userId);
     const added = await importMissing(db, userId, rawOverrides);
     return { added, overrides: await readOverrides(db, userId) };
   });

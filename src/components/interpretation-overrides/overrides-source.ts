@@ -71,6 +71,8 @@ export function createOverridesSource(options: Options) {
     setSession: (session: SourceSession) => switcher.setSession(session),
     /** Loads the account bounds again, to see changes made on another device (CA20). */
     refresh: () => switcher.account.refresh(),
+    /** Loads the account bounds after a change made outside this source, e.g. the import (CA21). */
+    reloadAccount: () => switcher.account.reload(),
     /** Re-reads the browser storage (another tab changed it). */
     reloadBrowser: () => options.browser.reload(),
     apply: (changes: readonly OverridesChange[]) => change({ kind: "table", changes }),

@@ -17,13 +17,13 @@ const harness = vi.hoisted(() => ({
 }));
 
 vi.mock("@/server/account", async () => {
-  const { AccountError, createAccountRunner } = await import("@/server/account/with-account");
+  const { AccountError, assertExpectedUser, createAccountRunner } = await import("@/server/account/with-account");
   const withAccount = createAccountRunner({
     getSessionUser: async () => harness.session as never,
     getDb: () => harness.db as never,
     logger: { error: () => {} },
   });
-  return { AccountError, withAccount };
+  return { AccountError, assertExpectedUser, withAccount };
 });
 
 const CALCIUM = [2.5, 4.5];
@@ -86,9 +86,17 @@ describe("rule bounds actions", () => {
 
   it("CA21: imports the missing browser rules and returns the count with the overrides", async () => {
     await saveRule(db(), userId, "calcium", [3, 5]);
-    const result = await importRuleBoundsAction({ calcium: CALCIUM, potassium: POTASSIUM, magnesium: "bad" });
+    const result = await importRuleBoundsAction({ calcium: CALCIUM, potassium: POTASSIUM, magnesium: "bad" }, userId);
     expect(result).toEqual({ ok: true, data: { added: 1, overrides: { calcium: [3, 5], potassium: POTASSIUM } } });
   });
+
+  it.each([["another account", "another-user"], ["no account", undefined]])(
+    "CA18/CA21: copies nothing when the import was asked for %s",
+    async (_case, expectedUserId) => {
+      expect(await importRuleBoundsAction({ potassium: POTASSIUM }, expectedUserId)).toEqual({ ok: false, reason: "invalid" });
+      expect(await readOverrides(db(), userId)).toEqual({});
+    },
+  );
 
   it("CA18: never touches another account's bounds", async () => {
     const other = await insertUser(db());
@@ -107,7 +115,7 @@ describe("rule bounds actions", () => {
     expect(await getRuleBoundsAction()).toEqual({ ok: false, reason });
     expect(await restoreAllRuleBoundsAction()).toEqual({ ok: false, reason });
     expect(await saveRuleTableAction([{ ruleId: "calcium", kind: "restore" }])).toEqual({ ok: false, reason });
-    expect(await importRuleBoundsAction({ potassium: POTASSIUM })).toEqual({ ok: false, reason });
+    expect(await importRuleBoundsAction({ potassium: POTASSIUM }, userId)).toEqual({ ok: false, reason });
     expect(await readOverrides(db(), userId)).toEqual({ calcium: CALCIUM });
   });
 });

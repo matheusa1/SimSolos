@@ -9,13 +9,13 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/server/account", async () => {
-  const { AccountError, createAccountRunner } = await import("@/server/account/with-account");
+  const { AccountError, assertExpectedUser, createAccountRunner } = await import("@/server/account/with-account");
   const withAccount = createAccountRunner({
     getSessionUser: async () => state.session,
     getDb: () => state.db as never,
     logger: { error: () => undefined },
   });
-  return { AccountError, withAccount };
+  return { AccountError, assertExpectedUser, withAccount };
 });
 
 const { importCsvTemplatesAction, listCsvTemplatesAction, removeCsvTemplateAction, saveCsvTemplateAction } =
@@ -48,7 +48,7 @@ describe("csv template actions", () => {
     expect(await listCsvTemplatesAction()).toEqual(unauthenticated);
     expect(await saveCsvTemplateAction({ name: "Lab", mapping })).toEqual(unauthenticated);
     expect(await removeCsvTemplateAction("Lab")).toEqual(unauthenticated);
-    expect(await importCsvTemplatesAction([])).toEqual(unauthenticated);
+    expect(await importCsvTemplatesAction([], "someone")).toEqual(unauthenticated);
   });
 
   it("CA19: saves, lists and removes the templates of the session user", async () => {
@@ -69,18 +69,28 @@ describe("csv template actions", () => {
   });
 
   it("CA21: imports the browser templates missing from the account", async () => {
-    await signIn();
+    const userId = await signIn();
     await saveCsvTemplateAction({ name: "Lab", mapping });
-    const result = await importCsvTemplatesAction([{ name: "lab", mapping }, { name: "Other", mapping }]);
+    const result = await importCsvTemplatesAction([{ name: "lab", mapping }, { name: "Other", mapping }], userId);
     expect(result).toEqual({ ok: true, data: 1 });
   });
+
+  it.each([["another account", "another-user"], ["no account", undefined], ["a non-text value", 42]])(
+    "CA18/CA21: copies nothing when the import was asked for %s",
+    async (_case, expectedUserId) => {
+      await signIn();
+      const result = await importCsvTemplatesAction([{ name: "Other", mapping }], expectedUserId);
+      expect(result).toEqual({ ok: false, reason: "invalid" });
+      expect(await listCsvTemplatesAction()).toEqual({ ok: true, data: [] });
+    },
+  );
 
   it.each([
     ["save", () => saveCsvTemplateAction({ name: "Lab", mapping: {} })],
     ["remove", () => removeCsvTemplateAction(42)],
-    ["import", () => importCsvTemplatesAction("junk")],
+    ["import", (userId: string) => importCsvTemplatesAction("junk", userId)],
   ])("answers invalid for a malformed %s payload", async (_case, run) => {
-    await signIn();
-    expect(await run()).toEqual({ ok: false, reason: "invalid" });
+    const userId = await signIn();
+    expect(await run(userId)).toEqual({ ok: false, reason: "invalid" });
   });
 });

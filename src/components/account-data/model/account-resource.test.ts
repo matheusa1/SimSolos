@@ -184,4 +184,21 @@ describe("createAccountResource", () => {
     resource.select("u1");
     expect(await resource.settled(SHORT_MS)).toMatchObject({ status: "loading", loading: true });
   });
+
+  it("CA21: reload supersedes a load in flight, whose older answer is discarded", async () => {
+    const { resource, answer, load } = setup();
+    resource.select("u1");
+    resource.reload();
+    expect(load).toHaveBeenCalledTimes(2);
+    answer(1, ["Lab", "Imported"]);
+    answer(0, ["Lab"]);
+    await flush();
+    expect(resource.getSnapshot()).toEqual({ userId: "u1", status: "ready", data: ["Lab", "Imported"], loading: false });
+  });
+
+  it("reload does nothing without a selected account", () => {
+    const { resource, load } = setup();
+    resource.reload();
+    expect(load).not.toHaveBeenCalled();
+  });
 });

@@ -15,6 +15,14 @@ export class AccountError extends Error {
 
 export type AccountContext = { userId: string; db: Database };
 
+/**
+ * Rejects a change asked for another account than the session one (e.g. switched in another tab).
+ * `expectedUserId` comes from the client, so it can only cause a rejection (CA18, CA21).
+ */
+export function assertExpectedUser(expectedUserId: unknown, userId: string): void {
+  if (expectedUserId !== userId) throw new AccountError("invalid");
+}
+
 export type AccountRunnerDependencies = {
   getSessionUser: () => Promise<SessionUserResult>;
   getDb: () => Database;

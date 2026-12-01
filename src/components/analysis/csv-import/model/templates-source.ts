@@ -60,6 +60,8 @@ export function createTemplatesSource(options: Options) {
     setSession: (session: SourceSession) => switcher.setSession(session),
     /** Loads the account templates again, to see changes made on another device (CA19). */
     refresh: () => switcher.account.refresh(),
+    /** Loads the account templates after a change made outside this source, e.g. the import (CA21). */
+    reloadAccount: () => switcher.account.reload(),
     /** Re-reads the browser storage (another tab changed it). */
     reloadBrowser: () => options.browser.reload(),
     save: saver(switcher, options),

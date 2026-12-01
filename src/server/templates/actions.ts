@@ -1,6 +1,6 @@
 "use server";
 
-import { withAccount } from "@/server/account";
+import { assertExpectedUser, withAccount } from "@/server/account";
 import { parseSaveInput, parseTemplateName } from "./template-input";
 import { importMissingTemplates, listTemplates, removeTemplate, saveTemplate } from "./templates-repository";
 
@@ -18,6 +18,10 @@ export async function removeCsvTemplateAction(name: unknown) {
   return withAccount(({ db, userId }) => removeTemplate(db, userId, parseTemplateName(name)));
 }
 
-export async function importCsvTemplatesAction(raw: unknown) {
-  return withAccount(({ db, userId }) => importMissingTemplates(db, userId, raw));
+/** Copies the browser templates the account lacks, only into the account the user was asked about (CA21). */
+export async function importCsvTemplatesAction(raw: unknown, expectedUserId: unknown) {
+  return withAccount(async ({ db, userId }) => {
+    assertExpectedUser(expectedUserId, userId);
+    return importMissingTemplates(db, userId, raw);
+  });
 }

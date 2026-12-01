@@ -19,7 +19,8 @@ const isObject = (value: unknown): value is Json =>
 const headersWithinLimit = (mapping: ColumnMapping): boolean =>
   Object.values(mapping.columns).every((choice) => choice.header.length <= MAX_HEADER_LENGTH);
 
-const withinLimits = ({ name, mapping }: SavedMapping): boolean =>
+/** Whether the server would keep this entry; the others are ignored by the import. */
+export const withinLimits = ({ name, mapping }: SavedMapping): boolean =>
   name.trim().length <= MAX_TEMPLATE_NAME_LENGTH && headersWithinLimit(mapping);
 
 function parseMapping(raw: unknown): ColumnMapping {

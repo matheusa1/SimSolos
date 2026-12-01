@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { AccountImportDialog } from "@/components/account-import/account-import-dialog";
 import { AnonymousSessionBootstrap } from "@/components/auth/session/anonymous-session-bootstrap";
 import { Topbar } from "@/components/layout/topbar";
 import { ptBR } from "@/i18n/pt-BR";
@@ -27,6 +28,7 @@ export default function RootLayout({
         <Topbar />
         {children}
         <AnonymousSessionBootstrap />
+        <AccountImportDialog />
       </body>
     </html>
   );

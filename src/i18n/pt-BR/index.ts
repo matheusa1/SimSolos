@@ -11,6 +11,7 @@ import { auth } from "./auth";
 import { history } from "./history";
 import { reopen } from "./reopen";
 import { accountData } from "./account-data";
+import { accountImport } from "./account-import";
 
 export const ptBR = {
   common,
@@ -26,4 +27,5 @@ export const ptBR = {
   history,
   reopen,
   accountData,
+  accountImport,
 } as const;
