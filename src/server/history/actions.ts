@@ -1,8 +1,10 @@
 "use server";
 
+import { historyPageState, type HistoryPageState } from "@/components/history/model/page-state";
 import { AccountError, withAccount, type AccountResult } from "@/server/account";
 import { requireAnalysisId, requireAnalysisName } from "./client-arguments";
 import { deleteAnalysis } from "./delete-analysis";
+import { loadHistoryScreen } from "./history-page";
 import { renameAnalysis } from "./rename-analysis";
 
 // Every export here is a public endpoint: identity comes only from the session, and no function
@@ -23,4 +25,9 @@ export async function deleteAnalysisAction(id: unknown): Promise<AccountResult<v
     const deleted = await deleteAnalysis(db, userId, requireAnalysisId(id));
     if (!deleted) throw new AccountError("notFound");
   });
+}
+
+/** Server Action: the history state for the drawer; an invalid or out-of-range page is adjusted (CA03). */
+export async function loadHistoryPageAction(rawPage: unknown): Promise<HistoryPageState> {
+  return historyPageState(await loadHistoryScreen(rawPage));
 }
