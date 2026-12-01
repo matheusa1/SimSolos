@@ -6,9 +6,15 @@ import { HistoryPagination } from "./history-pagination";
 import type { HistoryItemView } from "./model/item-view";
 import type { HistoryBoardActions } from "./use-history-board";
 
-type HistoryListProps = { items: HistoryItemView[]; page: number; totalPages: number; board: HistoryBoardActions };
+type HistoryListProps = {
+  items: HistoryItemView[];
+  page: number;
+  totalPages: number;
+  board: HistoryBoardActions;
+  onPageChange: (page: number) => void;
+};
 
-export function HistoryList({ items, page, totalPages, board }: HistoryListProps) {
+export function HistoryList({ items, page, totalPages, board, onPageChange }: HistoryListProps) {
   if (items.length === 0) return <HistoryEmpty />;
   return (
     <section aria-labelledby={LIST_HEADING_ID} className="flex flex-col gap-4">
@@ -24,7 +30,12 @@ export function HistoryList({ items, page, totalPages, board }: HistoryListProps
           <HistoryItem key={item.id} item={item} page={page} itemCount={items.length} board={board} />
         ))}
       </ul>
-      <HistoryPagination page={page} totalPages={totalPages} onNavigate={board.startPageChange} />
+      <HistoryPagination
+        page={page}
+        totalPages={totalPages}
+        onNavigate={board.startPageChange}
+        onPageChange={onPageChange}
+      />
     </section>
   );
 }

@@ -31,10 +31,12 @@ export function useHistoryData() {
   );
   const reload = useCallback((page: number | null) => goToPage(page ?? load.page), [goToPage, load.page]);
   const retry = useCallback(() => goToPage(requested.current), [goToPage]);
-  /** Drops the content and any answer still on its way, so a reopening never shows old data. */
+  /**
+   * Drops any answer still on its way. The content stays, so the panel is not emptied during the exit
+   * animation; the next `start()` clears it through `openLoad()`.
+   */
   const close = useCallback(() => {
     latest.current++;
-    setLoad(closeLoad());
   }, []);
 
   return { load, start, goToPage, reload, retry, close };

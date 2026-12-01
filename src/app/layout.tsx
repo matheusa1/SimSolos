@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AccountImportDialog } from "@/components/account-import/account-import-dialog";
 import { AnonymousSessionBootstrap } from "@/components/auth/session/anonymous-session-bootstrap";
+import { HistoryDrawerProvider } from "@/components/history/drawer/history-drawer-provider";
 import { Topbar } from "@/components/layout/topbar";
 import { ptBR } from "@/i18n/pt-BR";
 
@@ -25,8 +26,10 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${inter.variable}`}>
       <body className="min-h-dvh bg-background text-foreground antialiased flex flex-col">
-        <Topbar />
-        {children}
+        <HistoryDrawerProvider>
+          <Topbar />
+          {children}
+        </HistoryDrawerProvider>
         <AnonymousSessionBootstrap />
         <AccountImportDialog />
       </body>

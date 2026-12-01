@@ -2,6 +2,13 @@ export const history = {
   title: "Histórico",
   pageTitle: "Histórico, página {page}",
   description: "Análises interpretadas com a sua conta, da mais recente para a mais antiga.",
+  close: "Fechar histórico",
+  loading: "Carregando histórico…",
+  error: {
+    title: "Não foi possível carregar o histórico",
+    text: "Algo deu errado ao buscar suas análises. Tente de novo em instantes.",
+    retry: "Tentar de novo",
+  },
   listTitle: "Análises salvas",
   untitled: "Análise sem nome",
   sample: "Amostra: {label}",

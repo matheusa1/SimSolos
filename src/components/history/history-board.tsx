@@ -9,6 +9,7 @@ type HistoryBoardProps = {
   page: number;
   totalPages: number;
   reload: (page: number | null) => void;
+  onPageChange: (page: number) => void;
 };
 
 /** Stays mounted when the list empties or changes page, so action results are still announced. */
@@ -19,7 +20,13 @@ export function HistoryBoard(props: HistoryBoardProps) {
       <p role="status" className="rounded-lg border border-border bg-muted p-3 text-sm empty:sr-only">
         {announcement}
       </p>
-      <HistoryList items={props.items} page={props.page} totalPages={props.totalPages} board={actions} />
+      <HistoryList
+        items={props.items}
+        page={props.page}
+        totalPages={props.totalPages}
+        board={actions}
+        onPageChange={props.onPageChange}
+      />
     </div>
   );
 }
