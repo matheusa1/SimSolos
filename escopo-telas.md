@@ -8,7 +8,7 @@ Este documento registra as decisões de escopo tomadas após a proposta. Onde h�
 
 ## 1. Telas do sistema
 
-O sistema terá **4 telas de uso** (1.1 a 1.4). A entrega de contas e histórico acrescenta telas de conta e a lista do histórico, descritas na seção 1.5.
+O sistema terá **4 telas de uso** (1.1 a 1.4). A entrega de contas e histórico acrescenta telas de conta e a lista do histórico (num painel lateral), descritas na seção 1.5.
 
 ### 1.1 Tela inicial
 
@@ -87,7 +87,7 @@ Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
 
 **Templates e faixas na conta.** Conectado, o usuário salva, aplica e remove templates de CSV e personaliza ou restaura faixas na conta, disponíveis em qualquer dispositivo. Ao entrar, se houver templates ou faixas no navegador que ainda não estão na conta, o sistema pergunta se deseja importá-los: a importação copia sem apagar nada do navegador e mantém a versão da conta em caso de conflito. "Não importar" não volta a ser perguntado para aquela conta naquele navegador.
 
-**Telas de conta.** Entrar (`/login`), criar conta (`/register`), esqueci a senha (`/forgot-password`), redefinir a senha (`/reset-password`), confirmar o e-mail (`/confirm-email`) e o histórico (`/history`). A análise reaberta do histórico usa a tela de interpretação (`/analysis`).
+**Telas de conta.** Entrar (`/login`), criar conta (`/register`), esqueci a senha (`/forgot-password`), redefinir a senha (`/reset-password`), confirmar o e-mail (`/confirm-email`) e o histórico, que não é uma tela própria: abre num painel lateral (drawer) a partir do menu superior e dos atalhos da tela de interpretação. A análise reaberta do histórico usa a tela de interpretação (`/analysis`).
 
 ---
 

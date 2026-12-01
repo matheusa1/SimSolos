@@ -1,6 +1,5 @@
 export const history = {
   title: "Histórico",
-  pageTitle: "Histórico, página {page}",
   description: "Análises interpretadas com a sua conta, da mais recente para a mais antiga.",
   close: "Fechar histórico",
   loading: "Carregando histórico…",

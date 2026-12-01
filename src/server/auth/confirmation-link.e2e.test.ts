@@ -37,7 +37,7 @@ describe("account confirmation link", () => {
   });
 
   it("ignores a callback URL chosen by the client", async () => {
-    await postAuth(harness, "/send-verification-email", { email: BIA.email, callbackURL: "/history" });
+    await postAuth(harness, "/send-verification-email", { email: BIA.email, callbackURL: "/analysis" });
     const link = new URLSearchParams(latestLink(harness).split("?")[1]);
     expect(link.get("callbackURL")).toBe(AUTH_ROUTES.confirmEmail);
   });
