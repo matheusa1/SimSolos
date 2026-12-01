@@ -81,6 +81,13 @@ describe("sanitizeLogMessage", () => {
     expect(Date.now() - started).toBeLessThan(500);
   });
 
+  it("redacts an e-mail address and answers a long run without an at-sign quickly", () => {
+    expect(sanitizeLogMessage("sent to ana@teste.local now")).toBe("sent to [email] now");
+    const started = Date.now();
+    sanitizeLogMessage("a".repeat(100000));
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
   it("keeps only the first line", () => {
     expect(sanitizeLogMessage("first\nsecond secret")).toBe("first");
   });

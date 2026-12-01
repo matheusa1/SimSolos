@@ -9,7 +9,8 @@ const IDENTIFIER = /^[A-Za-z0-9_.-]{1,64}$/;
 const FAILED_QUERY = /failed query|params:/i;
 const STATEMENT_VERB = /\b(select|insert|update|delete)\b/i;
 const STATEMENT_CLAUSE = /\b(from|into|set)\b/i;
-const EMAIL = /[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/g;
+/** Bounded like RFC 5321 (local part 64, label 63) so a long run of word characters cannot backtrack quadratically. */
+const EMAIL = /[\w.%+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+/g;
 const SECRET_QUERY_PARAM = /([?&](?:token|code|email|password|secret)[^=]*=)[^&\s]*/gi;
 
 type ErrorShape = Error & { code?: unknown; status?: unknown; body?: { code?: unknown } };
