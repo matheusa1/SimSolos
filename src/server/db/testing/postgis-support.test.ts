@@ -19,14 +19,14 @@ describe("PostGIS support in the test database", () => {
     const result = await testDb.db.execute<{ ha: number }>(
       sql`select ST_Area(ST_GeogFromText(${SQUARE_100_HA})) / 10000 as ha`,
     );
-    expect(Number(result.rows[0].ha)).toBeCloseTo(100, -1);
-    expect(Math.abs(Number(result.rows[0].ha) - 100)).toBeLessThan(2);
+    expect(Number(result.rows[0]?.ha)).toBeCloseTo(100, -1);
+    expect(Math.abs(Number(result.rows[0]?.ha) - 100)).toBeLessThan(2);
   });
 
   it("flags a self-intersecting polygon as invalid", async () => {
     const result = await testDb.db.execute<{ valid: boolean }>(
       sql`select ST_IsValid(ST_GeomFromText(${BOWTIE})) as valid`,
     );
-    expect(result.rows[0].valid).toBe(false);
+    expect(result.rows[0]?.valid).toBe(false);
   });
 });

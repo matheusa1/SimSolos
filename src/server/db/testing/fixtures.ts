@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { analysis, analysisCorrection, csvTemplate, user } from "../schema";
+import { analysis, analysisCorrection, csvTemplate, property, user } from "../schema";
 
 type AnalysisInsert = typeof analysis.$inferInsert;
 type CorrectionInsert = typeof analysisCorrection.$inferInsert;
@@ -58,6 +59,21 @@ export async function insertCsvTemplate(db: Database, userId: string, name = "La
   return row;
 }
 
+/** Roughly 100 ha square near the equator, as WKT. */
+export const SQUARE_POLYGON_WKT = "POLYGON((0 0, 0 0.009, 0.009 0.009, 0.009 0, 0 0))";
+
+type PropertyFixture = { name?: string; wkt?: string; areaHa?: number };
+
+export function propertyValues(userId: string, { name = "Farm A", wkt = SQUARE_POLYGON_WKT, areaHa = 100 }: PropertyFixture = {}) {
+  return { userId, name, areaHa, geom: sql<string>`ST_GeogFromText(${wkt})` };
+}
+
+export async function insertProperty(db: Database, userId: string, fixture: PropertyFixture = {}) {
+  const [row] = await db.insert(property).values(propertyValues(userId, fixture)).returning();
+  if (!row) throw new Error("property not inserted");
+  return row;
+}
+
 /** Postgres SQLSTATE of a rejected query (drizzle wraps the driver error in `cause`). */
 export async function pgErrorCode(query: PromiseLike<unknown>): Promise<string | undefined> {
   try {
@@ -72,3 +88,4 @@ export async function pgErrorCode(query: PromiseLike<unknown>): Promise<string |
 export const PG_UNIQUE_VIOLATION = "23505";
 export const PG_FOREIGN_KEY_VIOLATION = "23503";
 export const PG_INVALID_TEXT_REPRESENTATION = "22P02";
+export const PG_INVALID_PARAMETER_VALUE = "22023";

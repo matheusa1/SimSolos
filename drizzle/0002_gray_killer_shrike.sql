@@ -1,0 +1,1 @@
+CREATE INDEX "analysis_property_idx" ON "analysis" USING btree ("property_id");

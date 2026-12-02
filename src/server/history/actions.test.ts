@@ -122,6 +122,6 @@ describe("history server actions", () => {
       accountState.db = closedDb.db;
       vi.spyOn(console, "error").mockImplementation(() => undefined);
       expect(await loadHistoryPageAction(undefined)).toEqual({ kind: "unavailable" });
-    });
+    }, TEST_DATABASE_TIMEOUT_MS);
   });
 });

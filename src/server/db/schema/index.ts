@@ -1,5 +1,6 @@
 export * from "./auth";
 export * from "./enums";
+export * from "./property";
 export * from "./analysis";
 export * from "./analysis-correction";
 export * from "./analysis-rule-bound";
