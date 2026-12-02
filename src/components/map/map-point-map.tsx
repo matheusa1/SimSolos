@@ -94,7 +94,7 @@ function MapCanvas({ point }: MapPointMapProps) {
 }
 
 /** Re-measure after the dialog has committed the map container to the client layout. */
-function ResizeMapAfterMount() {
+export function ResizeMapAfterMount() {
   const { map } = useMap();
 
   useEffect(() => {

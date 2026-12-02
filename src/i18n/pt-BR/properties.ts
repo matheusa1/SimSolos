@@ -46,7 +46,13 @@ export const properties = {
         hint: "Opcional. Histórico de uso, talhões ou outras referências.",
       },
     },
-    actions: { save: "Salvar propriedade", cancel: "Cancelar" },
+    actions: { save: "Salvar propriedade", saving: "Salvando…", cancel: "Cancelar", goToList: "Ir para a lista" },
+    polygon: {
+      label: "Contorno da propriedade",
+      hint: "Desenhe o contorno no mapa e feche o polígono. A área é calculada automaticamente.",
+    },
+    sessionEnded: "Sua sessão terminou. Entre novamente para salvar a propriedade.",
+    signIn: "Entrar",
     returnFromImport: "Propriedade criada. Volte à aba da importação e atualize a lista.",
     errors: {
       "input.invalid": "Os dados enviados não são válidos. Revise o formulário e tente de novo.",
@@ -65,15 +71,26 @@ export const properties = {
       "polygon.notClosed": "O contorno não está fechado. Use Fechar polígono para concluir.",
       "polygon.degenerate": "O contorno não tem área suficiente. Afaste os pontos para formar uma área.",
       "polygon.invalid": "O contorno não é válido. Refaça o desenho.",
+      unknown: "Não foi possível validar este campo. Revise e tente de novo.",
       saveFailed: "Não foi possível salvar agora. Seu desenho e os dados foram mantidos.",
     },
   },
   map: {
     loading: "Carregando o mapa…",
+    regionLabel: "Mapa para desenhar o contorno da propriedade",
+    controlsLabel: "Controles do desenho",
+    areaValue: "Área: {area} ha",
     instructions: {
       mouse: "Clique no mapa para adicionar pontos do contorno.",
       touch: "Toque no mapa para adicionar pontos. Use os controles para desfazer ou fechar o contorno.",
       keyboard: "Use Tab para alcançar os controles e Enter para adicionar um ponto no centro do mapa.",
+      keyboardMap: "Com o foco no mapa, use as setas para mover e as teclas + e − para aproximar ou afastar.",
+    },
+    canvasLabel: "Mapa interativo. Use as setas para mover e + e − para zoom.",
+    gestures: {
+      windows: "Use Ctrl + rolagem para aproximar ou afastar o mapa",
+      mac: "Use ⌘ + rolagem para aproximar ou afastar o mapa",
+      mobile: "Use dois dedos para mover o mapa",
     },
     controls: {
       addVertex: "Adicionar vértice no centro do mapa",
@@ -83,11 +100,12 @@ export const properties = {
     },
     announce: {
       empty: "Nenhum ponto adicionado. Clique no mapa ou use os controles para começar.",
-      drawing: "{count} vértices. Área estimada {area} ha.",
+      drawing: "{vertices}. Área estimada {area} ha.",
       closed: "Contorno fechado. Área estimada {area} ha.",
       selfIntersecting: "Atenção: o contorno cruza a si mesmo.",
-      tooFewVertices: "Adicione pelo menos 3 vértices para formar uma área.",
+      tooFewVertices: "{vertices}. Adicione pelo menos 3 vértices para formar uma área.",
     },
+    vertexCount: { one: "{count} vértice", other: "{count} vértices" },
   },
   link: {
     button: "Vincular a uma propriedade",
