@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { PlotDraft } from "../model/plot-draft";
-import type { LinkedProperty } from "../model/property-link";
-import type { SamplesState } from "../model/samples-state";
+import type { PlotDraft } from "@/components/analysis/csv-import/model/plot-draft";
+import type { LinkedProperty } from "@/components/analysis/csv-import/model/property-link";
+import type { SamplesState } from "@/components/analysis/csv-import/model/samples-state";
 import { openSession, trayItems } from "./model/plot-session";
 import { plotActions } from "./plot-actions";
 import { usePropertyRing } from "./use-property-ring";

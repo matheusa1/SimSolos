@@ -17,6 +17,8 @@ export type PlotSession = {
   ring: Position[];
   /** Message for the live region. */
   status: string;
+  /** Bumped by every announcement, so the same message twice in a row is still announced again. */
+  revision: number;
   /** The last attempt fell outside the property. */
   warning: boolean;
   names: Record<string, string>;
@@ -26,13 +28,14 @@ const text = () => ptBR.csvImport.samples.plot;
 
 export function openSession(state: SamplesState): PlotSession {
   const names = Object.fromEntries(state.samples.map((sample) => [sample.id, sample.name]));
-  return { draft: openPlotDraft(state), selectedId: null, geometry: "loading", ring: [], status: "", warning: false, names };
+  return { draft: openPlotDraft(state), selectedId: null, geometry: "loading", ring: [], status: "", revision: 0, warning: false, names };
 }
 
 const say = (session: PlotSession, template: string, id: string, warning = false): PlotSession => ({
   ...session,
   warning,
   status: fillTemplate(template, { name: session.names[id] ?? "" }),
+  revision: session.revision + 1,
 });
 
 /** A new (or retried) load drops the previous ring: nothing is validated against it meanwhile. */
@@ -66,3 +69,5 @@ export const removePlot = (session: PlotSession, id: string): PlotSession =>
 export function trayItems(state: SamplesState, session: PlotSession) {
   return state.samples.map((sample) => ({ id: sample.id, name: sample.name, placed: Boolean(session.draft[sample.id]) }));
 }
+
+export const placedCount = (session: PlotSession): number => Object.values(session.draft).filter(Boolean).length;

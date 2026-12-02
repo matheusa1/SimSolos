@@ -4,7 +4,7 @@ import type { Sample } from "../../model/sample-types";
 import { createSamplesState } from "../../model/samples-state";
 import { confirmPlotDraft } from "../../model/plot-draft";
 import type { Position } from "./plot-geometry-types";
-import { dropAt, finishLoad, nudge, openSession, removePlot, selectPlot, startLoad, trayItems } from "./plot-session";
+import { dropAt, finishLoad, nudge, openSession, placedCount, removePlot, selectPlot, startLoad, trayItems } from "./plot-session";
 
 const RING: Position[] = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
 const sample = (id: string, location: Sample["location"] = null): Sample => ({
@@ -121,5 +121,17 @@ describe("plot session", () => {
     expect(state.samples[0]?.location).toBeNull();
     const applied = confirmPlotDraft(state, dropAt(ready(), "a", [1, 1]).draft);
     expect(applied.samples[0]?.location).toEqual({ lng: 1, lat: 1 });
+  });
+
+  it("CA15: every announcement bumps the revision, so a repeated message is announced again", () => {
+    const first = dropAt(ready(), "a", [20, 3]);
+    const second = dropAt(first, "a", [20, 3]);
+    expect(second.status).toBe(first.status);
+    expect(second.revision).toBeGreaterThan(first.revision);
+  });
+
+  it("counts the placed plots of the draft", () => {
+    expect(placedCount(openSession(state))).toBe(1);
+    expect(placedCount(dropAt(ready(), "a", [1, 1]))).toBe(2);
   });
 });

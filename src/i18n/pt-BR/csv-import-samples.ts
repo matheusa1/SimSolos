@@ -30,7 +30,7 @@ export const samples = {
     placeAtCenter: "Posicionar no centro do mapa",
     remove: "Remover posição",
     removeOf: "Remover a posição de {name}",
-    markerLabel: "{name}: arraste ou use as setas para mover",
+    markerLabel: "{name}: arraste ou use as setas para mover; Delete remove a posição",
     confirm: "Confirmar posições",
     cancel: "Cancelar",
     loading: "Carregando a propriedade…",
