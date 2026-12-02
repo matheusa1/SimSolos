@@ -17,10 +17,10 @@ export type PropertyInput = {
 
 type Field = keyof PropertyInput;
 
-/** Stable error codes ("<field>.<reason>"); user-facing texts are resolved elsewhere. */
+/** Stable error codes ("<field>.<reason>"); user-facing texts are resolved elsewhere. "name.duplicate" comes from the repository. */
 export type PropertyInputErrorCode =
   | "input.invalid"
-  | `name.${TextError | "required"}`
+  | `name.${TextError | "required" | "duplicate"}`
   | `municipality.${TextError}`
   | `notes.${TextError}`
   | `polygon.${PolygonError}`;
