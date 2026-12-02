@@ -15,7 +15,7 @@ export function drawControlsState(state: DrawState, disabled: boolean): DrawCont
   const count = state.vertices.length;
   return {
     canAddVertex: editable,
-    canUndo: editable && count > 0,
+    canUndo: !disabled && count > 0,
     canClear: !disabled && count > 0,
     canClose: editable && count >= MIN_VERTICES,
   };

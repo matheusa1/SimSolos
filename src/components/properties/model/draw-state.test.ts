@@ -43,10 +43,17 @@ describe("draw state", () => {
     expect(closeDraw(drawn(A, B, C)).closed).toBe(true);
   });
 
-  it("ignores new vertices and undo while closed", () => {
+  it("ignores new vertices while closed", () => {
     const closed = closeDraw(drawn(A, B, C));
     expect(addVertex(closed, D)).toEqual(closed);
-    expect(undoVertex(closed)).toEqual(closed);
+  });
+
+  it("CA05: undo on a closed polygon keeps it closed while 3 or more vertices remain", () => {
+    expect(undoVertex(closeDraw(drawn(A, B, C, D)))).toEqual({ vertices: [A, B, C], closed: true });
+  });
+
+  it("CA05: undo on a closed triangle reopens the draft", () => {
+    expect(undoVertex(closeDraw(drawn(A, B, C)))).toEqual({ vertices: [A, B], closed: false });
   });
 
   it("builds a closed GeoJSON ring only for a closed draft", () => {

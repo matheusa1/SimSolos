@@ -5,6 +5,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { TerraDraw, TerraDrawPointMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import { useMap } from "@/components/ui/map";
+import { stopCaptureSafely } from "./capture-teardown";
 import { featureToVertex } from "../model/feature-to-vertex";
 import type { Position } from "../model/geo-types";
 
@@ -13,16 +14,21 @@ const IDLE_MODE = "static";
 
 type CaptureCallbacks = { onVertex: (vertex: Position) => void; enabled: boolean };
 
-/**
- * Starts terra-draw in point mode only to capture clicks/taps (static mode when
- * disabled). Each captured point is removed right away and handed to `onVertex`:
- * DrawState stays the single source of truth. Returns the cleanup.
- */
-export function attachVertexCapture(map: MapLibreMap, latest: RefObject<CaptureCallbacks>): () => void {
-  const draw = new TerraDraw({
+function createPointDraw(map: MapLibreMap): TerraDraw {
+  return new TerraDraw({
     adapter: new TerraDrawMapLibreGLAdapter({ map }),
     modes: [new TerraDrawPointMode({ editable: false })],
   });
+}
+
+/**
+ * Starts terra-draw in point mode only to capture clicks/taps (static mode when
+ * disabled). Each captured point is removed right away and handed to `onVertex`:
+ * DrawState stays the single source of truth. Returns the cleanup, which never
+ * throws even when the map was already removed in the same unmount.
+ */
+export function attachVertexCapture(map: MapLibreMap, latest: RefObject<CaptureCallbacks>): () => void {
+  const draw = createPointDraw(map);
   const handleFinish = (id: string | number) => {
     const vertex = featureToVertex(draw.getSnapshotFeature(id));
     draw.removeFeatures([id]);
@@ -33,7 +39,7 @@ export function attachVertexCapture(map: MapLibreMap, latest: RefObject<CaptureC
   draw.on("finish", handleFinish);
   return () => {
     draw.off("finish", handleFinish);
-    draw.stop();
+    stopCaptureSafely(draw);
   };
 }
 

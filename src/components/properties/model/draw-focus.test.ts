@@ -19,9 +19,14 @@ describe("focusTargetAfter", () => {
     expect(focusTargetAfter("undo", controls({ canUndo: false, canClear: false, canClose: false }))).toBe("addVertex");
   });
 
-  it("CA18: moves focus to clear after closing, the only control left", () => {
-    const closed = controls({ canAddVertex: false, canUndo: false, canClose: false });
-    expect(focusTargetAfter("close", closed)).toBe("clear");
+  it("CA18: moves focus to undo after closing, since add vertex is disabled", () => {
+    const closed = controls({ canAddVertex: false, canClose: false });
+    expect(focusTargetAfter("close", closed)).toBe("undo");
+  });
+
+  it("CA18: moves focus to clear when only clear is left", () => {
+    const onlyClear = controls({ canAddVertex: false, canUndo: false, canClose: false });
+    expect(focusTargetAfter("close", onlyClear)).toBe("clear");
   });
 
   it("returns null when every control is disabled", () => {

@@ -17,10 +17,14 @@ export function addVertex(state: DrawState, vertex: Position): DrawState {
   return { ...state, vertices: [...state.vertices, vertex] };
 }
 
-/** Removes the last vertex; ignored when closed or empty. */
+/**
+ * Removes the last vertex; ignored when empty. A closed polygon stays closed
+ * while it keeps 3 or more vertices, otherwise it reopens.
+ */
 export function undoVertex(state: DrawState): DrawState {
-  if (state.closed || state.vertices.length === 0) return state;
-  return { ...state, vertices: state.vertices.slice(0, -1) };
+  if (state.vertices.length === 0) return state;
+  const vertices = state.vertices.slice(0, -1);
+  return { vertices, closed: state.closed && vertices.length >= MIN_VERTICES };
 }
 
 export function clearDraw(): DrawState {

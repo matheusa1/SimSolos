@@ -61,6 +61,14 @@ describe("createDrawCommands", () => {
     expect(emitted.at(-1)).toEqual(EMPTY_DRAW);
   });
 
+  it("CA05: undo after closing removes the last vertex and reopens a triangle", () => {
+    const { store, emitted } = deferredStore([A, B, C].reduce(addVertex, EMPTY_DRAW));
+    const commands = createDrawCommands(store);
+    commands.close();
+    commands.undo();
+    expect(emitted.at(-1)).toEqual({ vertices: [A, B], closed: false });
+  });
+
   it("CA05: undo removes the vertex just added", () => {
     const { store, emitted } = deferredStore(EMPTY_DRAW);
     const commands = createDrawCommands(store);

@@ -29,10 +29,10 @@ describe("drawControlsState", () => {
     expect(drawControlsState(drawn(A, B, C), false).canClose).toBe(true);
   });
 
-  it("CA05: after closing only clear stays available to redraw", () => {
+  it("CA05: after closing, undo and clear stay available", () => {
     expect(drawControlsState(closeDraw(drawn(A, B, C)), false)).toEqual({
       canAddVertex: false,
-      canUndo: false,
+      canUndo: true,
       canClear: true,
       canClose: false,
     });
