@@ -25,7 +25,7 @@ function OptionButton({ option, selected, autoFocus, onChoose }: OptionButtonPro
       aria-pressed={selected}
       autoFocus={autoFocus}
       onClick={() => onChoose(option)}
-      className="h-auto min-h-10 w-full justify-start py-2 text-left break-words whitespace-normal md:min-h-8"
+      className="h-auto min-h-10 w-full justify-start py-2 text-left [overflow-wrap:anywhere] whitespace-normal md:min-h-8"
     >
       <SelectedMark selected={selected} />
       {option.name}

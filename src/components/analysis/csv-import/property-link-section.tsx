@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useId, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { fillTemplate } from "@/lib/format";
 import { ptBR } from "@/i18n/pt-BR";
@@ -60,21 +60,32 @@ const Nothing = () => null;
 const VIEWS: Record<SectionMode, (props: Props) => React.ReactNode> = { unlinked: LinkButton, linked: LinkedSummary, choosing: Nothing };
 const CLOSERS: Record<SectionMode, (props: Props) => React.ReactNode> = { unlinked: Nothing, linked: Nothing, choosing: Closer };
 
-/** Optional step of the conclusion: link the imported sampling to one of the user's properties. */
-export function PropertyLinkSection({ link, headingRef, triggerRef }: Props & Focus) {
+type HeadingLevel = 3 | 4;
+type SectionProps = Props & Focus & { headingLevel?: HeadingLevel };
+
+function SectionHeading({ id, level, headingRef }: { id: string; level: HeadingLevel; headingRef: Focus["headingRef"] }) {
+  const Tag = `h${level}` as const;
+  return (
+    <Tag
+      ref={headingRef}
+      id={id}
+      tabIndex={-1}
+      className="rounded-sm text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      {texts.title}
+    </Tag>
+  );
+}
+
+/** Optional step of the conclusion: link the sampling to one of the user's properties. The level fits where it is placed. */
+export function PropertyLinkSection({ link, headingRef, triggerRef, headingLevel = 4 }: SectionProps) {
   const mode = sectionMode(link.state);
   const View = VIEWS[mode];
   const Close = CLOSERS[mode];
+  const titleId = useId();
   return (
-    <section aria-labelledby="property-link-title" className="flex flex-col gap-3 rounded-lg border p-3">
-      <h4
-        ref={headingRef}
-        id="property-link-title"
-        tabIndex={-1}
-        className="rounded-sm text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        {texts.title}
-      </h4>
+    <section aria-labelledby={titleId} className="flex flex-col gap-3 rounded-lg border p-3">
+      <SectionHeading id={titleId} level={headingLevel} headingRef={headingRef} />
       <PropertyLinkStatus state={link.state} />
       <View link={link} triggerRef={triggerRef} />
       <PropertyLinkPanel link={link} />

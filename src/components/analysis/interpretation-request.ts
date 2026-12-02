@@ -1,8 +1,9 @@
 import type { PreparedOverrides } from "@/components/interpretation-overrides/prepared-overrides";
 import type { InterpretationResponse } from "@/server/analysis/record-interpretation";
+import type { LinkedProperty } from "./csv-import/model/property-link";
 import { outcomeOf, type Outcome } from "./analysis-outcome-model";
 
-export type InterpretationRequest = { input: unknown; config: unknown; sampleLabel: string | undefined };
+export type InterpretationRequest = { input: unknown; config: unknown; sampleLabel: string | undefined; linked: LinkedProperty | null };
 
 export type SentOverrides = Pick<PreparedOverrides, "overrides" | "skipHistory" | "expectedUserId">;
 

@@ -5,7 +5,7 @@ import { NO_ANALYSIS_ERRORS } from "./analysis-errors-model";
 import { interpretWhileLatest } from "./interpretation-request";
 
 const result = { soil: {} } as unknown as AnalysisResult;
-const request = { input: { phosphorus: "8" }, config: { lime: {} }, sampleLabel: "P1" };
+const request = { input: { phosphorus: "8" }, config: { lime: {} }, sampleLabel: "P1", linked: null };
 const prepared: PreparedOverrides = { overrides: { potassium: [1, 2, 3, 4] }, skipHistory: false, warning: null, expectedUserId: "u1" };
 
 function deps(latest: () => boolean = () => true, ready: PreparedOverrides = prepared) {

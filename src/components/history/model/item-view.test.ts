@@ -49,4 +49,12 @@ describe("history item view", () => {
     const view = historyItemView({ ...item, summary: { ...item.summary, potassium: 58.5, potassiumUnit: "mg/dm3" } });
     expect(view.summary[3]?.value).toBe("58,5 mg/dm³");
   });
+
+  it("CA16: shows the property name when the analysis is linked", () => {
+    expect(historyItemView({ ...item, propertyName: "Sítio Boa Vista" }).propertyText).toBe("Propriedade: Sítio Boa Vista");
+  });
+
+  it("CA16: shows nothing extra without a property", () => {
+    expect(historyItemView(item).propertyText).toBeNull();
+  });
 });
