@@ -7,6 +7,8 @@ export type HistoryEntry = {
   config: CorrectionConfig;
   overrides: InterpretationOverrides;
   sampleLabel: string | null;
+  /** Property to link (CA16), not yet checked for ownership; null links none. Not part of the content hash. */
+  propertyId: string | null;
 };
 
 /** Saved lab report as form values; absent optional values are `undefined`. */
@@ -24,6 +26,8 @@ export type SavedAnalysis = {
   id: string;
   name: string | null;
   sampleLabel: string | null;
+  /** Current name of the linked property; null when none is linked or it was deleted (CA16). */
+  propertyName: string | null;
   /** Compare with `RULES_VERSION` to warn about updated rules (CA15). */
   rulesVersion: string;
   lastInterpretedAt: Date;
@@ -39,6 +43,8 @@ export type AnalysisListItem = {
   id: string;
   name: string | null;
   sampleLabel: string | null;
+  /** Current name of the linked property; null when none is linked or it was deleted (CA16). */
+  propertyName: string | null;
   lastInterpretedAt: Date;
   summary: AnalysisSummary;
 };

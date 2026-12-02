@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { analysis } from "@/server/db/schema";
-import { insertUser } from "@/server/db/testing/fixtures";
+import { insertProperty, insertUser } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { accountState, signIn } from "@/server/history/testing/account-stub";
 import { rawConfig, rawInput, rawOverrides } from "@/server/history/testing/fixtures";
@@ -36,6 +36,16 @@ describe("interpretAnalysisAction", () => {
     expect(response).toMatchObject({ ok: true, history: "saved" });
     const rows = await testDb.db.select().from(analysis).where(eq(analysis.userId, userId));
     expect(rows.map((row) => row.sampleLabel)).toEqual(["Talhão 3"]);
+  });
+
+  it("CA16: links the saved analysis to the property chosen in the options", async () => {
+    const userId = await insertUser(testDb.db);
+    signIn(userId);
+    const { id: propertyId } = await insertProperty(testDb.db, userId);
+    const response = await interpretAnalysisAction(rawInput, rawConfig, {}, null, { propertyId });
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    const rows = await testDb.db.select().from(analysis).where(eq(analysis.userId, userId));
+    expect(rows.map((row) => row.propertyId)).toEqual([propertyId]);
   });
 
   it("CA02: interprets for a guest without saving", async () => {

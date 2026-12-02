@@ -38,7 +38,22 @@ describe("parseHistoryEntry", () => {
     expect(entry?.overrides).toEqual({ potassium: rawOverrides.potassium });
   });
 
+  it.each([undefined, null])("CA16: links no property when the property id is %s", (propertyId) => {
+    expect(parseHistoryEntry({ ...rawEntry, propertyId })?.propertyId).toBeNull();
+  });
+
+  it("CA16: keeps the property id as given, leaving the ownership check to the save", () => {
+    const propertyId = crypto.randomUUID();
+    expect(parseHistoryEntry({ ...rawEntry, propertyId })?.propertyId).toBe(propertyId);
+  });
+
+  it("CA16: the linked property is not part of the content hash", () => {
+    const linked = parseHistoryEntry({ ...rawEntry, propertyId: crypto.randomUUID() });
+    expect(linked && contentHash(linked)).toBe(contentHash(parseHistoryEntry(rawEntry)!));
+  });
+
   it.each([
+    ["the property id", { propertyId: 42 }],
     ["the report", { input: { ...rawInput, phosphorus: "x" } }],
     ["the correction config", { config: { ...rawConfig, lime: { ...rawConfig.lime, productId: "unknown" } } }],
     ["the bounds", { overrides: { potassium: [1] } }],

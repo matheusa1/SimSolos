@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { analysis } from "@/server/db/schema";
-import { insertUser } from "@/server/db/testing/fixtures";
+import { insertAnalysis, insertProperty, insertUser } from "@/server/db/testing/fixtures";
+import { deleteProperty } from "@/server/properties/properties-repository";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { HISTORY_PAGE_SIZE, listAnalyses } from "./list-analyses";
 import { saveAnalysis } from "./save-analysis";
@@ -40,6 +41,7 @@ describe("listAnalyses", () => {
       id: ids[1],
       name: null,
       sampleLabel: "Amostra 1",
+      propertyName: null,
       lastInterpretedAt: minutesAfterNoon(1),
       summary: { clayPercent: 35, phosphorus: 2, potassium: 0.15, potassiumUnit: "cmolc/dm3", phCaCl2: 4.8, carbon: 20 },
     });
@@ -79,5 +81,32 @@ describe("listAnalyses", () => {
     const before = await db().select().from(analysis).where(eq(analysis.userId, userId));
     await listAnalyses(db(), userId, 1);
     expect(await db().select().from(analysis).where(eq(analysis.userId, userId))).toEqual(before);
+  });
+
+  it("CA16: shows the current name of the linked property", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId, { name: "Sítio Boa Vista" });
+    await saveAnalysis(db(), userId, { ...historyEntry(), propertyId });
+    await saveAnalysis(db(), userId, entryWithPhosphorus(9));
+    const names = (await listAnalyses(db(), userId, 1)).items.map((item) => item.propertyName);
+    expect(names.sort()).toEqual(["Sítio Boa Vista", null]);
+  });
+
+  it("CA16: keeps the analysis without a property name once the property is deleted", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    const { id } = await saveAnalysis(db(), userId, { ...historyEntry(), propertyId });
+    await deleteProperty(db(), userId, propertyId);
+    const page = await listAnalyses(db(), userId, 1);
+    expect(page.items.map((item) => [item.id, item.propertyName])).toEqual([[id, null]]);
+  });
+
+  it("CA11: never shows the name of a property that belongs to another account", async () => {
+    const userId = await insertUser(db());
+    const otherId = await insertUser(db());
+    const { id: foreignPropertyId } = await insertProperty(db(), otherId, { name: "Fazenda Alheia" });
+    const { id } = await insertAnalysis(db(), userId, { propertyId: foreignPropertyId });
+    const page = await listAnalyses(db(), userId, 1);
+    expect(page.items.map((item) => [item.id, item.propertyName])).toEqual([[id, null]]);
   });
 });

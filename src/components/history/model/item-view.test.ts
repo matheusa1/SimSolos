@@ -6,6 +6,7 @@ const item: AnalysisListItem = {
   id: "3f2b8c1a-0000-4000-8000-000000000001",
   name: "Talhão norte",
   sampleLabel: "T1",
+  propertyName: null,
   lastInterpretedAt: new Date("2026-11-30T17:05:00Z"),
   summary: { clayPercent: 45, phosphorus: 4, potassium: 0.15, potassiumUnit: "cmolc/dm3", phCaCl2: 4.8, carbon: 18 },
 };

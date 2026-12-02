@@ -74,3 +74,12 @@ export const correctionConfigSchema = z.object({
 });
 
 export type CorrectionConfig = z.output<typeof correctionConfigSchema>;
+
+/**
+ * Optional property the analysis is linked to (CA16); absent or null links none. Only the type is
+ * checked here: a malformed, missing or foreign id is refused by the ownership check when saving (CA11).
+ */
+export const linkedPropertyIdSchema = z
+  .string()
+  .nullish()
+  .transform((id) => id ?? null);

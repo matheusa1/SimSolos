@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RULES_VERSION } from "@/reference-data/rules-version";
 import { interpretAnalysis } from "@/server/analysis/interpret-analysis";
-import { analysis } from "@/server/db/schema";
-import { insertUser } from "@/server/db/testing/fixtures";
+import { analysis, analysisCorrection } from "@/server/db/schema";
+import { correctionValues, insertAnalysis, insertProperty, insertUser } from "@/server/db/testing/fixtures";
+import { deleteProperty } from "@/server/properties/properties-repository";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { contentHash } from "./content-hash";
 import { parseHistoryEntry } from "./entry";
@@ -30,7 +31,7 @@ describe("getAnalysis", () => {
     const userId = await insertUser(db());
     const id = await savedFor(userId);
     const saved = await getAnalysis(db(), userId, id);
-    expect(saved).toMatchObject({ id, name: null, sampleLabel: "Amostra 1", rulesVersion: RULES_VERSION });
+    expect(saved).toMatchObject({ id, name: null, sampleLabel: "Amostra 1", propertyName: null, rulesVersion: RULES_VERSION });
     expect(saved?.input).toMatchObject({ phosphorus: 8, sandPercent: 40.5, potassiumUnit: "cmolc/dm3" });
     expect(saved?.input.siltPercent).toBeUndefined();
     expect(saved?.config.phosphorus).toEqual({ productId: "tripleSuperphosphate", p2o5Percent: 46, efficiencyPercent: 30 });
@@ -55,6 +56,30 @@ describe("getAnalysis", () => {
     await getAnalysis(db(), userId, id);
     const [after] = await db().select().from(analysis).where(eq(analysis.id, id));
     expect(after).toEqual(before);
+  });
+
+  it("CA16: returns the name of the linked property", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId, { name: "Fazenda Sol" });
+    const id = await savedFor(userId, { ...historyEntry(), propertyId });
+    expect((await getAnalysis(db(), userId, id))?.propertyName).toBe("Fazenda Sol");
+  });
+
+  it("CA16: still reopens the analysis after its property is deleted", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    const id = await savedFor(userId, { ...historyEntry(), propertyId });
+    await deleteProperty(db(), userId, propertyId);
+    expect(await getAnalysis(db(), userId, id)).toMatchObject({ id, propertyName: null });
+  });
+
+  it("CA11: never reveals the name of a property that belongs to another account", async () => {
+    const userId = await insertUser(db());
+    const otherId = await insertUser(db());
+    const { id: foreignPropertyId } = await insertProperty(db(), otherId, { name: "Fazenda Alheia" });
+    const { id } = await insertAnalysis(db(), userId, { propertyId: foreignPropertyId });
+    await db().insert(analysisCorrection).values(correctionValues(id));
+    expect((await getAnalysis(db(), userId, id))?.propertyName).toBeNull();
   });
 
   it.each([

@@ -2,13 +2,16 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RULES_VERSION } from "@/reference-data/rules-version";
 import { analysis, analysisCorrection, analysisRuleBound } from "@/server/db/schema";
-import { insertUser } from "@/server/db/testing/fixtures";
+import { AccountError } from "@/server/account/with-account";
+import { insertProperty, insertUser } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { contentHash } from "./content-hash";
 import { saveAnalysis } from "./save-analysis";
 import { entryWithPhosphorus, historyEntry } from "./testing/fixtures";
 
 const PAST = new Date("2026-01-01T00:00:00Z");
+
+const linkedTo = (propertyId: string | null) => ({ ...historyEntry(), propertyId });
 
 describe("saveAnalysis", () => {
   let testDb: TestDatabase;
@@ -81,5 +84,47 @@ describe("saveAnalysis", () => {
     const broken = { ...entry, config: { ...entry.config, lime: { ...entry.config.lime, productId: null as never } } };
     await expect(saveAnalysis(db(), userId, broken)).rejects.toThrow();
     expect(await rowsOf(userId)).toEqual([]);
+  });
+
+  it("CA16: links the analysis to the user's own property", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    await saveAnalysis(db(), userId, linkedTo(propertyId));
+    expect((await rowsOf(userId))[0]?.propertyId).toBe(propertyId);
+  });
+
+  it("CA16: saves without a property as before", async () => {
+    const userId = await insertUser(db());
+    await saveAnalysis(db(), userId, linkedTo(null));
+    expect((await rowsOf(userId))[0]?.propertyId).toBeNull();
+  });
+
+  it.each([
+    ["another user's property", async () => (await insertProperty(db(), await insertUser(db()))).id],
+    ["a nonexistent property", async () => crypto.randomUUID()],
+    ["a malformed property id", async () => "1 or 1=1"],
+  ])("CA11: refuses %s as notFound, saving nothing", async (_case, propertyIdOf) => {
+    const userId = await insertUser(db());
+    const error = await saveAnalysis(db(), userId, linkedTo(await propertyIdOf())).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(AccountError);
+    expect((error as AccountError).reason).toBe("notFound");
+    expect(await rowsOf(userId)).toEqual([]);
+  });
+
+  it("CA16: an identical analysis saved with a new property moves to that property", async () => {
+    const userId = await insertUser(db());
+    const [first, second] = [await insertProperty(db(), userId, { name: "A" }), await insertProperty(db(), userId, { name: "B" })];
+    await saveAnalysis(db(), userId, linkedTo(first.id));
+    const again = await saveAnalysis(db(), userId, linkedTo(second.id));
+    expect(again.created).toBe(false);
+    expect((await rowsOf(userId)).map((row) => row.propertyId)).toEqual([second.id]);
+  });
+
+  it("CA16: an identical analysis saved without a property keeps its link", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    await saveAnalysis(db(), userId, linkedTo(propertyId));
+    await saveAnalysis(db(), userId, linkedTo(null));
+    expect((await rowsOf(userId)).map((row) => row.propertyId)).toEqual([propertyId]);
   });
 });

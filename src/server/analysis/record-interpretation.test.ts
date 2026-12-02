@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createAccountRunner, type AccountRunner } from "@/server/account/with-account";
 import type { SessionUserResult } from "@/server/auth/session-user";
 import { analysis } from "@/server/db/schema";
-import { insertUser } from "@/server/db/testing/fixtures";
+import { insertProperty, insertUser } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { saveAnalysis } from "@/server/history";
 import { rawConfig, rawEntry, rawInput } from "@/server/history/testing/fixtures";
@@ -174,5 +174,25 @@ describe("createInterpretationRecorder", () => {
     const response = await recorder(session, { save: late, timeoutMs: SHORT_TIMEOUT_MS })(rawEntry);
     await new Promise((resolve) => setTimeout(resolve, SHORT_TIMEOUT_MS * 3));
     expect(response).toMatchObject({ ok: true, history: "failed" });
+  });
+
+  it("CA16: links the saved analysis to the user's property", async () => {
+    const { userId, session } = await registered();
+    const { id: propertyId } = await insertProperty(testDb.db, userId);
+    const response = await recorder(session)({ ...rawEntry, propertyId });
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    expect((await rowsOf(userId))[0]?.propertyId).toBe(propertyId);
+  });
+
+  it.each([
+    ["another account's property", async () => (await insertProperty(testDb.db, await insertUser(testDb.db))).id],
+    ["a nonexistent property", async () => crypto.randomUUID()],
+    ["a malformed property id", async () => "not-a-uuid"],
+  ])("CA11: still returns the result but saves nothing for %s", async (_case, propertyIdOf) => {
+    const { userId, session } = await registered();
+    const response = await recorder(session)({ ...rawEntry, propertyId: await propertyIdOf() });
+    expect(response.ok && response.result.soil).toBeTruthy();
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(await rowsOf(userId)).toHaveLength(0);
   });
 });
