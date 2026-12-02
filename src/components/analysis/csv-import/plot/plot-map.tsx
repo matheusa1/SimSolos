@@ -26,11 +26,15 @@ function FitToRing({ ring }: { ring: Position[] }) {
   return null;
 }
 
+// MapLibre paint cannot read CSS variables; these mirror the primary token, as in the polygon drawing map.
+const PROPERTY_FILL = { "fill-color": "#2563eb", "fill-opacity": 0.2 };
+const PROPERTY_LINE = { "line-color": "#2563eb", "line-width": 2 };
+
 function PropertyLayer({ ring }: { ring: Position[] }) {
   const data = useMemo(() => ringGeoJson(ring), [ring]);
   return (
     <>
-      <MapGeoJSON id="plot-property" data={data} />
+      <MapGeoJSON id="plot-property" data={data} fillPaint={PROPERTY_FILL} linePaint={PROPERTY_LINE} />
       <FitToRing ring={ring} />
     </>
   );
