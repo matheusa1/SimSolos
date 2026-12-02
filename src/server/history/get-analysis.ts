@@ -1,7 +1,8 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "@/server/db/database";
-import { analysis, analysisCorrection, analysisRuleBound } from "@/server/db/schema";
+import { analysis, analysisCorrection, analysisRuleBound, property } from "@/server/db/schema";
 import { isAnalysisId } from "./fields";
+import { linkedProperty } from "./linked-property";
 import { toSavedAnalysis } from "./saved-analysis";
 import type { SavedAnalysis } from "./types";
 
@@ -21,10 +22,11 @@ function readBounds(db: Database, analysisId: string) {
 export async function getAnalysis(db: Database, userId: string, id: string): Promise<SavedAnalysis | null> {
   if (!isAnalysisId(id)) return null;
   const [found] = await db
-    .select({ row: analysis, correction: analysisCorrection })
+    .select({ row: analysis, correction: analysisCorrection, propertyName: property.name })
     .from(analysis)
     .innerJoin(analysisCorrection, eq(analysisCorrection.analysisId, analysis.id))
+    .leftJoin(property, linkedProperty)
     .where(and(eq(analysis.id, id), eq(analysis.userId, userId)));
   if (!found) return null;
-  return toSavedAnalysis(found.row, found.correction, await readBounds(db, id));
+  return toSavedAnalysis({ ...found, bounds: await readBounds(db, id) });
 }

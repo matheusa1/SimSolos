@@ -11,12 +11,14 @@ Requirements: [Bun](https://bun.sh) (the version pinned in `package.json`) and D
 ```bash
 bun install
 cp .env.example .env      # set BETTER_AUTH_SECRET: openssl rand -base64 32
-docker compose up -d      # PostgreSQL on port 5434
+docker compose up -d      # PostgreSQL + PostGIS on port 5434
 bun run db:migrate        # applies the SQL migrations in drizzle/
 bun run dev               # http://localhost:3000
 ```
 
 `bun run db:migrate` reads `DATABASE_URL` from `.env`. Bun loads `.env` for scripts, and `drizzle-kit` also loads it on its own, so the migration command needs no extra flags. Run it again after pulling new migrations. `bun run db:generate` is only needed when you change the schema in `src/server/db/schema/`.
+
+The database image includes PostGIS (properties store their polygon as a `geography` column). If you created the `simsolo-db-data` volume with the old plain `postgres` image, recreate it (`docker compose down -v`) or make sure the new image starts on it, then run `bun run db:migrate`, which enables the extension.
 
 Other scripts:
 

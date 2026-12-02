@@ -12,6 +12,7 @@ import { history } from "./history";
 import { reopen } from "./reopen";
 import { accountData } from "./account-data";
 import { accountImport } from "./account-import";
+import { properties } from "./properties";
 
 export const ptBR = {
   common,
@@ -28,4 +29,5 @@ export const ptBR = {
   reopen,
   accountData,
   accountImport,
+  properties,
 } as const;

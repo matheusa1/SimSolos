@@ -1,5 +1,6 @@
 "use client";
 
+import type { LinkedProperty } from "./model/property-link";
 import { composeAnnouncement } from "./model/samples-announcement";
 import { activeCalculated } from "./model/samples-load";
 import { samplesPanelModel } from "./model/samples-panel-model";
@@ -11,8 +12,8 @@ import { useSamplesSelection } from "./use-samples-selection";
 import { useSamplingState } from "./use-sampling-state";
 
 /** Composes the sampling state, the import flow, the selection and the average, plus what the panel shows. */
-export function useSamplesView(deps: SampleLoaderDeps) {
-  const { state, notice, importButtonRef, apply, discard, ...rest } = useSamplingState(deps);
+export function useSamplesView(deps: SampleLoaderDeps & { updateLink: (linked: LinkedProperty | null) => void }) {
+  const { state, notice, importButtonRef, apply, discard, linkedProperty, changeLink, ...rest } = useSamplingState(deps);
   const imports = useSamplesImport({ hasSamples: state !== null, apply, importButtonRef });
   const selection = useSamplesSelection({ state, values: deps.values, ...rest });
   const average = useSamplesAverage({ ...deps, state, ...rest });
@@ -27,6 +28,8 @@ export function useSamplesView(deps: SampleLoaderDeps) {
     ...selection,
     ...average,
     discard,
+    linkedProperty,
+    changeLink,
   };
 }
 

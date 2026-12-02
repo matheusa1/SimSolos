@@ -35,6 +35,7 @@ function ItemHeading({ item, dateId }: { item: HistoryItemView; dateId: string }
         {item.title}
       </h3>
       <SampleText text={item.sampleText} />
+      <SampleText text={item.propertyText} />
       <p id={dateId} className="text-sm text-muted-foreground">
         {ptBR.history.interpretedAt} <LocalDateTime iso={item.interpretedAt} />
       </p>

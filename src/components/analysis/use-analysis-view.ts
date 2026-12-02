@@ -14,7 +14,7 @@ import { useConfigDraft } from "./use-config-draft";
 /** Whole analysis screen state: report values, correction settings, modal draft, samples and last outcome. */
 export function useAnalysisView(defaults: DefaultCorrectionConfig, initial: AnalysisViewInitial, onCloseSaved: () => void) {
   const { values, setValues, setField, config, setConfig, outcome, setOutcome, reopened } = useAnalysisState(initial, onCloseSaved);
-  const { isPending, submitAnalysis, invalidate, updateSource } = useAnalysisSubmission(setOutcome, initial.source);
+  const { isPending, submitAnalysis, invalidate, updateSource, updateLink } = useAnalysisSubmission(setOutcome, initial.source);
   const configDraft = useConfigDraft(values, config);
   const inputSummaryRef = useRef<HTMLDivElement>(null);
   const configSummaryRef = useRef<HTMLDivElement>(null);
@@ -29,6 +29,7 @@ export function useAnalysisView(defaults: DefaultCorrectionConfig, initial: Anal
     setValues,
     clearOutcome,
     updateSource,
+    updateLink,
     interpret: (sampleValues) => submitAnalysis(sampleValues, config),
   });
 

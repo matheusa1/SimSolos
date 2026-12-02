@@ -2,6 +2,7 @@ import { index, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { decimal, timestampTz } from "./columns";
 import { potassiumUnitEnum } from "./enums";
+import { property } from "./property";
 
 /** One analysis of the history: the lab report as validated input, never derived values. */
 export const analysis = pgTable(
@@ -11,6 +12,8 @@ export const analysis = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    // Optional link to a property; the analysis outlives it (CA10).
+    propertyId: uuid("property_id").references(() => property.id, { onDelete: "set null" }),
     name: text("name"),
     sampleLabel: text("sample_label"),
     clayPercent: decimal("clay_percent").notNull(),
@@ -37,5 +40,7 @@ export const analysis = pgTable(
     unique("analysis_user_content_hash_unique").on(table.userId, table.contentHash),
     // Plain DESC (nulls first) matches `ORDER BY last_interpreted_at DESC, id` of the history list.
     index("analysis_user_recent_idx").on(table.userId, table.lastInterpretedAt.desc().nullsFirst(), table.id),
+    // Serves the ON DELETE SET NULL of the property FK and lookups by property.
+    index("analysis_property_idx").on(table.propertyId),
   ],
 );

@@ -18,6 +18,8 @@ export type HistoryItemView = {
   /** ISO instant: it is formatted where the viewer's time zone is known. */
   interpretedAt: string;
   openHref: string;
+  /** "Propriedade: {name}" when the analysis is linked to one; null otherwise. */
+  propertyText: string | null;
   summary: SummaryEntryView[];
 };
 
@@ -47,6 +49,11 @@ export function analysisHeading(analysis: Identification): { title: string; samp
   return { title: analysis.name || analysis.sampleLabel || texts.untitled, sampleText: sampleText(analysis) };
 }
 
+function propertyText(propertyName: string | null): string | null {
+  if (!propertyName) return null;
+  return fillTemplate(ptBR.properties.history.propertyLabel, { name: propertyName });
+}
+
 export function historyItemView(item: AnalysisListItem): HistoryItemView {
   return {
     id: item.id,
@@ -54,6 +61,7 @@ export function historyItemView(item: AnalysisListItem): HistoryItemView {
     name: item.name ?? "",
     interpretedAt: item.lastInterpretedAt.toISOString(),
     openHref: `/analysis?analysis=${encodeURIComponent(item.id)}`,
+    propertyText: propertyText(item.propertyName),
     summary: summaryEntries(item.summary),
   };
 }

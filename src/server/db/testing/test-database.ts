@@ -1,5 +1,6 @@
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { postgis } from "@electric-sql/pglite-postgis";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import type { DatabaseSchema } from "../database";
@@ -15,9 +16,9 @@ export type TestDatabase = {
   close: () => Promise<void>;
 };
 
-/** In-memory Postgres (PGlite) with the real migrations from `drizzle/` applied. Test-only. */
+/** In-memory Postgres (PGlite) with PostGIS available and the real migrations from `drizzle/` applied. Test-only. */
 export async function createTestDatabase(): Promise<TestDatabase> {
-  const client = new PGlite();
+  const client = new PGlite({ extensions: { postgis } });
   const db = drizzle({ client, schema });
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
   return { db, close: () => client.close() };

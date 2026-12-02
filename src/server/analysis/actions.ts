@@ -13,6 +13,8 @@ const interpretAndRecord = createInterpretationRecorder({ runForAccount: withAcc
  * `options.skipHistory: true` interprets without saving (the client could not load the account
  * customizations, CA23); `options.expectedUserId` is the account the bounds were prepared for (null:
  * this browser), saved only when it is the session user (CA18). Otherwise the response reports `failed`.
+ * `options.propertyId` links the saved analysis to one of the user's properties (CA16); any other
+ * property saves nothing and reports `failed`, while the interpretation is still returned (CA11).
  */
 export async function interpretAnalysisAction(
   input: unknown,
@@ -21,6 +23,6 @@ export async function interpretAnalysisAction(
   sampleLabel?: unknown,
   options?: unknown,
 ): Promise<InterpretationResponse> {
-  const { skipHistory, expectedUserId } = (options ?? {}) as { skipHistory?: unknown; expectedUserId?: unknown };
-  return interpretAndRecord({ input, config, overrides: interpretationOverrides, sampleLabel, skipHistory, expectedUserId });
+  const { skipHistory, expectedUserId, propertyId } = (options ?? {}) as Record<string, unknown>;
+  return interpretAndRecord({ input, config, overrides: interpretationOverrides, sampleLabel, propertyId, skipHistory, expectedUserId });
 }

@@ -14,6 +14,7 @@ function savedAnalysis(changes: Partial<SavedAnalysis> = {}): SavedAnalysis {
     id: ID,
     name: "Talhão norte",
     sampleLabel: "Amostra 1",
+    propertyName: null,
     rulesVersion: RULES_VERSION,
     lastInterpretedAt: new Date("2026-11-20T13:45:00.000Z"),
     input,

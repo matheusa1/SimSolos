@@ -10,7 +10,13 @@ const EXPECTED_TABLES = [
   "analysis_rule_bound",
   "csv_template",
   "csv_template_column",
+  // Created by `CREATE EXTENSION postgis`.
+  "geography_columns",
+  "geometry_columns",
+  "property",
   "session",
+  // Created by `CREATE EXTENSION postgis`.
+  "spatial_ref_sys",
   "user",
   "user_rule_bound",
   "verification",

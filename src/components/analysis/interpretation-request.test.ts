@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { MANUAL_SOURCE } from "./csv-import/model/sample-label";
 import type { PreparedOverrides } from "@/components/interpretation-overrides/prepared-overrides";
 import type { AnalysisResult } from "@/server/analysis/interpret-analysis";
 import { NO_ANALYSIS_ERRORS } from "./analysis-errors-model";
 import { interpretWhileLatest } from "./interpretation-request";
 
 const result = { soil: {} } as unknown as AnalysisResult;
-const request = { input: { phosphorus: "8" }, config: { lime: {} }, sampleLabel: "P1" };
+const request = { input: { phosphorus: "8" }, config: { lime: {} }, sampleLabel: "P1", linked: null, source: MANUAL_SOURCE };
 const prepared: PreparedOverrides = { overrides: { potassium: [1, 2, 3, 4] }, skipHistory: false, warning: null, expectedUserId: "u1" };
 
 function deps(latest: () => boolean = () => true, ready: PreparedOverrides = prepared) {

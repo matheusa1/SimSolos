@@ -87,6 +87,12 @@ Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
 
 **Templates e faixas na conta.** Conectado, o usuário salva, aplica e remove templates de CSV e personaliza ou restaura faixas na conta, disponíveis em qualquer dispositivo. Ao entrar, se houver templates ou faixas no navegador que ainda não estão na conta, o sistema pergunta se deseja importá-los: a importação copia sem apagar nada do navegador e mantém a versão da conta em caso de conflito. "Não importar" não volta a ser perguntado para aquela conta naquele navegador.
 
+**Propriedades (somente conta).** Tela própria (`/properties`, `/properties/new`), acessível só a usuário conectado; quem não está conectado é levado para `/login` e o item "Propriedades" do menu só aparece com a conta conectada.
+- Lista as propriedades do próprio usuário, da mais recente para a mais antiga, com nome, município e área em hectares; sem propriedades, destaca a ação "Criar propriedade". Excluir pede confirmação; as análises salvas permanecem e apenas perdem o vínculo.
+- Criação: nome (obrigatório, único por conta sem diferenciar maiúsculas de minúsculas), município e observações (opcionais) e o polígono desenhado no mapa (um anel simples, sem cruzamentos). O polígono é guardado com PostGIS e a área em hectares é calculada no banco. Desenho por mouse, toque ou teclado (adicionar vértice no centro do mapa, desfazer, limpar e fechar), com o resumo (vértices e área) anunciado a leitores de tela.
+- Vínculo na importação de CSV: na conclusão do assistente, o usuário conectado pode vincular a amostragem a uma propriedade (escolher, trocar ou remover; "Criar propriedade" abre outra aba sem perder a amostragem). A propriedade é indicada no painel de amostras e as análises salvas a partir de então ficam associadas a ela; o item do histórico mostra o nome. Remover o vínculo não altera análises já salvas e uma análise idêntica já salva mantém o vínculo existente. Visitante vê só um convite para entrar.
+- Fora desta entrega: editar propriedade, coordenadas no CSV (plotagem e validação de pontos dentro do polígono), polígonos com furos ou múltiplos, importação de KML/shapefile/GeoJSON, compartilhamento.
+
 **Telas de conta.** Entrar (`/login`), criar conta (`/register`), esqueci a senha (`/forgot-password`), redefinir a senha (`/reset-password`), confirmar o e-mail (`/confirm-email`) e o histórico, que não é uma tela própria: abre num painel lateral (drawer) a partir do menu superior e dos atalhos da tela de interpretação. A análise reaberta do histórico usa a tela de interpretação (`/analysis`).
 
 ---
@@ -176,7 +182,7 @@ Regras gerais:
 ## 6. Arquitetura
 
 - Aplicação **Next.js única**. Sem backend nem API independente: a API de autenticação (Better Auth) roda como rota do próprio Next.js (`/api/auth/[...all]`).
-- **Banco de dados:** PostgreSQL acessado com Drizzle ORM (driver `pg`). Migrações SQL versionadas na pasta `drizzle/`.
+- **Banco de dados:** PostgreSQL com a extensão PostGIS (propriedades guardadas como `geography`), acessado com Drizzle ORM (driver `pg`). Migrações SQL versionadas na pasta `drizzle/`; a primeira migração de propriedades cria a extensão.
 - **Autenticação:** Better Auth, com sessão em cookie e sessão anônima criada no cliente. Tabelas de usuário, sessão, conta e verificação seguem o formato gerado pela biblioteca.
 - **E-mail:** SMTP (nodemailer), para confirmação e redefinição de senha.
 - Componentes React para formulários, navegação, tabelas, gráficos e mensagens.

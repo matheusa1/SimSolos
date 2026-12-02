@@ -6,6 +6,7 @@ const item: AnalysisListItem = {
   id: "3f2b8c1a-0000-4000-8000-000000000001",
   name: "Talhão norte",
   sampleLabel: "T1",
+  propertyName: null,
   lastInterpretedAt: new Date("2026-11-30T17:05:00Z"),
   summary: { clayPercent: 45, phosphorus: 4, potassium: 0.15, potassiumUnit: "cmolc/dm3", phCaCl2: 4.8, carbon: 18 },
 };
@@ -47,5 +48,13 @@ describe("history item view", () => {
   it("CA13: uses the potassium unit of the report", () => {
     const view = historyItemView({ ...item, summary: { ...item.summary, potassium: 58.5, potassiumUnit: "mg/dm3" } });
     expect(view.summary[3]?.value).toBe("58,5 mg/dm³");
+  });
+
+  it("CA16: shows the property name when the analysis is linked", () => {
+    expect(historyItemView({ ...item, propertyName: "Sítio Boa Vista" }).propertyText).toBe("Propriedade: Sítio Boa Vista");
+  });
+
+  it("CA16: shows nothing extra without a property", () => {
+    expect(historyItemView(item).propertyText).toBeNull();
   });
 });

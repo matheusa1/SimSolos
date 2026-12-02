@@ -10,6 +10,7 @@ import { AverageBadge } from "./average-state";
 import { AverageToggle } from "./average-toggle";
 import type { SamplesPanelModel } from "./model/samples-panel-model";
 import { SampleButtons } from "./sample-buttons";
+import { SamplesPropertyLink } from "./samples-property-link";
 import { SamplesNavButton } from "./samples-nav-button";
 import type { SamplesView } from "./use-samples-view";
 
@@ -50,6 +51,7 @@ function SamplesPanelBody({ model, samples }: PanelProps) {
       />
       <Separator />
       <AverageToggle average={model.average} onToggle={samples.toggleAverage} />
+      <SamplesPropertyLink samples={samples} />
       <SamplesActions model={model} samples={samples} />
     </CardContent>
   );
