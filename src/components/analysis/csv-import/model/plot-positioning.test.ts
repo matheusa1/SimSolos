@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialAnalysisValues } from "../../analysis-form-model";
 import type { LinkedProperty } from "./property-link";
-import { plotTarget, plotConfirmEffects } from "./plot-positioning";
+import { linkChangeEffects, plotConfirmEffects, plotTarget } from "./plot-positioning";
 import type { Sample } from "./sample-types";
 import { createSamplesState, selectSample } from "./samples-state";
 
@@ -56,5 +56,33 @@ describe("plot confirm effects (CA09)", () => {
     const onB = selectSample(state, "b");
     const after = { ...onB, samples: placed("b", 7).samples };
     expect(plotConfirmEffects(onB, after, false).source).toMatchObject({ sample: { id: "b" } });
+  });
+});
+
+describe("link change effects (CA08)", () => {
+  const OTHER: LinkedProperty = { id: "p2", name: "Sítio Alvorada" };
+
+  it("clears the positions and reloads the form source, so the old point is not sent with the new property", () => {
+    const effects = linkChangeEffects(placed("a", 5), PROPERTY, OTHER, false);
+    expect(effects.state?.samples.every((item) => item.location === null)).toBe(true);
+    expect(effects.source).toEqual({ type: "sampleLoaded", sample: expect.objectContaining({ id: "a", location: null }) });
+  });
+
+  it("does the same when the link is removed", () => {
+    const effects = linkChangeEffects(placed("a", 5), PROPERTY, null, false);
+    expect(effects.source).toMatchObject({ type: "sampleLoaded", sample: { location: null } });
+  });
+
+  it("changes nothing when the link stays the same property", () => {
+    const current = placed("a", 5);
+    expect(linkChangeEffects(current, PROPERTY, { ...PROPERTY }, false)).toEqual({ state: current, source: null });
+  });
+
+  it("leaves the form source alone while the average is shown", () => {
+    expect(linkChangeEffects(placed("a", 5), PROPERTY, OTHER, true).source).toBeNull();
+  });
+
+  it("has nothing to do without a sampling", () => {
+    expect(linkChangeEffects(null, PROPERTY, OTHER, false)).toEqual({ state: null, source: null });
   });
 });

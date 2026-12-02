@@ -1,5 +1,6 @@
 import type { FormSourceEvent } from "./sample-label";
 import type { LinkedProperty } from "./property-link";
+import { clearLocationsOnLinkChange } from "./plot-locations";
 import type { PlotLocation } from "./sample-types";
 import { shouldInterpret } from "./samples-load";
 import { selectedSample, type SamplesState } from "./samples-state";
@@ -26,4 +27,19 @@ export function plotConfirmEffects(before: SamplesState, after: SamplesState, av
   const sample = selectedSample(after);
   const moved = !sameLocation(selectedSample(before).location, sample.location);
   return { source: { type: "sampleLoaded", sample }, reinterpret: moved && shouldInterpret(sample) };
+}
+
+/**
+ * A new or removed link drops the positions. The form source carries the selected plot's position too,
+ * so it is reloaded; otherwise the old point would travel with the new property (CA08). The average has none.
+ */
+export function linkChangeEffects(
+  state: SamplesState | null,
+  previous: LinkedProperty | null,
+  next: LinkedProperty | null,
+  averageMode: boolean,
+): { state: SamplesState | null; source: FormSourceEvent | null } {
+  const cleared = clearLocationsOnLinkChange(state, previous, next);
+  if (!cleared || cleared === state || averageMode) return { state: cleared, source: null };
+  return { state: cleared, source: { type: "sampleLoaded", sample: selectedSample(cleared) } };
 }
