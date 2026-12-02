@@ -8,7 +8,7 @@ Este documento registra as decisões de escopo tomadas após a proposta. Onde h�
 
 ## 1. Telas do sistema
 
-O sistema terá **4 telas**.
+O sistema terá **4 telas de uso** (1.1 a 1.4). A entrega de contas e histórico acrescenta telas de conta e a lista do histórico (num painel lateral), descritas na seção 1.5.
 
 ### 1.1 Tela inicial
 
@@ -55,8 +55,8 @@ Tela única, com resultados exibidos progressivamente após o envio dos dados. C
 
 - botão "Importar CSV" abre um assistente em passos: arquivo (selecionar ou arrastar; separador "," ou ";" detectado), mapeamento de colunas com unidade por coluna e conclusão
 - carbono é calculado a partir da matéria orgânica (MO ÷ 1,724) quando falta; Ca, Mg ou Ca + Mg ausente é calculado a partir dos outros dois
-- o mapeamento pode ser salvo com nome no navegador (localStorage) e reaplicado em outros CSVs, associando colunas pelo nome do cabeçalho
-- a amostragem importada fica em memória (não é persistida): a tela lista as amostras, permite alternar entre elas e usa a mesma configuração de correção para todas
+- o mapeamento (template) pode ser salvo com nome e reaplicado em outros CSVs, associando colunas pelo nome do cabeçalho. Sem conta, fica no navegador (localStorage); com conta, fica na conta e vale em qualquer dispositivo (seção 1.5)
+- a amostragem importada como conjunto fica em memória: a tela lista as amostras, permite alternar entre elas e usa a mesma configuração de correção para todas. Com conta, cada amostra interpretada vira uma análise independente no histórico (seção 1.5)
 - amostras com dados faltantes ou inválidos são importadas sinalizadas e corrigidas no formulário
 
 ### 1.3 Tela de simulações
@@ -72,6 +72,23 @@ Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
 - Regras agronômicas adotadas e a fonte de cada uma (RNF05).
 - Escopo excluído e limitações do resultado.
 
+### 1.5 Contas, histórico e telas de conta
+
+**Uso anônimo (padrão).** Todas as telas funcionam sem cadastro ou login. Nada do uso anônimo é gravado no servidor: o resultado não vai para o histórico, e templates e faixas personalizadas ficam no navegador (localStorage).
+
+**Conta.** Cadastro com nome, e-mail e senha (mínimo de 8 caracteres). A conta é criada não confirmada: o sistema envia um e-mail de confirmação e só permite entrar depois que o link for aberto. Login com e-mail e senha, com a sessão mantida entre visitas e o usuário indicado na barra superior. Sair volta ao modo anônimo. Recuperação de senha por link de redefinição; ao redefinir, as sessões abertas são encerradas. Respostas de cadastro e recuperação são iguais existindo ou não a conta.
+
+**Histórico (somente na tela de interpretação).**
+- Cada interpretação concluída com sucesso (formulário, amostra de CSV ou média de amostras) é salva automaticamente na conta, com os dados do laudo, a configuração de correção, as faixas personalizadas usadas e a identificação da amostra, quando houver.
+- Interpretação falhada na validação não é salva. Se o histórico não puder ser gravado, o resultado é exibido e o sistema avisa que a análise não foi salva.
+- Sem duplicatas: uma análise idêntica a outra já salva não cria novo item; o existente sobe para o topo da lista.
+- O histórico guarda os valores informados, não o resultado. Ao reabrir, a tela de análise é preenchida e o resultado é recalculado com as faixas salvas junto da análise, sem criar item nem mudar a ordem. Se as regras do sistema mudaram, o sistema avisa que o resultado pode diferir do original. Alterar e interpretar de novo usa as faixas atuais da conta e aplica as mesmas regras de salvamento.
+- A lista do histórico mostra somente as análises do próprio usuário, da mais recente para a mais antiga, paginada, com renomear e excluir (exclusão com confirmação).
+
+**Templates e faixas na conta.** Conectado, o usuário salva, aplica e remove templates de CSV e personaliza ou restaura faixas na conta, disponíveis em qualquer dispositivo. Ao entrar, se houver templates ou faixas no navegador que ainda não estão na conta, o sistema pergunta se deseja importá-los: a importação copia sem apagar nada do navegador e mantém a versão da conta em caso de conflito. "Não importar" não volta a ser perguntado para aquela conta naquele navegador.
+
+**Telas de conta.** Entrar (`/login`), criar conta (`/register`), esqueci a senha (`/forgot-password`), redefinir a senha (`/reset-password`), confirmar o e-mail (`/confirm-email`) e o histórico, que não é uma tela própria: abre num painel lateral (drawer) a partir do menu superior e dos atalhos da tela de interpretação. A análise reaberta do histórico usa a tela de interpretação (`/analysis`).
+
 ---
 
 ## 2. Produtos
@@ -80,7 +97,7 @@ Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
 - Organizados por tipo: calcário, gesso, fontes de fósforo, fontes de potássio.
 - Cada simulação tem um **select de produto**, que preenche PRNT, concentração, eficiência e composição conforme o tipo.
 - Os campos preenchidos são **editáveis** pelo usuário.
-- A edição vale **somente para o cálculo atual**. Não há persistência, cadastro nem catálogo.
+- A edição vale **somente para o cálculo atual**. Não há cadastro nem catálogo de produtos. Quando a análise é guardada no histórico, grava os parâmetros usados nela, sem criar um cadastro.
 - Os valores editados são **validados no servidor** antes do cálculo.
 
 ---
@@ -95,7 +112,18 @@ Removido em relação à proposta:
 - **preço de produto, custo estimado por área e comparação por custo** (RF11)
 - equivalência kg/ha e kg/alqueire e gráfico de dose × custo
 - entrada de área pelo usuário — dose sempre por hectare
-- histórico de análises persistido e comparação lado a lado entre múltiplas amostras (a importação de CSV permite alternar entre as amostras de uma amostragem, em memória)
+- comparação lado a lado entre múltiplas análises, do histórico ou de uma amostragem CSV (a importação permite alternar entre as amostras de uma amostragem, em memória; no histórico, cada análise é aberta separadamente)
+- persistência da amostragem CSV como conjunto (cada amostra interpretada vira uma análise independente)
+
+Excluídos da entrega de contas e histórico:
+
+- histórico das simulações (fósforo, potássio, calcário, gesso)
+- login social
+- papéis, permissões e compartilhamento de análises entre usuários
+- busca e filtros no histórico
+- edição de perfil, troca de e-mail e exclusão de conta
+- limpeza periódica de registros de usuários anônimos
+- hospedagem e provisionamento do Postgres de produção
 
 Já estava fora pela proposta e continua fora:
 
@@ -103,7 +131,7 @@ Já estava fora pela proposta e continua fora:
 - emissão de receituário agronômico
 - integração automática com laboratórios e leitura de laudos em formatos externos (exceto a importação manual de CSV de amostragem descrita na seção 1.2; PDF, xlsx e outros formatos seguem fora)
 - compra de insumos e controle da aplicação no campo
-- múltiplos papéis de usuário, níveis de permissão e fluxo de aprovação
+- múltiplos papéis de usuário, níveis de permissão e fluxo de aprovação (cada conta é de um único usuário, sem papéis)
 
 ---
 
@@ -147,7 +175,10 @@ Regras gerais:
 
 ## 6. Arquitetura
 
-- Aplicação **Next.js única**. Sem backend nem API independente.
+- Aplicação **Next.js única**. Sem backend nem API independente: a API de autenticação (Better Auth) roda como rota do próprio Next.js (`/api/auth/[...all]`).
+- **Banco de dados:** PostgreSQL acessado com Drizzle ORM (driver `pg`). Migrações SQL versionadas na pasta `drizzle/`.
+- **Autenticação:** Better Auth, com sessão em cookie e sessão anônima criada no cliente. Tabelas de usuário, sessão, conta e verificação seguem o formato gerado pela biblioteca.
+- **E-mail:** SMTP (nodemailer), para confirmação e redefinição de senha.
 - Componentes React para formulários, navegação, tabelas, gráficos e mensagens.
 - Validações e cálculos executados no servidor por funções da própria aplicação.
 
@@ -159,6 +190,7 @@ Módulos (seção 3.12 da proposta):
 | funções de servidor | recebimento, validação e coordenação do processamento |
 | módulos agronômicos | fórmulas, conversões, classificações e simulações |
 | dados de referência | tabelas de interpretação, parâmetros das regras e lista fixa de produtos |
+| conta e histórico | autenticação, histórico de análises, templates e faixas da conta, repositórios no PostgreSQL |
 
 - Módulos agronômicos implementados como funções que recebem dados e devolvem resultados, sem acessar a interface.
 - Nenhuma fórmula dentro de componente visual ou de função que recebe formulário.
@@ -191,6 +223,7 @@ Pontos do `proposta.pdf` que ficaram divergentes desta decisão e precisam ser r
 - **Seção 3.9** — cita geração de relatório em PDF.
 - **Tabela 1 (requisitos funcionais)** — remover RF09, RF11 e RF13; reescrever RF10 como "editar os parâmetros do produto selecionado para a simulação atual".
 - **Seção 3.12** — remover o módulo de relatórios.
+- **Autenticação e histórico** — a proposta precisa refletir que há contas (e-mail e senha, com confirmação e recuperação) e uso anônimo; que as análises interpretadas, os templates de CSV e as faixas personalizadas são salvos na conta; e que o banco é PostgreSQL com Drizzle e a autenticação é feita com Better Auth. O resumo, os objetivos, os requisitos funcionais e a arquitetura precisam citar esses pontos, e a seção 3.12 deve descrever o módulo de conta e persistência.
 
 Inconsistências pré-existentes, não relacionadas a estas decisões:
 

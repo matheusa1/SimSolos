@@ -33,7 +33,7 @@ export const references = {
   interpretation: {
     title: "Tabelas de interpretação",
     description:
-      "Valores sublinhados estão pendentes de conferência com a tabela do manual. Os limites podem ser personalizados e ficam salvos neste navegador. Quando não há regra compatível, o atributo é não classificável.",
+      "Valores sublinhados estão pendentes de conferência com a tabela do manual. Os limites podem ser personalizados e ficam salvos na sua conta, se você estiver conectado, ou neste navegador. Quando não há regra compatível, o atributo é não classificável.",
     methodLabel: "Método:",
     unitLabel: "Unidade:",
     sourcesLabel: "Fonte:",
@@ -49,7 +49,7 @@ export const references = {
     openLabel: "Editar valores de {rule}",
     title: "Editar valores: {rule}",
     description:
-      "Informe o limite superior de cada classe; a última classe não tem limite. Os valores ficam salvos neste navegador e passam a valer na interpretação do laudo.",
+      "Informe o limite superior de cada classe; a última classe não tem limite. Os valores ficam salvos na sua conta, se você estiver conectado, ou neste navegador, e passam a valer na interpretação do laudo.",
     save: "Salvar",
     cancel: "Cancelar",
     restoreRule: "Restaurar padrão desta tabela",
@@ -64,7 +64,7 @@ export const references = {
   },
   parameters: {
     title: "Parâmetros e produtos",
-    note: "Valores padrão editáveis em cada cálculo; essas alterações não ficam salvas.",
+    note: "Valores padrão editáveis em cada cálculo; as alterações não mudam estes padrões. Com conta, a configuração usada é salva junto da análise no histórico.",
     liming: {
       title: "Calagem",
       referenceDepth: "Camada de referência",
@@ -129,7 +129,7 @@ export const references = {
         "Relatório em PDF, catálogo e cadastro de produtos",
         "Preço, custo por área e comparação por custo",
         "Entrada de área — a dose é sempre por hectare",
-        "Histórico de análises e comparação entre amostras",
+        "Comparação entre amostras ou entre análises do histórico",
         "Integração automática com laboratórios e leitura de laudos externos",
       ],
     },

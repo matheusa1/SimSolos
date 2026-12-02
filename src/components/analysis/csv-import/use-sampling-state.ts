@@ -26,6 +26,7 @@ export function useSamplingState(deps: SampleLoaderDeps) {
   };
   const discard = () => {
     setState(discardSamples());
+    deps.updateSource({ type: "samplingDiscarded" });
     setAverageMode(false);
     setNotice(ptBR.csvImport.samples.discarded);
     importButtonRef.current?.focus();

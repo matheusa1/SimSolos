@@ -1,47 +1,45 @@
 "use client";
 
 import { useRef, useTransition } from "react";
+import { SOURCE_READY_TIMEOUT_MS } from "@/components/account-data/model/timeouts";
 import { useInterpretationOverrides } from "@/components/interpretation-overrides";
 import { interpretAnalysisAction } from "@/server/analysis/actions";
-import type { AnalysisFieldErrors, AnalysisResponse, AnalysisResult } from "@/server/analysis/interpret-analysis";
-import { NO_ANALYSIS_ERRORS } from "./analysis-errors-model";
+import type { Outcome } from "./analysis-outcome-model";
 import { toRawInput, type AnalysisFormValues } from "./analysis-form-model";
 import { toRawConfig, type CorrectionConfigValues } from "./correction-config-model";
+import type { FormSource } from "./csv-import/model/sample-label";
+import { interpretWhileLatest, type InterpretationRequest, type SentOverrides } from "./interpretation-request";
+import { useFormSource } from "./use-form-source";
 
-export type Outcome = { fieldErrors: AnalysisFieldErrors; result: AnalysisResult | null };
+export { INITIAL_OUTCOME, type Outcome } from "./analysis-outcome-model";
 
-export const INITIAL_OUTCOME: Outcome = { fieldErrors: NO_ANALYSIS_ERRORS, result: null };
-
-/** A failed submission clears the previous result so it is never shown next to inputs it does not match. */
-function outcomeOf(response: AnalysisResponse): Outcome {
-  if (!response.ok) return { fieldErrors: response.fieldErrors, result: null };
-  return { fieldErrors: NO_ANALYSIS_ERRORS, result: response.result };
-}
+/** The Server Action, with the bounds of the active source and for whom they were prepared (CA18). */
+const interpret = (request: InterpretationRequest, { overrides, skipHistory, expectedUserId }: SentOverrides) =>
+  interpretAnalysisAction(request.input, request.config, overrides, request.sampleLabel, { skipHistory, expectedUserId });
 
 /**
- * Sends the report, settings and this browser's customized interpretation bounds to the server.
+ * Sends the report, settings, the customized bounds of the active source (this browser or the
+ * account, waited for while loading, CA20/CA23) and the identification of the sample on the form.
  * Each request gets a ticket; a response whose ticket is no longer the latest (a newer request
  * started, or `invalidate` was called because the form moved to another sample) is discarded.
  */
-export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void) {
+export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void, initialSource: FormSource) {
   const [isPending, startTransition] = useTransition();
-  const { overrides } = useInterpretationOverrides();
+  const { prepare } = useInterpretationOverrides();
   const latestTicket = useRef(0);
-
+  const { updateSource, currentLabel } = useFormSource(initialSource);
   const invalidate = () => {
     latestTicket.current += 1;
   };
 
   const submitAnalysis = (values: AnalysisFormValues, config: CorrectionConfigValues) => {
-    const rawInput = toRawInput(values);
-    const rawConfig = toRawConfig(config);
-    latestTicket.current += 1;
-    const ticket = latestTicket.current;
+    const request = { input: toRawInput(values), config: toRawConfig(config), sampleLabel: currentLabel() };
+    const ticket = ++latestTicket.current;
     startTransition(async () => {
-      const response = await interpretAnalysisAction(rawInput, rawConfig, overrides);
-      if (ticket !== latestTicket.current) return;
-      startTransition(() => setOutcome(outcomeOf(response)));
+      const isLatest = () => ticket === latestTicket.current;
+      const outcome = await interpretWhileLatest(request, { prepare: () => prepare(SOURCE_READY_TIMEOUT_MS), interpret, isLatest });
+      if (outcome) startTransition(() => setOutcome(outcome));
     });
   };
-  return { isPending, submitAnalysis, invalidate };
+  return { isPending, submitAnalysis, invalidate, updateSource };
 }

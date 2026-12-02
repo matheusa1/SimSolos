@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+import { deleteAnalysisAction } from "@/server/history/actions";
+import { deleteOutcome, runHistoryAction, type HistoryActionOutcome } from "../model/action-outcome";
+import { pageBeforeDelete } from "../model/pagination";
+import { settleDelete } from "../model/settle";
+import type { HistoryBoardActions } from "../use-history-board";
+
+type DeleteOptions = { id: string; page: number; itemCount: number; board: HistoryBoardActions };
+
+/** Deletes and tells the list; only a refusal is left for the dialog to show. */
+async function requestDeletion({ id, page, itemCount, board }: DeleteOptions): Promise<HistoryActionOutcome | null> {
+  board.startAction(id);
+  const outcome = deleteOutcome(await runHistoryAction(() => deleteAnalysisAction(id)));
+  return settleDelete(outcome, id, board, pageBeforeDelete(page, itemCount)) ? null : outcome;
+}
+
+/** Confirmation dialog of one deletion; cancelling changes nothing (CA17). */
+export function useDeleteAnalysis(options: DeleteOptions) {
+  const [isOpen, setOpen] = useState(false);
+  const [isPending, setPending] = useState(false);
+  const [failure, setFailure] = useState<HistoryActionOutcome>();
+  // The dialog cannot be dismissed while the request runs.
+  const changeOpen = (open: boolean) => {
+    if (isPending) return;
+    setFailure(undefined);
+    setOpen(open);
+  };
+  const confirm = async () => {
+    if (isPending) return;
+    setPending(true);
+    setFailure(undefined);
+    const refusal = await requestDeletion(options);
+    setPending(false);
+    return refusal ? setFailure(refusal) : setOpen(false);
+  };
+  return { isOpen, isPending, failure, changeOpen, confirm };
+}

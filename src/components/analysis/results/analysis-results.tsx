@@ -8,10 +8,11 @@ import { CorrectionSummary } from "./correction-summary";
 import { IndicatorCards } from "./indicator-cards";
 import { OutOfTargetChips } from "./out-of-target-chips";
 import { ResultsSectionHeader } from "./results-section-header";
+import type { ResultOrigin } from "./results-view-model";
 
 const TITLE_ID = "analysis-results-title";
 
-export function AnalysisResults({ result }: { result: AnalysisResult }) {
+export function AnalysisResults({ result, origin }: { result: AnalysisResult; origin: ResultOrigin }) {
   return (
     <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4 md:gap-6">
       <ResultsSectionHeader id={TITLE_ID} />
@@ -20,6 +21,7 @@ export function AnalysisResults({ result }: { result: AnalysisResult }) {
         classifications={result.classifications}
         clayBand={result.soil.clayBand}
         customizedAttributes={result.customizedAttributes}
+        origin={origin}
       />
       <OutOfTargetChips items={result.outOfTarget} />
       <CorrectionSummary result={result} />

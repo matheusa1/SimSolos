@@ -32,11 +32,11 @@ function SummaryAlert({ wizard }: { wizard: CsvImportWizard }) {
 }
 
 export function FinishStep({ wizard }: { wizard: CsvImportWizard }) {
-  const form = useSaveMappingForm(wizard);
+  const { nameRef, ...form } = useSaveMappingForm(wizard);
   return (
     <div className="flex flex-col gap-4">
       <SummaryAlert wizard={wizard} />
-      <SaveMappingForm form={form} />
+      <SaveMappingForm form={form} nameRef={nameRef} />
       <ConcludeButton status={form.status} onClick={wizard.close} />
     </div>
   );

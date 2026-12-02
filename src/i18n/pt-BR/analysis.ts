@@ -60,7 +60,7 @@ export const analysis = {
       targetCmolcDm3: "Meta de K",
       targetHint: "Vazio = meta de referência da faixa de argila",
     },
-    note: "A edição não cria cadastro nem catálogo: nada é persistido após o cálculo.",
+    note: "A edição não cria cadastro nem catálogo. Sem conta, a configuração não é guardada; com conta, a usada na interpretação é salva junto da análise no histórico.",
     cancel: "Cancelar",
     apply: "Aplicar",
     close: "Fechar",

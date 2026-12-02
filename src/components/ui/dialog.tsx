@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 import { ptBR } from "@/i18n/pt-BR"
+import { BLOCKED_BUTTON_CLASS } from "@/lib/blocked-button-class"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -44,9 +45,12 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeBlocked = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** Disables the close button while keeping it focusable (e.g. while saving). */
+  closeBlocked?: boolean
 }) {
   return (
     <DialogPortal>
@@ -66,8 +70,10 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className={cn("absolute top-2 right-2", BLOCKED_BUTTON_CLASS)}
                 size="icon-sm"
+                disabled={closeBlocked}
+                focusableWhenDisabled
               />
             }
           >

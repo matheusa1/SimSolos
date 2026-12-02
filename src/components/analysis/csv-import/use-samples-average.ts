@@ -24,6 +24,7 @@ function turnOn(deps: AverageDeps, current: SamplesState) {
   deps.setAverageMode(true);
   deps.setNotice("");
   deps.setValues(entered.average.values);
+  deps.updateSource({ type: "averageShown" });
   deps.clearOutcome();
   deps.interpret(entered.average.values);
 }

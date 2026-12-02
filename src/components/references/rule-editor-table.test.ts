@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ptBR } from "@/i18n/pt-BR";
 import {
   createTableDraft,
+  restoreTableChanges,
   setTableDraftValue,
   submitTableDraft,
   tableEditorGroups,
@@ -88,5 +89,16 @@ describe("submitTableDraft", () => {
       kind: "invalid",
       errors: { [P_LTE15]: [null, texts.notAscending, null, null] },
     });
+  });
+});
+
+describe("restoreTableChanges", () => {
+  it("CA20: restores every band of the table being edited", () => {
+    expect(restoreTableChanges(phosphorusDraft())).toEqual([
+      { ruleId: P_LTE15, kind: "restore" },
+      { ruleId: "phosphorus-mehlich1-gt15lte35", kind: "restore" },
+      { ruleId: "phosphorus-mehlich1-gt35lte60", kind: "restore" },
+      { ruleId: P_GT60, kind: "restore" },
+    ]);
   });
 });

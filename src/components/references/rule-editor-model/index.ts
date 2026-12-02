@@ -3,6 +3,7 @@ export { ruleBoundFields, ruleEditorFields, type RuleBoundField, type RuleEditor
 export { submitRuleDraft, type RuleDraftOutcome } from "./submit";
 export {
   createTableDraft,
+  restoreTableChanges,
   setTableDraftValue,
   submitTableDraft,
   tableEditorGroups,
