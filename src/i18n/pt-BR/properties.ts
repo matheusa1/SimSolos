@@ -41,6 +41,10 @@ export const properties = {
     actions: { save: "Salvar propriedade", cancel: "Cancelar" },
     returnFromImport: "Propriedade criada. Volte à aba da importação e atualize a lista.",
     errors: {
+      "input.invalid": "Os dados enviados não são válidos. Revise o formulário e tente de novo.",
+      "name.invalid": "Informe o nome da propriedade.",
+      "municipality.invalid": "Informe o município como texto.",
+      "notes.invalid": "Informe as observações como texto.",
       "name.required": "Informe o nome da propriedade.",
       "name.tooLong": "O nome está longo demais. Abrevie para continuar.",
       "name.duplicate": "Já existe uma propriedade com este nome. Escolha outro nome.",
