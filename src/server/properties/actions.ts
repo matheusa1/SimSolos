@@ -1,0 +1,41 @@
+"use server";
+
+import { AccountError, withAccount, type AccountResult } from "@/server/account";
+import {
+  createProperty,
+  deleteProperty,
+  listProperties,
+  type CreatePropertyResult,
+  type PropertySummary,
+} from "./properties-repository";
+import { parsePropertyInput } from "./property-input";
+
+// Server Functions are reachable by direct POST: payloads are untrusted and the owner comes only from the session.
+
+/** An id from the client; anything but a string is "notFound", like a missing or foreign property (CA17). */
+function requirePropertyId(raw: unknown): string {
+  if (typeof raw !== "string") throw new AccountError("notFound");
+  return raw;
+}
+
+/** Server Action: the signed-in user's properties, newest first (CA07). */
+export async function listPropertiesAction(): Promise<AccountResult<PropertySummary[]>> {
+  return withAccount(({ db, userId }) => listProperties(db, userId));
+}
+
+/**
+ * Server Action: creates a property of the signed-in user. Invalid input is a domain outcome with
+ * per-field error codes (not an account failure), so the form can show them (CA09, CA11).
+ */
+export async function createPropertyAction(raw: unknown): Promise<AccountResult<CreatePropertyResult>> {
+  return withAccount(async ({ db, userId }) => {
+    const parsed = parsePropertyInput(raw);
+    if (!parsed.ok) return { status: "invalid", fieldErrors: parsed.fieldErrors };
+    return createProperty(db, userId, parsed.data);
+  });
+}
+
+/** Server Action: deletes one of the signed-in user's properties, after the UI confirmed it (CA10). */
+export async function deletePropertyAction(id: unknown): Promise<AccountResult<void>> {
+  return withAccount(({ db, userId }) => deleteProperty(db, userId, requirePropertyId(id)));
+}
