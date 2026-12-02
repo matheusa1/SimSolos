@@ -4,11 +4,12 @@ import { AccountError, withAccount, type AccountResult } from "@/server/account"
 import {
   createProperty,
   deleteProperty,
+  findOwnedPropertyGeometry,
   listProperties,
   type CreatePropertyResult,
   type PropertySummary,
 } from "./properties-repository";
-import { parsePropertyInput } from "./property-input";
+import { parsePropertyInput, type GeoJsonPolygon } from "./property-input";
 
 // Server Functions are reachable by direct POST: payloads are untrusted and the owner comes only from the session.
 
@@ -38,4 +39,13 @@ export async function createPropertyAction(raw: unknown): Promise<AccountResult<
 /** Server Action: deletes one of the signed-in user's properties, after the UI confirmed it (CA10). */
 export async function deletePropertyAction(id: unknown): Promise<AccountResult<void>> {
   return withAccount(({ db, userId }) => deleteProperty(db, userId, requirePropertyId(id)));
+}
+
+/** Server Action: the polygon of one of the signed-in user's properties, to draw it on a map (CA14). */
+export async function getPropertyGeometryAction(id: unknown): Promise<AccountResult<GeoJsonPolygon>> {
+  return withAccount(async ({ db, userId }) => {
+    const geometry = await findOwnedPropertyGeometry(db, userId, requirePropertyId(id));
+    if (!geometry) throw new AccountError("notFound");
+    return geometry;
+  });
 }

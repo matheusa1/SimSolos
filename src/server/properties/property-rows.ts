@@ -17,6 +17,9 @@ export const summaryColumns = {
   createdAt: property.createdAt,
 };
 
+/** The stored polygon as GeoJSON text (lng/lat), read only when a map needs to draw it. */
+export const geoJsonColumn = sql<string>`ST_AsGeoJSON(${property.geom}::geometry)`;
+
 /** Malformed ids never reach the database, so they answer like any missing property. */
 export function isPropertyId(raw: string): boolean {
   return UUID_PATTERN.test(raw);

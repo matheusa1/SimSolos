@@ -2,8 +2,15 @@ import { and, desc, eq } from "drizzle-orm";
 import { AccountError } from "@/server/account/with-account";
 import type { Database } from "@/server/db/database";
 import { property } from "@/server/db/schema";
-import type { PropertyFieldErrors, PropertyInput } from "./property-input";
-import { insertProperty, isPropertyId, isUniqueViolation, isValidPolygon, summaryColumns } from "./property-rows";
+import type { GeoJsonPolygon, PropertyFieldErrors, PropertyInput } from "./property-input";
+import {
+  geoJsonColumn,
+  insertProperty,
+  isPropertyId,
+  isUniqueViolation,
+  isValidPolygon,
+  summaryColumns,
+} from "./property-rows";
 
 export type PropertySummary = {
   id: string;
@@ -57,4 +64,11 @@ export async function findOwnedProperty(db: Database, userId: string, id: string
   if (!isPropertyId(id)) return null;
   const [row] = await db.select({ id: property.id, name: property.name }).from(property).where(ownedBy(userId, id));
   return row ?? null;
+}
+
+/** The polygon of the account's property, or null when missing, malformed or someone else's (CA14). */
+export async function findOwnedPropertyGeometry(db: Database, userId: string, id: string): Promise<GeoJsonPolygon | null> {
+  if (!isPropertyId(id)) return null;
+  const [row] = await db.select({ geoJson: geoJsonColumn }).from(property).where(ownedBy(userId, id));
+  return row ? (JSON.parse(row.geoJson) as GeoJsonPolygon) : null;
 }
