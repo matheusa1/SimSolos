@@ -1,8 +1,9 @@
-# Local development database only. Credentials are intentionally weak and must
-# never be used in production. Start with: docker compose up -d db
+# Local development database only (Postgres + PostGIS). Credentials are intentionally weak
+# and must never be used in production.
+# Start with: docker compose up -d db
 services:
   db:
-    image: postgres:17-alpine
+    image: postgis/postgis:17-3.5-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: simsolo
