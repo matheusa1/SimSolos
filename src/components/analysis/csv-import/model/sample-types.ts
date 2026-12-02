@@ -2,6 +2,9 @@ import type { AnalysisFieldName, AnalysisFormValues } from "../../analysis-form-
 
 export type SampleStatus = "ok" | "incomplete" | "error";
 
+/** Where a plot sits inside the linked property (WGS84). */
+export type PlotLocation = { lng: number; lat: number };
+
 export type Sample = {
   id: string;
   name: string;
@@ -9,6 +12,8 @@ export type Sample = {
   /** Fields filled by derivation instead of read from the file. */
   calculated: AnalysisFieldName[];
   status: SampleStatus;
+  /** Null until the user places the plot on the map. */
+  location: PlotLocation | null;
 };
 
 /** Required information that neither a column nor a derivation can provide. */

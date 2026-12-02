@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ptBR } from "@/i18n/pt-BR";
+import { clearLocationsOnLinkChange } from "./model/plot-locations";
 import { createSamplesState, discardSamples, type SamplesState } from "./model/samples-state";
 import type { LinkedProperty } from "./model/property-link";
 import type { Sample } from "./model/sample-types";
@@ -17,9 +18,15 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
   const [state, setState] = useState<SamplesState | null>(null);
   const [notice, setNotice] = useState("");
   const [averageMode, setAverageMode] = useState(false);
-  const { linkedProperty, changeLink, resetLink } = useSamplingLink(deps.updateLink);
+  const { linkedProperty, changeLink: setLink, resetLink } = useSamplingLink(deps.updateLink);
   const importButtonRef = useRef<HTMLButtonElement>(null);
   const load = useSampleLoader(deps);
+
+  // Plot positions belong to one property: choosing another or removing it clears them (CA08).
+  const changeLink = (linked: LinkedProperty | null) => {
+    setState((current) => clearLocationsOnLinkChange(current, linkedProperty, linked));
+    setLink(linked);
+  };
 
   const apply = (samples: Sample[], linked: LinkedProperty | null) => {
     const next = createSamplesState(samples);

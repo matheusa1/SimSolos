@@ -8,7 +8,7 @@ const COMPLETE = { clayPercent: "30", phosphorus: "5", carbon: "12", phCaCl2: "5
 const FORM = { ...initialAnalysisValues(), ...COMPLETE, targetBaseSaturation: "70" };
 
 function sample(id: string, phosphorus = "5", status: Sample["status"] = "ok"): Sample {
-  return { id, name: `Name ${id}`, values: { ...FORM, phosphorus }, calculated: [], status };
+  return { id, name: `Name ${id}`, values: { ...FORM, phosphorus }, calculated: [], status, location: null };
 }
 
 function stateOf(...samples: Sample[]) {

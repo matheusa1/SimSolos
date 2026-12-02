@@ -60,6 +60,7 @@ function buildSample(table: CsvTable, mapping: ColumnMapping, row: string[], pos
     values: calcium.values,
     calculated: [...carbon.calculated, ...calcium.calculated],
     status: statusOf(calcium.values, read.nonNumeric),
+    location: null,
   };
 }
 
