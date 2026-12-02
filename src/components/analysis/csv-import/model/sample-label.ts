@@ -1,5 +1,5 @@
 import { ptBR } from "@/i18n/pt-BR";
-import type { Sample } from "./sample-types";
+import type { PlotLocation, Sample } from "./sample-types";
 
 /**
  * Where the data on the form came from. It follows the form, not the sampling: corrections to a
@@ -8,7 +8,7 @@ import type { Sample } from "./sample-types";
  */
 export type FormSource =
   | { kind: "manual" }
-  | { kind: "sample"; name: string }
+  | { kind: "sample"; name: string; location: PlotLocation | null }
   | { kind: "average" }
   | { kind: "saved"; label: string };
 
@@ -16,8 +16,8 @@ export const MANUAL_SOURCE: FormSource = { kind: "manual" };
 
 export const AVERAGE_SOURCE: FormSource = { kind: "average" };
 
-export function sampleSource(sample: Pick<Sample, "name">): FormSource {
-  return { kind: "sample", name: sample.name };
+export function sampleSource(sample: Pick<Sample, "name" | "location">): FormSource {
+  return { kind: "sample", name: sample.name, location: sample.location };
 }
 
 /** Source of a reopened analysis: its saved label goes unchanged to the next interpretation (CA11). */
@@ -27,7 +27,7 @@ export function savedSource(label: string | null): FormSource {
 
 /** What happened to the form; turning the average off reloads the selected sample (`sampleLoaded`). */
 export type FormSourceEvent =
-  | { type: "sampleLoaded"; sample: Pick<Sample, "name"> }
+  | { type: "sampleLoaded"; sample: Pick<Sample, "name" | "location"> }
   | { type: "averageShown" }
   | { type: "formCleared" }
   | { type: "samplingDiscarded" };

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { AVERAGE_SOURCE, MANUAL_SOURCE, savedSource, sampleSource } from "./sample-label";
 import { createSamplesState } from "./samples-state";
-import { linkAfter, linkForSampling, propertyIdToSend } from "./sampling-link";
+import { linkAfter, linkForSampling, locationToSend, propertyIdToSend } from "./sampling-link";
 
 const link = { id: "p1", name: "Sítio" };
-const SAMPLE = sampleSource({ name: "T1" });
+const SAMPLE = sampleSource({ name: "T1", location: null });
 
 describe("sampling link", () => {
   it("keeps the link chosen in the wizard for a new sampling", () => {
@@ -52,5 +52,29 @@ describe("sampling link", () => {
 
   it("CA16: sends the id for the average of the sampling", () => {
     expect(propertyIdToSend(link, AVERAGE_SOURCE, false)).toBe("p1");
+  });
+
+  describe("CA09: locationToSend", () => {
+    const point = { lng: -47.1, lat: -22.9 };
+    const positioned = sampleSource({ name: "T1", location: point });
+
+    it("sends the position of the selected plot when linked", () => {
+      expect(locationToSend(link, positioned, false)).toEqual(point);
+    });
+    it("sends nothing without a link", () => {
+      expect(locationToSend(null, positioned, false)).toBeUndefined();
+    });
+    it("sends nothing for the average", () => {
+      expect(locationToSend(link, AVERAGE_SOURCE, false)).toBeUndefined();
+    });
+    it("sends nothing for a manual entry", () => {
+      expect(locationToSend(link, MANUAL_SOURCE, false)).toBeUndefined();
+    });
+    it("sends nothing when the history is skipped", () => {
+      expect(locationToSend(link, positioned, true)).toBeUndefined();
+    });
+    it("sends nothing for a plot without position", () => {
+      expect(locationToSend(link, SAMPLE, false)).toBeUndefined();
+    });
   });
 });
