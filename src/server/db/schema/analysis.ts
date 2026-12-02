@@ -1,6 +1,6 @@
 import { index, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
-import { decimal, timestampTz } from "./columns";
+import { decimal, geographyPoint, timestampTz } from "./columns";
 import { potassiumUnitEnum } from "./enums";
 import { property } from "./property";
 
@@ -14,6 +14,8 @@ export const analysis = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     // Optional link to a property; the analysis outlives it (CA10).
     propertyId: uuid("property_id").references(() => property.id, { onDelete: "set null" }),
+    // Where the plot was sampled inside the linked property; null when not positioned (CA09).
+    location: geographyPoint("location"),
     name: text("name"),
     sampleLabel: text("sample_label"),
     clayPercent: decimal("clay_percent").notNull(),
@@ -42,5 +44,6 @@ export const analysis = pgTable(
     index("analysis_user_recent_idx").on(table.userId, table.lastInterpretedAt.desc().nullsFirst(), table.id),
     // Serves the ON DELETE SET NULL of the property FK and lookups by property.
     index("analysis_property_idx").on(table.propertyId),
+    index("analysis_location_idx").using("gist", table.location),
   ],
 );

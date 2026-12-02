@@ -7,6 +7,7 @@ import {
   insertUser,
   pgErrorCode,
   PG_FOREIGN_KEY_VIOLATION,
+  PG_INVALID_PARAMETER_VALUE,
   PG_INVALID_TEXT_REPRESENTATION,
   PG_UNIQUE_VIOLATION,
 } from "../testing/fixtures";
@@ -90,5 +91,42 @@ describe("analysis constraints", () => {
     expect(result.rows.map((row) => row.indexdef)).toEqual([
       expect.stringContaining("(user_id, last_interpreted_at DESC, id)"),
     ]);
+  });
+
+  const locationOf = async (id: string) => {
+    const result = await db().execute<{ wkt: string | null }>(
+      sql`select ST_AsText(location) as wkt from analysis where id = ${id}`,
+    );
+    return result.rows[0]?.wkt;
+  };
+
+  const insertLocated = async (ewkt: string) => {
+    const location = sql<string>`ST_GeogFromText(${ewkt})`;
+    return db().insert(analysis).values({ ...analysisValues(await insertUser(db())), location }).returning();
+  };
+
+  it("CA09: stores the location of a plot as a WGS 84 point", async () => {
+    const [row] = await insertLocated("POINT(-47.5 -15.25)");
+    expect(await locationOf(row!.id)).toBe("POINT(-47.5 -15.25)");
+  });
+
+  it("CA09: stores null when the plot has no location", async () => {
+    const { id } = await insertAnalysis(db(), await insertUser(db()));
+    expect(await locationOf(id)).toBeNull();
+  });
+
+  it("rejects a location that is not a point", async () => {
+    expect(await pgErrorCode(insertLocated("LINESTRING(0 0, 1 1)"))).toBe(PG_INVALID_PARAMETER_VALUE);
+  });
+
+  it("rejects a location in a SRID other than 4326", async () => {
+    expect(await pgErrorCode(insertLocated("SRID=4269;POINT(0 0)"))).toBe(PG_INVALID_PARAMETER_VALUE);
+  });
+
+  it("indexes the location with GIST", async () => {
+    const result = await db().execute<{ indexdef: string }>(
+      sql`select indexdef from pg_indexes where indexname = 'analysis_location_idx'`,
+    );
+    expect(result.rows.map((row) => row.indexdef)).toEqual([expect.stringContaining("USING gist (location)")]);
   });
 });

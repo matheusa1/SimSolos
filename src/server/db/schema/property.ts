@@ -1,12 +1,7 @@
 import { sql } from "drizzle-orm";
-import { customType, index, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
-import { decimal, timestampTz } from "./columns";
-
-/** PostGIS polygon in WGS 84. Values travel as raw driver strings; spatial logic stays in SQL. */
-const geographyPolygon = customType<{ data: string; driverData: string }>({
-  dataType: () => "geography(Polygon,4326)",
-});
+import { decimal, geographyPolygon, timestampTz } from "./columns";
 
 /** A rural property drawn on the map. The name is stored already trimmed; the area comes from PostGIS. */
 export const property = pgTable(
