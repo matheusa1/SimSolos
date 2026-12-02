@@ -15,6 +15,8 @@ const interpretAndRecord = createInterpretationRecorder({ runForAccount: withAcc
  * this browser), saved only when it is the session user (CA18). Otherwise the response reports `failed`.
  * `options.propertyId` links the saved analysis to one of the user's properties (CA16); any other
  * property saves nothing and reports `failed`, while the interpretation is still returned (CA11).
+ * `options.location` ({ lng, lat }) is the plot position saved with the analysis (CA09); like a
+ * foreign property, a malformed point, a point without a property or outside it saves nothing (CA10).
  */
 export async function interpretAnalysisAction(
   input: unknown,
@@ -23,6 +25,7 @@ export async function interpretAnalysisAction(
   sampleLabel?: unknown,
   options?: unknown,
 ): Promise<InterpretationResponse> {
-  const { skipHistory, expectedUserId, propertyId } = (options ?? {}) as Record<string, unknown>;
-  return interpretAndRecord({ input, config, overrides: interpretationOverrides, sampleLabel, propertyId, skipHistory, expectedUserId });
+  const { skipHistory, expectedUserId, propertyId, location } = (options ?? {}) as Record<string, unknown>;
+  const overrides = interpretationOverrides;
+  return interpretAndRecord({ input, config, overrides, sampleLabel, propertyId, location, skipHistory, expectedUserId });
 }

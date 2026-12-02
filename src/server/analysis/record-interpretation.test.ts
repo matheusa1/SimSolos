@@ -195,4 +195,27 @@ describe("createInterpretationRecorder", () => {
     expect(response).toMatchObject({ ok: true, history: "failed" });
     expect(await rowsOf(userId)).toHaveLength(0);
   });
+
+  it("CA09: saves the plot position with the analysis linked to the user's property", async () => {
+    const { userId, session } = await registered();
+    const { id: propertyId } = await insertProperty(testDb.db, userId);
+    const response = await recorder(session)({ ...rawEntry, propertyId, location: { lng: 0.004, lat: 0.005 } });
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    expect(await rowsOf(userId)).toHaveLength(1);
+    expect((await rowsOf(userId))[0]?.location).not.toBeNull();
+  });
+
+  it.each([
+    ["a point outside the property", { lng: 0.02, lat: 0.004 }, true],
+    ["a point without a linked property", { lng: 0.004, lat: 0.005 }, false],
+    ["text coordinates", { lng: "abc", lat: 0.005 }, true],
+    ["latitude 91", { lng: 0.004, lat: 91 }, true],
+  ])("CA10: still returns the result but saves nothing for %s", async (_case, location, linked) => {
+    const { userId, session } = await registered();
+    const propertyId = linked ? (await insertProperty(testDb.db, userId)).id : undefined;
+    const response = await recorder(session)({ ...rawEntry, propertyId, location });
+    expect(response.ok && response.result.soil).toBeTruthy();
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(await rowsOf(userId)).toHaveLength(0);
+  });
 });

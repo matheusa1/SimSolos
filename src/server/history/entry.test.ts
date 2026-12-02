@@ -52,8 +52,23 @@ describe("parseHistoryEntry", () => {
     expect(linked && contentHash(linked)).toBe(contentHash(parseHistoryEntry(rawEntry)!));
   });
 
+  it("CA09: keeps the sample plot position", () => {
+    const location = { lng: 0.004, lat: 0.004 };
+    expect(parseHistoryEntry({ ...rawEntry, location })?.location).toEqual(location);
+  });
+
+  it("CA09: an entry without a position has no location", () => {
+    expect(parseHistoryEntry(rawEntry)?.location).toBeNull();
+  });
+
+  it("CA11: the position is not part of the content hash", () => {
+    const located = parseHistoryEntry({ ...rawEntry, location: { lng: 0.004, lat: 0.004 } });
+    expect(located && contentHash(located)).toBe(contentHash(parseHistoryEntry(rawEntry)!));
+  });
+
   it.each([
     ["the property id", { propertyId: 42 }],
+    ["the position", { location: { lng: "abc", lat: 0 } }],
     ["the report", { input: { ...rawInput, phosphorus: "x" } }],
     ["the correction config", { config: { ...rawConfig, lime: { ...rawConfig.lime, productId: "unknown" } } }],
     ["the bounds", { overrides: { potassium: [1] } }],

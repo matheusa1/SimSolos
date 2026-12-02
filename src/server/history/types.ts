@@ -9,6 +9,8 @@ export type HistoryEntry = {
   sampleLabel: string | null;
   /** Property to link (CA16), not yet checked for ownership; null links none. Not part of the content hash. */
   propertyId: string | null;
+  /** Sample plot position inside the linked property (CA09), checked on save (CA10); not part of the content hash (CA11). */
+  location: { lng: number; lat: number } | null;
 };
 
 /** Saved lab report as form values; absent optional values are `undefined`. */

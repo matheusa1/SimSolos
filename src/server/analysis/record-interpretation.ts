@@ -69,6 +69,8 @@ async function safelyRecordHistory(deps: InterpretationDependencies, recording: 
 /**
  * What the client sends. `skipHistory` and `expectedUserId` come from the client, so they can only
  * reduce persistence: exactly `true` saves nothing; an expected user other than the session's saves nothing.
+ * `location` travels with the raw entry: it is validated by `parseHistoryEntry` and checked against the
+ * linked property by the save, so a rejected point also ends as `failed` (CA10).
  */
 export type InterpretationRequest = RawHistoryEntry & { skipHistory?: unknown; expectedUserId?: unknown };
 

@@ -48,6 +48,25 @@ describe("interpretAnalysisAction", () => {
     expect(rows.map((row) => row.propertyId)).toEqual([propertyId]);
   });
 
+  it("CA09: saves the plot position given in the options", async () => {
+    const userId = await insertUser(testDb.db);
+    signIn(userId);
+    const { id: propertyId } = await insertProperty(testDb.db, userId);
+    const response = await interpretAnalysisAction(rawInput, rawConfig, {}, "T1", { propertyId, location: { lng: 0.004, lat: 0.005 } });
+    expect(response).toMatchObject({ ok: true, history: "saved" });
+    const rows = await testDb.db.select().from(analysis).where(eq(analysis.userId, userId));
+    expect(rows.map((row) => row.location !== null)).toEqual([true]);
+  });
+
+  it("CA10: returns the interpretation but saves nothing for a position outside the property", async () => {
+    const userId = await insertUser(testDb.db);
+    signIn(userId);
+    const { id: propertyId } = await insertProperty(testDb.db, userId);
+    const response = await interpretAnalysisAction(rawInput, rawConfig, {}, "T1", { propertyId, location: { lng: 1, lat: 1 } });
+    expect(response).toMatchObject({ ok: true, history: "failed" });
+    expect(await testDb.db.select().from(analysis).where(eq(analysis.userId, userId))).toHaveLength(0);
+  });
+
   it("CA02: interprets for a guest without saving", async () => {
     const response = await interpretAnalysisAction(rawInput, rawConfig);
     expect(response).toMatchObject({ ok: true, history: "skipped" });

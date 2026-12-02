@@ -14,6 +14,10 @@ describe("contentHash", () => {
     expect(contentHash(historyEntry())).toBe(base);
   });
 
+  it("CA11: ignores the plot position", () => {
+    expect(contentHash({ ...historyEntry(), location: { lng: -51.2, lat: -23.4 } })).toBe(base);
+  });
+
   it("CA11: treats '4,0' and '4' as the same value", () => {
     expect(hashWithInput({ phosphorus: "4,0" })).toBe(hashWithInput({ phosphorus: "4" }));
     expect(hashWithInput({ phosphorus: 4 })).toBe(hashWithInput({ phosphorus: " 4.00 " }));
