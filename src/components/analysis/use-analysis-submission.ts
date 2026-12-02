@@ -19,7 +19,7 @@ const interpret = (request: InterpretationRequest, { overrides, skipHistory, exp
   interpretAnalysisAction(request.input, request.config, overrides, request.sampleLabel, {
     skipHistory,
     expectedUserId,
-    propertyId: propertyIdToSend(request.linked, skipHistory),
+    propertyId: propertyIdToSend(request.linked, request.source, skipHistory),
   });
 
 /**
@@ -32,13 +32,13 @@ export function useAnalysisSubmission(setOutcome: (outcome: Outcome) => void, in
   const [isPending, startTransition] = useTransition();
   const { prepare } = useInterpretationOverrides();
   const latestTicket = useRef(0);
-  const { updateSource, updateLink, currentLabel, currentLink } = useFormSource(initialSource);
+  const { updateSource, updateLink, currentLabel, currentLink, currentSource } = useFormSource(initialSource);
   const invalidate = () => {
     latestTicket.current += 1;
   };
 
   const submitAnalysis = (values: AnalysisFormValues, config: CorrectionConfigValues) => {
-    const request = { input: toRawInput(values), config: toRawConfig(config), sampleLabel: currentLabel(), linked: currentLink() };
+    const request = { input: toRawInput(values), config: toRawConfig(config), sampleLabel: currentLabel(), linked: currentLink(), source: currentSource() };
     const ticket = ++latestTicket.current;
     startTransition(async () => {
       const isLatest = () => ticket === latestTicket.current;

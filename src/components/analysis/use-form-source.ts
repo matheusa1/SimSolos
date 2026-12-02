@@ -13,6 +13,7 @@ export function useFormSource(initial: FormSource) {
       link.current = linked;
     },
     currentLink: () => link.current,
+    currentSource: () => source.current,
     updateSource: (event: FormSourceEvent) => {
       source.current = sourceAfter(source.current, event);
     },

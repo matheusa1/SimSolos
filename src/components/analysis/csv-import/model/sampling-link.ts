@@ -1,3 +1,4 @@
+import type { FormSource } from "./sample-label";
 import type { LinkedProperty } from "./property-link";
 import type { SamplesState } from "./samples-state";
 
@@ -6,9 +7,9 @@ export function linkForSampling(state: SamplesState | null, linked: LinkedProper
   return state ? linked : null;
 }
 
-/** The property id the interpretation carries: only with a link, and never when the history is skipped. */
-export function propertyIdToSend(linked: LinkedProperty | null, skipHistory: boolean): string | undefined {
-  if (skipHistory) return undefined;
+/** Only what comes from the sampling (a sample or its average) carries the property; manual entries never do. */
+export function propertyIdToSend(linked: LinkedProperty | null, source: FormSource, skipHistory: boolean): string | undefined {
+  if (skipHistory || (source.kind !== "sample" && source.kind !== "average")) return undefined;
   return linked?.id;
 }
 
