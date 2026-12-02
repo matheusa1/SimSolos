@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { fillTemplate } from "@/lib/format";
 import { ptBR } from "@/i18n/pt-BR";
 import { importSummary } from "./model/wizard-state-derived";
+import { PropertyLinkSection } from "./property-link-section";
 import { SaveMappingForm } from "./save-mapping-form";
 import type { CsvImportWizard } from "./use-csv-import-wizard";
 import { useAnnouncement } from "./use-announcement";
@@ -36,6 +37,7 @@ export function FinishStep({ wizard }: { wizard: CsvImportWizard }) {
   return (
     <div className="flex flex-col gap-4">
       <SummaryAlert wizard={wizard} />
+      <PropertyLinkSection {...wizard.propertyLink} />
       <SaveMappingForm form={form} nameRef={nameRef} />
       <ConcludeButton status={form.status} onClick={wizard.close} />
     </div>

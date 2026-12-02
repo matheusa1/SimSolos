@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ptBR } from "@/i18n/pt-BR";
+import type { LinkedProperty } from "./model/property-link";
 import type { Sample } from "./model/sample-types";
 import { useCsvImportWizard } from "./use-csv-import-wizard";
 import { WizardFooter } from "./wizard-footer";
@@ -14,7 +15,7 @@ const texts = ptBR.csvImport.modal;
 type WizardContentProps = {
   registerClose: (close: (() => void) | null) => void;
   onClose: () => void;
-  onImport: (samples: Sample[]) => void;
+  onImport: (samples: Sample[], linked: LinkedProperty | null) => void;
 };
 
 /** Stateful part of the dialog: header and footer stay put, only the step body scrolls. */

@@ -2,13 +2,14 @@
 
 import { useCallback, useRef, type RefObject } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import type { LinkedProperty } from "./model/property-link";
 import type { Sample } from "./model/sample-types";
 import { WizardContent } from "./wizard-content";
 
 type CsvImportDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onImport: (samples: Sample[]) => void;
+  onImport: (samples: Sample[], linked: LinkedProperty | null) => void;
   /** Where focus returns when the dialog closes, since the dialog is not opened by a built-in trigger. */
   finalFocusRef: RefObject<HTMLButtonElement | null>;
 };

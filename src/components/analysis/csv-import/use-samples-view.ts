@@ -12,7 +12,7 @@ import { useSamplingState } from "./use-sampling-state";
 
 /** Composes the sampling state, the import flow, the selection and the average, plus what the panel shows. */
 export function useSamplesView(deps: SampleLoaderDeps) {
-  const { state, notice, importButtonRef, apply, discard, ...rest } = useSamplingState(deps);
+  const { state, notice, importButtonRef, apply, discard, linkedProperty, setLinkedProperty, ...rest } = useSamplingState(deps);
   const imports = useSamplesImport({ hasSamples: state !== null, apply, importButtonRef });
   const selection = useSamplesSelection({ state, values: deps.values, ...rest });
   const average = useSamplesAverage({ ...deps, state, ...rest });
@@ -27,6 +27,8 @@ export function useSamplesView(deps: SampleLoaderDeps) {
     ...selection,
     ...average,
     discard,
+    linkedProperty,
+    setLinkedProperty,
   };
 }
 
