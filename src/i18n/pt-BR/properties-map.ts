@@ -1,5 +1,6 @@
 export const propertiesMap = {
   title: "Propriedades",
+  visitorTitle: "Mapa",
   metadataTitle: "Propriedades — SimSolo",
   createAction: "Criar",
   createLabel: "Criar propriedade",

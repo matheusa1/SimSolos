@@ -10,5 +10,5 @@ export function screenItems(view: PropertyMapView): PropertyMapItem[] {
 
 /** Visitors have no properties to name the screen after (CA12). */
 export function screenTitle(view: PropertyMapView): string {
-  return view.kind === "visitor" ? ptBR.common.nav.map : ptBR.propertiesMap.title;
+  return view.kind === "visitor" ? ptBR.propertiesMap.visitorTitle : ptBR.propertiesMap.title;
 }

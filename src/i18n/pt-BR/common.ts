@@ -12,7 +12,7 @@ export const common = {
     simulations: "Simulações",
     references: "Referências e limitações",
     history: "Histórico",
-    map: "Mapa",
+    properties: "Propriedades",
   },
   map: {
     title: "Exibir ponto no mapa",

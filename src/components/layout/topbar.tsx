@@ -41,7 +41,7 @@ function MainNav() {
       <NavLink href="/analysis">{common.nav.analysis}</NavLink>
       <NavLink href="/simulations">{common.nav.simulations}</NavLink>
       <NavLink href="/references">{common.nav.references}</NavLink>
-      <NavLink href={PROPERTIES_ROUTES.list}>{common.nav.map}</NavLink>
+      <NavLink href={PROPERTIES_ROUTES.list}>{common.nav.properties}</NavLink>
       <HistoryNavButton>{common.nav.history}</HistoryNavButton>
     </nav>
   );
