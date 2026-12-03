@@ -22,6 +22,8 @@ The database image includes PostGIS (properties store their polygon as a `geogra
 
 The analysis history also uses it: `analysis.location` (`geography(Point,4326)`, nullable) stores where a CSV plot was positioned inside its linked property. When generating a migration that adds a `geography` column with `bun run db:generate`, check the SQL: drizzle-kit quotes the type (`"geography(Point,4326)"`) in `ADD COLUMN`, which PostgreSQL rejects; remove the quotes by hand, as in `drizzle/0003_*.sql`.
 
+Interpolated sample map: `src/interpolation/` is a pure module (no React, no MapLibre) behind the `Interpolator` interface (`interpolate` for the grid, `estimate` for one point). `idwInterpolator` is the only implementation; to compare another method (e.g. kriging), implement the interface and swap it in `use-interpolation-dialog.ts`, the only place that names the algorithm. `leaveOneOut` / `leaveOneOutByElement` give the cross-validation RMSE and MAE per element for any interpolator. Color classes come from the default `interpretationRules`, and the grid is computed in the browser with the modular `@turf/*` packages.
+
 Other scripts:
 
 ```bash
