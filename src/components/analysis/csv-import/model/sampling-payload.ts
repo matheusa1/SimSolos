@@ -8,9 +8,14 @@ function locationOf(sample: Sample, linked: LinkedProperty | null) {
   return linked ? sample.location : null;
 }
 
+/** Ends every cut text: what is left of an invalid value must never read as a number. */
+const CUT_MARK = "\u2026";
+
 /** Invalid values keep the raw CSV cell, which may be longer than what is saved. */
 function cut(text: string): string {
-  return text.slice(0, MAX_SAMPLE_TEXT).replace(/[\uD800-\uDBFF]$/, "");
+  if (text.length <= MAX_SAMPLE_TEXT) return text;
+  const kept = text.slice(0, MAX_SAMPLE_TEXT - CUT_MARK.length).replace(/[\uD800-\uDBFF]$/, "");
+  return `${kept}${CUT_MARK}`;
 }
 
 const cutValues = (values: Sample["values"]) => Object.fromEntries(Object.entries(values).map(([key, value]) => [key, cut(value)]));

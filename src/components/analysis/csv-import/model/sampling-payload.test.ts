@@ -44,8 +44,8 @@ describe("toSamplingEntry with long cells", () => {
   });
 
   it("never leaves half of a surrogate pair at the cut", () => {
-    const sample = makeSample(1, { name: `${"a".repeat(499)}\u{1F331}` });
-    expect(toSamplingEntry(makeState([sample])!, null, null).samples[0]?.name).toBe("a".repeat(499));
+    const sample = makeSample(1, { name: `${"a".repeat(498)}\u{1F331}bb` });
+    expect(toSamplingEntry(makeState([sample])!, null, null).samples[0]?.name).toBe(`${"a".repeat(498)}\u2026`);
   });
 });
 

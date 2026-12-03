@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SavedSampling } from "@/server/sampling/get-sampling";
+import { parseCsvNumber } from "./csv-number";
 import type { Sample } from "./sample-types";
 import { makeSample, makeState } from "./sampling-fixtures";
 import { toSamplingEntry } from "./sampling-payload";
@@ -60,5 +61,15 @@ describe("restoreSampling", () => {
     const data = saved(toSamplingEntry(original, null, null));
     data.samples = [];
     expect(restoreSampling(data).state).toBeNull();
+  });
+});
+
+describe("round trip of a cut cell", () => {
+  it("keeps an invalid reading invalid, even when what is left looks like a number", () => {
+    const reading = `6,8${" ".repeat(497)}check reading`;
+    const state = makeState([makeSample(1, { status: "error", values: { ...makeSample(1).values, phosphorus: reading } })])!;
+    expect(parseCsvNumber(reading)).toBeNull();
+    const restored = restoreSampling(saved(toSamplingEntry(state, null, null))).state!;
+    expect(parseCsvNumber(restored.samples[0]!.values.phosphorus)).toBeNull();
   });
 });
