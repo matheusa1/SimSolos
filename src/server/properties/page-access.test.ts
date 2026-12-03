@@ -3,11 +3,11 @@ import { AUTH_ROUTES } from "@/lib/auth-routes";
 import { decidePropertiesAccess } from "./page-access";
 
 describe("decidePropertiesAccess", () => {
-  it("CA01: redirects a guest to the sign-in page", () => {
+  it("CA12: a guest has no account access and is sent to sign-in from protected pages", () => {
     expect(decidePropertiesAccess({ status: "guest" })).toEqual({ kind: "redirect", to: AUTH_ROUTES.login });
   });
 
-  it("CA01: allows a registered user", () => {
+  it("allows a registered user", () => {
     const user = { id: "u1", name: "Ana", email: "ana@example.com" };
     expect(decidePropertiesAccess({ status: "registered", user })).toEqual({ kind: "allow" });
   });

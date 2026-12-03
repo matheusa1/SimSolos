@@ -6,7 +6,10 @@ export type PropertiesAccess =
   | { kind: "redirect"; to: string }
   | { kind: "unavailable" };
 
-/** Only a registered account may see properties (CA01); an unchecked session is not a guest. */
+/**
+ * Access to account properties: `/properties/new` redirects a guest to sign-in, while the public
+ * `/properties` screen shows the visitor view instead (CA12). An unchecked session is not a guest.
+ */
 export function decidePropertiesAccess(session: SessionUserResult): PropertiesAccess {
   if (session.status === "registered") return { kind: "allow" };
   if (session.status === "unavailable") return { kind: "unavailable" };

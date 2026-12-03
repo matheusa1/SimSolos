@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { ResizeMapAfterMount } from "@/components/map/map-point-map";
+import { ResizeMapAfterMount } from "@/components/map/resize-map-after-mount";
 import { Map, type MapRef } from "@/components/ui/map";
 import { ptBR } from "@/i18n/pt-BR";
 import type { DrawState } from "../model/draw-state";

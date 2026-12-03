@@ -11,7 +11,7 @@ import { useRetry } from "./use-retry";
 const texts = ptBR.properties.list;
 
 /** The list could not be loaded: nothing is lost, and the user can try again (CA17). */
-export function PropertiesLoadFailure({ retryLabel = texts.retry }: { retryLabel?: string }) {
+export function PropertiesLoadFailure({ retryLabel }: { retryLabel: string }) {
   const { isPending, retry } = useRetry();
   return (
     <Alert variant="destructive" role="alert">

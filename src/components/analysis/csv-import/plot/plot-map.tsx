@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type RefObject } from "react";
-import { ResizeMapAfterMount } from "@/components/map/map-point-map";
+import { ResizeMapAfterMount } from "@/components/map/resize-map-after-mount";
 import { Map, MapGeoJSON, useMap, type MapRef } from "@/components/ui/map";
 import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate } from "@/lib/format";

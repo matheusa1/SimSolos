@@ -1,12 +1,8 @@
 export const properties = {
   list: {
-    title: "Propriedades",
-    description: "Cadastre as áreas das suas propriedades e vincule as análises de solo a cada uma delas.",
-    metadataTitle: "Propriedades — SimSolo",
     createAction: "Criar propriedade",
     emptyTitle: "Nenhuma propriedade cadastrada",
     emptyDescription: "Você ainda não tem propriedades cadastradas. Crie a primeira para organizar suas amostragens.",
-    columns: { name: "Nome", municipality: "Município", area: "Área" },
     municipalityNotInformed: "Não informado",
     areaValue: "{area} ha",
     deleteAction: "Excluir",
@@ -26,7 +22,6 @@ export const properties = {
       signIn: "Entrar",
     },
     unavailable: "Não foi possível carregar as propriedades agora.",
-    retry: "Tentar de novo",
   },
   form: {
     title: "Nova propriedade",

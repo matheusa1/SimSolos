@@ -1,7 +1,7 @@
 "use client";
 
 import type { MapPoint } from "@/components/map/map-point";
-import { ResizeMapAfterMount } from "@/components/map/map-point-map";
+import { ResizeMapAfterMount } from "@/components/map/resize-map-after-mount";
 import { Map } from "@/components/ui/map";
 import { ptBR } from "@/i18n/pt-BR";
 import type { PropertyMapItem } from "@/server/properties/property-map-repository";
