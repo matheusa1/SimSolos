@@ -12,3 +12,9 @@ export function meanClay(points: readonly SamplePoint[]): number | null {
   if (clays.length === 0) return null;
   return clays.reduce((sum, clay) => sum + clay, 0) / clays.length;
 }
+
+/** The chosen element while it is still offered; otherwise the first one, or null when none is. */
+export function resolveElement(chosen: string | null, available: readonly string[]): string | null {
+  if (chosen !== null && available.includes(chosen)) return chosen;
+  return available[0] ?? null;
+}

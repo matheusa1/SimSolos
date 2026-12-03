@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SamplePoint } from "@/interpolation/types";
-import { availableElements, meanClay } from "./elements";
+import { availableElements, meanClay, resolveElement } from "./elements";
 
 const point = (values: SamplePoint["values"]): SamplePoint => ({ id: "x", lng: 0, lat: 0, values });
 
@@ -22,5 +22,20 @@ describe("meanClay", () => {
 
   it("is null when no sample has clay", () => {
     expect(meanClay([point({ phosphorus: 3 })])).toBeNull();
+  });
+});
+
+describe("resolveElement", () => {
+  it("keeps the chosen element while it is available", () => {
+    expect(resolveElement("potassium", ["phosphorus", "potassium"])).toBe("potassium");
+  });
+
+  it("falls back to the first available element by default or when the chosen one vanished", () => {
+    expect(resolveElement(null, ["phosphorus", "potassium"])).toBe("phosphorus");
+    expect(resolveElement("carbon", ["phosphorus"])).toBe("phosphorus");
+  });
+
+  it("is null when nothing is available", () => {
+    expect(resolveElement("carbon", [])).toBeNull();
   });
 });
