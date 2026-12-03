@@ -1,8 +1,8 @@
 import { asc, count, desc, eq } from "drizzle-orm";
 import type { Database } from "@/server/db/database";
-import { analysis, property } from "@/server/db/schema";
-import { linkedProperty } from "./linked-property";
-import type { AnalysisListItem, AnalysisPage } from "./types";
+import { analysis } from "@/server/db/schema";
+import { selectAnalysisListRows, toAnalysisListItem } from "./analysis-list-rows";
+import type { AnalysisPage } from "./types";
 
 export const HISTORY_PAGE_SIZE = 10;
 
@@ -18,32 +18,11 @@ async function countAnalyses(db: Database, userId: string): Promise<number> {
 }
 
 function selectPage(db: Database, userId: string, page: number) {
-  return db
-    .select({
-      id: analysis.id,
-      name: analysis.name,
-      sampleLabel: analysis.sampleLabel,
-      propertyName: property.name,
-      lastInterpretedAt: analysis.lastInterpretedAt,
-      clayPercent: analysis.clayPercent,
-      phosphorus: analysis.phosphorusMgDm3,
-      potassium: analysis.potassium,
-      potassiumUnit: analysis.potassiumUnit,
-      phCaCl2: analysis.phCaCl2,
-      carbon: analysis.carbonGDm3,
-    })
-    .from(analysis)
-    .leftJoin(property, linkedProperty)
+  return selectAnalysisListRows(db)
     .where(eq(analysis.userId, userId))
     .orderBy(desc(analysis.lastInterpretedAt), asc(analysis.id))
     .limit(HISTORY_PAGE_SIZE)
     .offset((page - 1) * HISTORY_PAGE_SIZE);
-}
-
-type PageRow = Awaited<ReturnType<typeof selectPage>>[number];
-
-function toListItem({ id, name, sampleLabel, propertyName, lastInterpretedAt, ...summary }: PageRow): AnalysisListItem {
-  return { id, name, sampleLabel, propertyName, lastInterpretedAt, summary };
 }
 
 /** The user's history, most recently interpreted first, ties broken by id (CA13). Read-only (CA14). */
@@ -51,5 +30,5 @@ export async function listAnalyses(db: Database, userId: string, requestedPage: 
   const totalPages = Math.max(1, Math.ceil((await countAnalyses(db, userId)) / HISTORY_PAGE_SIZE));
   const page = clampPage(requestedPage, totalPages);
   const rows = await selectPage(db, userId, page);
-  return { items: rows.map(toListItem), page, totalPages };
+  return { items: rows.map(toAnalysisListItem), page, totalPages };
 }

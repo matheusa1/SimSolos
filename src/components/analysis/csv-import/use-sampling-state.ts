@@ -28,6 +28,7 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
     setState(effects.state);
     if (effects.source) deps.updateSource(effects.source);
     setLink(linked);
+    return effects.state;
   };
 
   const apply = (samples: Sample[], linked: LinkedProperty | null) => {
@@ -37,6 +38,7 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
     setAverageMode(false);
     setNotice("");
     if (next) load(next);
+    return next;
   };
   const discard = () => {
     setState(discardSamples());

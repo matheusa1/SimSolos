@@ -28,6 +28,16 @@ describe("history action outcome", () => {
     expect(deleteOutcome(failure(reason))).toMatchObject({ status: "failed", message });
   });
 
+  it("CA09: announces and explains the deletion of a sampling with its own texts", () => {
+    expect(deleteOutcome(ok, "sampling")).toEqual({ status: "done", message: "Amostragem excluída." });
+    expect(deleteOutcome(failure("notFound"), "sampling")).toEqual({ status: "gone", message: "Essa amostragem não está mais no histórico." });
+    expect(deleteOutcome(failure("unavailable"), "sampling")).toMatchObject({
+      status: "failed",
+      message: "Não foi possível excluir a amostragem agora. Tente novamente em instantes.",
+    });
+    expect(deleteOutcome(failure("unauthenticated"), "sampling")).toMatchObject({ needsSignIn: true });
+  });
+
   it("CA16: explains a refused name", () => {
     expect(renameOutcome(failure("invalid"), "x")).toEqual({ status: "failed", message: "Nome inválido. Revise e tente novamente.", needsSignIn: false });
     expect(renameOutcome(failure("unavailable"), "x")).toMatchObject({ message: "Não foi possível salvar o nome agora. Tente novamente em instantes." });

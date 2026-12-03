@@ -12,6 +12,9 @@ import { SamplesStatus } from "./csv-import/samples-status";
 import { SamplesPanel } from "./csv-import/samples-panel";
 import { AnalysisForm } from "./form/analysis-form";
 import { ReopenedNotice } from "./reopen/reopened-notice";
+import { ReopenedSamplingConfirm } from "./reopen/reopened-sampling-dialog";
+import type { SamplingPageState } from "./reopen/sampling-page-state";
+import { useReopenedSampling } from "./reopen/use-reopened-sampling";
 import type { AnalysisViewInitial } from "./reopen/view-state";
 import { ResultsSlot } from "./results";
 import { useAnalysisView, type AnalysisViewState } from "./use-analysis-view";
@@ -21,6 +24,8 @@ const texts = ptBR.analysis;
 type AnalysisViewProps = {
   defaults: DefaultCorrectionConfig;
   initial: AnalysisViewInitial;
+  /** The sampling the address asks to restore (CA05). */
+  sampling: SamplingPageState;
   /** What could not be loaded, shown under the header. */
   loadNotice: ReactNode;
   /** The saved analysis left the form (cleared or replaced). */
@@ -28,8 +33,9 @@ type AnalysisViewProps = {
 };
 
 /** Analysis screen: header with the settings action, report form, settings modal and results. */
-export function AnalysisView({ defaults, initial, loadNotice, onCloseSaved }: AnalysisViewProps) {
+export function AnalysisView({ defaults, initial, sampling, loadNotice, onCloseSaved }: AnalysisViewProps) {
   const { inputSummaryRef, configSummaryRef, ...view } = useAnalysisView(defaults, initial, onCloseSaved);
+  const samplingReplace = useReopenedSampling(sampling, view.samples);
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -42,6 +48,7 @@ export function AnalysisView({ defaults, initial, loadNotice, onCloseSaved }: An
       <CorrectionConfigDialog dialog={view.configDialog} fieldErrors={view.fieldErrors} />
       <ResultsSlot view={view} />
       <ImportDialogs samples={view.samples} />
+      <ReopenedSamplingConfirm dialog={samplingReplace} finalFocusRef={view.samples.importDialog.buttonRef} />
     </div>
   );
 }

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { AnalysisListItem } from "@/server/history/types";
 import { historyItemView } from "./item-view";
 
-const item: AnalysisListItem = {
+const item: AnalysisListItem & { kind: "analysis" } = {
+  kind: "analysis",
   id: "3f2b8c1a-0000-4000-8000-000000000001",
   name: "Talhão norte",
   sampleLabel: "T1",
@@ -56,5 +57,14 @@ describe("history item view", () => {
 
   it("CA16: shows nothing extra without a property", () => {
     expect(historyItemView(item).propertyText).toBeNull();
+  });
+
+  it("CA04: marks analyses and has no sampling detail line", () => {
+    expect(historyItemView(item)).toMatchObject({ kind: "analysis", detailText: null });
+  });
+
+  it("CA04: gives a sampling its own view", () => {
+    const sampling = { kind: "sampling", id: "s1", fileName: "a.csv", propertyName: null, sampleCount: 2, placedCount: 0, updatedAt: item.lastInterpretedAt } as const;
+    expect(historyItemView(sampling)).toMatchObject({ kind: "sampling", title: "a.csv", openHref: "/analysis?sampling=s1" });
   });
 });

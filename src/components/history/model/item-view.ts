@@ -1,7 +1,9 @@
 import type { Unit } from "@/agronomy/types";
 import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate, formatQuantity } from "@/lib/format";
+import type { HistoryListItem } from "@/server/history/history-types";
 import type { AnalysisListItem, AnalysisSummary } from "@/server/history/types";
+import { samplingItemView } from "./sampling-item-view";
 
 const texts = ptBR.history;
 const { attributes } = ptBR.common;
@@ -9,6 +11,7 @@ const { attributes } = ptBR.common;
 export type SummaryEntryView = { key: string; label: string; value: string };
 
 export type HistoryItemView = {
+  kind: "analysis" | "sampling";
   id: string;
   title: string;
   /** The sample identification, only when the title is the name. */
@@ -20,6 +23,8 @@ export type HistoryItemView = {
   openHref: string;
   /** "Propriedade: {name}" when the analysis is linked to one; null otherwise. */
   propertyText: string | null;
+  /** Extra line of a sampling ("{n} amostras, {m} posicionadas"); null for analyses. */
+  detailText: string | null;
   summary: SummaryEntryView[];
 };
 
@@ -49,19 +54,26 @@ export function analysisHeading(analysis: Identification): { title: string; samp
   return { title: analysis.name || analysis.sampleLabel || texts.untitled, sampleText: sampleText(analysis) };
 }
 
-function propertyText(propertyName: string | null): string | null {
+export function propertyText(propertyName: string | null): string | null {
   if (!propertyName) return null;
   return fillTemplate(ptBR.properties.history.propertyLabel, { name: propertyName });
 }
 
-export function historyItemView(item: AnalysisListItem): HistoryItemView {
+function analysisItemView(item: AnalysisListItem): HistoryItemView {
   return {
+    kind: "analysis",
     id: item.id,
     ...analysisHeading(item),
     name: item.name ?? "",
     interpretedAt: item.lastInterpretedAt.toISOString(),
     openHref: `/analysis?analysis=${encodeURIComponent(item.id)}`,
     propertyText: propertyText(item.propertyName),
+    detailText: null,
     summary: summaryEntries(item.summary),
   };
+}
+
+/** The view of an analysis or of a sampling of the history. */
+export function historyItemView(item: HistoryListItem): HistoryItemView {
+  return item.kind === "sampling" ? samplingItemView(item) : analysisItemView(item);
 }

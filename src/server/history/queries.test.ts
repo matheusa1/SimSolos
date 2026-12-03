@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { insertUser } from "@/server/db/testing/fixtures";
+import { insertSampling, insertUser } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { HISTORY_PAGE_SIZE } from "./list-analyses";
 import { loadHistoryPage, loadSavedAnalysis } from "./queries";
@@ -42,6 +42,15 @@ describe("history queries for server components", () => {
     signIn((await userWithAnalyses(HISTORY_PAGE_SIZE + 1)).userId);
     const result = await loadHistoryPage(raw);
     expect(result.ok && result.data.page).toBe(expected);
+  });
+
+  it("CA04: lists the user's analyses and samplings together on the page", async () => {
+    const { userId, ids } = await userWithAnalyses(1);
+    const { id: samplingId } = await insertSampling(db(), userId);
+    signIn(userId);
+    const result = await loadHistoryPage(undefined);
+    const found = result.ok ? result.data.items.map((item) => `${item.kind}:${item.id}`) : [];
+    expect([...found].sort()).toEqual([`analysis:${ids[0]}`, `sampling:${samplingId}`].sort());
   });
 
   it("CA02: gives visitors without an account no history", async () => {

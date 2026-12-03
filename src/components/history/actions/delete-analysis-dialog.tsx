@@ -3,14 +3,12 @@
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate } from "@/lib/format";
 import type { HistoryItemView } from "../model/item-view";
+import { kindTexts } from "../model/kind-texts";
 import type { HistoryBoardActions } from "../use-history-board";
 import { DeleteConfirmation } from "./delete-confirmation";
 import { useDeleteAnalysis } from "./use-delete-analysis";
-
-const texts = ptBR.history.remove;
 
 type DeleteAnalysisDialogProps = {
   item: HistoryItemView;
@@ -21,11 +19,11 @@ type DeleteAnalysisDialogProps = {
 };
 
 /** The element the dialog trigger renders as. */
-function triggerButton(title: string, dateId: string) {
+function triggerButton(label: string, dateId: string) {
   return (
     <Button
       variant="destructive"
-      aria-label={fillTemplate(texts.label, { title })}
+      aria-label={label}
       aria-describedby={dateId}
       className="h-10 md:h-8"
     />
@@ -33,10 +31,11 @@ function triggerButton(title: string, dateId: string) {
 }
 
 export function DeleteAnalysisDialog({ item, dateId, ...options }: DeleteAnalysisDialogProps) {
-  const deletion = useDeleteAnalysis({ id: item.id, ...options });
+  const deletion = useDeleteAnalysis({ id: item.id, kind: item.kind, ...options });
+  const texts = kindTexts(item.kind).remove;
   return (
     <Dialog open={deletion.isOpen} onOpenChange={deletion.changeOpen}>
-      <DialogTrigger render={triggerButton(item.title, dateId)}>
+      <DialogTrigger render={triggerButton(fillTemplate(texts.label, { title: item.title }), dateId)}>
         <Trash2 aria-hidden="true" />
         {texts.action}
       </DialogTrigger>

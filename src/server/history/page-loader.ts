@@ -3,13 +3,13 @@ import { withTimeout } from "@/lib/with-timeout";
 import type { AccountResult } from "@/server/account/with-account";
 import { describeErrorSafely } from "@/server/auth/safe-log";
 import type { Database } from "@/server/db/database";
-import type { AnalysisPage } from "./types";
+import type { HistoryPage } from "./history-types";
 
 /** Upper bound for the whole check, so the page never hangs on an unreachable database (CA23). */
 export const DATABASE_CHECK_TIMEOUT_MS = 3000;
 
 export type HistoryPageLoaderDependencies = {
-  loadHistory: (rawPage: unknown) => Promise<AccountResult<AnalysisPage>>;
+  loadHistory: (rawPage: unknown) => Promise<AccountResult<HistoryPage>>;
   getDb: () => Database;
   logger: { error: (message: string) => void };
   /** Defaults to `DATABASE_CHECK_TIMEOUT_MS`. */
@@ -36,7 +36,7 @@ function isDatabaseAvailable(deps: HistoryPageLoaderDependencies): Promise<boole
  * checked: the history must report unavailability (CA23) instead of inviting to sign in (CA02).
  */
 export function createHistoryPageLoader(deps: HistoryPageLoaderDependencies) {
-  return async (rawPage: unknown): Promise<AccountResult<AnalysisPage>> => {
+  return async (rawPage: unknown): Promise<AccountResult<HistoryPage>> => {
     const result = await deps.loadHistory(rawPage);
     if (result.ok || result.reason !== "unauthenticated") return result;
     return (await isDatabaseAvailable(deps)) ? result : { ok: false, reason: "unavailable" };

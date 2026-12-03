@@ -14,6 +14,8 @@ const EXPECTED_TABLES = [
   "geography_columns",
   "geometry_columns",
   "property",
+  "sampling",
+  "sampling_sample",
   "session",
   // Created by `CREATE EXTENSION postgis`.
   "spatial_ref_sys",
