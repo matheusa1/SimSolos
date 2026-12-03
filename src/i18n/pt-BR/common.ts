@@ -13,6 +13,7 @@ export const common = {
     references: "Referências e limitações",
     history: "Histórico",
     properties: "Propriedades",
+    opensInNewTab: "(abre em nova aba)",
   },
   map: {
     title: "Exibir ponto no mapa",
