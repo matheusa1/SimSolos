@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Position } from "./plot-geometry-types";
 import { isInsidePolygon } from "./plot-geometry";
-import { nudgePoint, nudgeStep } from "./plot-nudge";
+import { nudgePoint, type MapProjection } from "./plot-nudge";
 import { placementOutcome } from "./plot-placement";
 
 const open: Position[] = [
@@ -59,17 +59,20 @@ describe("CA07: placementOutcome", () => {
 });
 
 describe("CA07: nudge", () => {
+  // 10 screen pixels per degree; screen y grows downwards and is not linear in latitude, as in Mercator
+  const projection: MapProjection = {
+    project: ([lng, lat]) => ({ x: lng * 10, y: -(lat ** 2) * 10 }),
+    unproject: ([x, y]) => ({ lng: x / 10, lat: Math.sqrt(-y / 10) }),
+  };
+
   it.each([
-    ["up", [5, 6]],
-    ["down", [5, 4]],
-    ["left", [4, 5]],
-    ["right", [6, 5]],
-  ] as const)("moves %s", (dir, expected) => {
-    expect(nudgePoint([5, 5], dir, 1)).toEqual(expected);
-  });
-  it("decreases the step as zoom grows", () => {
-    expect(nudgeStep(10)).toBeGreaterThan(nudgeStep(11));
-    expect(nudgeStep(11)).toBeGreaterThan(nudgeStep(18));
-    expect(nudgeStep(0)).toBeCloseTo((360 / 256) * 8);
+    ["up", 5, Math.sqrt(25.8)],
+    ["down", 5, Math.sqrt(24.2)],
+    ["left", 4.2, 5],
+    ["right", 5.8, 5],
+  ] as const)("moves %s by 8 screen pixels", (direction, lng, lat) => {
+    const moved = nudgePoint([5, 5], direction, projection);
+    expect(moved[0]).toBeCloseTo(lng);
+    expect(moved[1]).toBeCloseTo(lat);
   });
 });

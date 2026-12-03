@@ -11,6 +11,11 @@ const sample = (id: string, location: Sample["location"] = null): Sample => ({
   id, name: `Talhão ${id}`, values: initialAnalysisValues(), calculated: [], status: "ok", location,
 });
 const state = createSamplesState([sample("a"), sample("b", { lng: 5, lat: 5 })])!;
+// 1 screen pixel per 0.1 degree
+const projection = {
+  project: ([lng, lat]: Position) => ({ x: lng * 10, y: -lat * 10 }),
+  unproject: ([x, y]: [number, number]) => ({ lng: x / 10, lat: -y / 10 }),
+};
 const ready = () => finishLoad(startLoad(openSession(state)), { ok: true, ring: RING });
 
 describe("plot session", () => {
@@ -69,17 +74,17 @@ describe("plot session", () => {
   });
 
   it("CA07: nudges a placed plot and stops at the border", () => {
-    const moved = nudge(ready(), "b", "right", 10);
+    const moved = nudge(ready(), "b", "right", projection);
     expect(moved.draft.b!.lng).toBeGreaterThan(5);
     const edge = dropAt(ready(), "b", [10, 5]);
-    const blocked = nudge(edge, "b", "right", 10);
+    const blocked = nudge(edge, "b", "right", projection);
     expect(blocked.draft.b).toEqual({ lng: 10, lat: 5 });
     expect(blocked.warning).toBe(true);
   });
 
   it("nudging a pending plot does nothing", () => {
     const session = openSession(state);
-    expect(nudge(session, "a", "up", 10)).toEqual(session);
+    expect(nudge(session, "a", "up", projection)).toEqual(session);
   });
 
   it("removing returns the plot to pending and announces it", () => {
@@ -107,7 +112,7 @@ describe("plot session", () => {
     const loading = startLoad(ready());
     expect(loading.ring).toEqual([]);
     expect(dropAt(loading, "a", [2, 3]).draft.a).toBeNull();
-    expect(nudge(dropAt(ready(), "a", [2, 3]), "a", "up", 10).draft.a).not.toBeNull();
+    expect(nudge(dropAt(ready(), "a", [2, 3]), "a", "up", projection).draft.a).not.toBeNull();
   });
 
   it("ignores placements while the geometry failed, without a misleading outside warning", () => {

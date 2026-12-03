@@ -3,7 +3,7 @@ import { ptBR } from "@/i18n/pt-BR";
 import { openPlotDraft, placeInDraft, removeFromDraft, type PlotDraft } from "../../model/plot-draft";
 import type { SamplesState } from "../../model/samples-state";
 import type { NudgeDirection, Position } from "./plot-geometry-types";
-import { nudgePoint, nudgeStep } from "./plot-nudge";
+import { nudgePoint, type MapProjection } from "./plot-nudge";
 import { placementOutcome } from "./plot-placement";
 import type { RingLoad } from "./plot-ring";
 
@@ -57,10 +57,10 @@ export function dropAt(session: PlotSession, id: string, point: Position): PlotS
   return say({ ...session, draft }, message, id);
 }
 
-export function nudge(session: PlotSession, id: string, direction: NudgeDirection, zoom: number): PlotSession {
+export function nudge(session: PlotSession, id: string, direction: NudgeDirection, projection: MapProjection): PlotSession {
   const current = session.draft[id];
   if (!current) return session;
-  return dropAt(session, id, nudgePoint([current.lng, current.lat], direction, nudgeStep(zoom)));
+  return dropAt(session, id, nudgePoint([current.lng, current.lat], direction, projection));
 }
 
 export const removePlot = (session: PlotSession, id: string): PlotSession =>

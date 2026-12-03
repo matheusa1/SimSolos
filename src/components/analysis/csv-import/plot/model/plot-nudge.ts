@@ -1,17 +1,24 @@
 import type { NudgeDirection, Position } from "./plot-geometry-types";
 
-const TILE_SIZE_PX = 256;
 const NUDGE_PIXELS = 8;
 
-// Degrees per screen pixel at a zoom (360 / (256 * 2^zoom)) times 8 pixels
-export function nudgeStep(zoom: number): number {
-  return (360 / (TILE_SIZE_PX * 2 ** zoom)) * NUDGE_PIXELS;
-}
+/** The slice of the MapLibre map a nudge needs: conversion between lng/lat and screen pixels. */
+export type MapProjection = {
+  project: (point: Position) => { x: number; y: number };
+  unproject: (point: [number, number]) => { lng: number; lat: number };
+};
 
-export function nudgePoint(point: Position, direction: NudgeDirection, step: number): Position {
-  const [lng, lat] = point;
-  if (direction === "up") return [lng, lat + step];
-  if (direction === "down") return [lng, lat - step];
-  if (direction === "left") return [lng - step, lat];
-  return [lng + step, lat];
+const OFFSETS: Record<NudgeDirection, [number, number]> = {
+  up: [0, -NUDGE_PIXELS],
+  down: [0, NUDGE_PIXELS],
+  left: [-NUDGE_PIXELS, 0],
+  right: [NUDGE_PIXELS, 0],
+};
+
+/** Moves a point by a fixed distance on screen, so the step is the same at any zoom and latitude. */
+export function nudgePoint(point: Position, direction: NudgeDirection, projection: MapProjection): Position {
+  const { x, y } = projection.project(point);
+  const [dx, dy] = OFFSETS[direction];
+  const { lng, lat } = projection.unproject([x + dx, y + dy]);
+  return [lng, lat];
 }

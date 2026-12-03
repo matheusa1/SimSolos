@@ -14,7 +14,7 @@ export function useMarkerKeys(id: string, plot: Pick<PlotApi, "nudge" | "remove"
     if (!action || !map) return;
     event.preventDefault();
     event.stopPropagation();
-    if (action.type === "nudge") return plot.nudge(id, action.direction, map.getZoom());
+    if (action.type === "nudge") return plot.nudge(id, action.direction, map);
     plot.remove(id);
     focusTrayItem(id);
   };
