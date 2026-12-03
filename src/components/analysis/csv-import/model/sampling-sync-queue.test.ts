@@ -20,6 +20,7 @@ function deferred<T>(): Deferred<T> {
 }
 
 const entry = (fileName: string): SamplingEntry => ({
+  clientKey: "key",
   fileName,
   propertyId: null,
   samples: [],
@@ -224,7 +225,7 @@ describe("createSamplingSync", () => {
 });
 
 const sample = { name: "A", status: "ok", values: {}, calculated: [], location: null } as const;
-const withSample = (): SamplingEntry => ({ fileName: "a.csv", propertyId: null, samples: [{ ...sample, values: {}, calculated: [] }] });
+const withSample = (): SamplingEntry => ({ clientKey: "key", fileName: "a.csv", propertyId: null, samples: [{ ...sample, values: {}, calculated: [] }] });
 const spot = { lng: -48, lat: -10 };
 
 describe("createSamplingSync retry", () => {

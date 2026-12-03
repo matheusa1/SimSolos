@@ -30,6 +30,7 @@ const fileNameSchema = z
   .transform((name) => name || null);
 
 const samplingSchema = z.object({
+  clientKey: z.uuid(),
   fileName: fileNameSchema,
   propertyId: linkedPropertyIdSchema,
   samples: z.array(sampleSchema).min(1).max(MAX_SAMPLES),

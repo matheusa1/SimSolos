@@ -15,6 +15,7 @@ vi.mock("@/server/db/client", async () => {
 const { deleteSamplingAction, getSamplingAction, saveSamplingAction, updateSamplingPlacementAction } = actions;
 
 const rawEntry = () => ({
+  clientKey: crypto.randomUUID(),
   fileName: "amostras.csv",
   propertyId: null,
   samples: [{ name: "A1", status: "ok", values: { clayPercent: "35" }, calculated: [], location: null }],

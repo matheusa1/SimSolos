@@ -12,6 +12,7 @@ const sample = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const raw = (overrides: Record<string, unknown> = {}) => ({
+  clientKey: "0b8f7a52-3c1e-4d7a-9a55-2f6f0c1d9e10",
   fileName: "amostras.csv",
   propertyId: null,
   samples: [sample()],
@@ -19,6 +20,11 @@ const raw = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("parseSamplingEntry", () => {
+  it("refuses a missing or malformed import key", () => {
+    expect(parseSamplingEntry(raw({ clientKey: undefined }))).toBeNull();
+    expect(parseSamplingEntry(raw({ clientKey: "abc" }))).toBeNull();
+  });
+
   it("CA01: keeps incomplete and invalid samples with the values as typed", () => {
     const samples = [sample(), sample({ name: "B", status: "incomplete", values: {} }), sample({ name: "C", status: "error", values: { phosphorus: "abc,1" } })];
     const entry = parseSamplingEntry(raw({ samples }));
@@ -40,6 +46,7 @@ describe("parseSamplingEntry", () => {
     const propertyId = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
     const entry = parseSamplingEntry(raw({ propertyId, samples: [sample({ location: { lng: 0.004, lat: 0.005 }, calculated: ["sumOfBases"] })] }));
     expect(entry).toEqual({
+      clientKey: raw().clientKey,
       fileName: "amostras.csv",
       propertyId,
       samples: [{ name: "Amostra 1", status: "ok", values: { clayPercent: "35" }, calculated: ["sumOfBases"], location: { lng: 0.004, lat: 0.005 } }],

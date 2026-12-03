@@ -25,6 +25,7 @@ const sample = (name: string, overrides: Partial<SamplingSampleEntry> = {}): Sam
 });
 
 const entry = (overrides: Partial<SamplingEntry> = {}): SamplingEntry => ({
+  clientKey: crypto.randomUUID(),
   fileName: "amostras.csv",
   propertyId: null,
   samples: [sample("A1")],
@@ -160,4 +161,26 @@ describe("saveSampling", () => {
     expect(rows).toHaveLength(MAX_SAMPLES);
     expect(rows.at(-1)).toMatchObject({ position: MAX_SAMPLES - 1, name: `A${MAX_SAMPLES - 1}` });
   }, TEST_DATABASE_TIMEOUT_MS);
+
+  it("a retry with the same key returns the same sampling and applies the positions sent now", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    const first = entry();
+    const { id } = await saveSampling(db(), userId, first);
+    const retried = { ...first, propertyId, samples: [sample("A1", { location: INSIDE })] };
+
+    expect(await saveSampling(db(), userId, retried)).toEqual({ id });
+
+    expect(await samplingsOf(userId)).toMatchObject([{ id, propertyId }]);
+    expect(await samplesOf(id)).toMatchObject([{ position: 0, ...INSIDE }]);
+  });
+
+  it("the key is unique per user only, and a new import gets its own sampling", async () => {
+    const one = await insertUser(db());
+    const other = await insertUser(db());
+    const shared = entry();
+    const first = await saveSampling(db(), one, shared);
+    const foreign = await saveSampling(db(), other, shared);
+    const again = await saveSampling(db(), one, entry());
+    expect(new Set([first.id, foreign.id, again.id]).size).toBe(3);
+  });
 });

@@ -19,6 +19,12 @@ describe("toSamplingEntry", () => {
     expect(entry.samples[1]?.status).toBe("error");
   });
 
+  it("gives each import its own key", () => {
+    const first = toSamplingEntry(state, linked, "a.csv").clientKey;
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(toSamplingEntry(state, linked, "a.csv").clientKey).not.toBe(first);
+  });
+
   it("CA05: without a link every location is null", () => {
     const entry = toSamplingEntry(state, null, null);
     expect(entry.propertyId).toBeNull();

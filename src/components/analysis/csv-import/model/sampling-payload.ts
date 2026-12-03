@@ -20,6 +20,7 @@ function toSampleEntry(sample: Sample, linked: LinkedProperty | null): SamplingS
 
 export function toSamplingEntry(state: SamplesState, linked: LinkedProperty | null, fileName: string | null): SamplingEntry {
   return {
+    clientKey: crypto.randomUUID(),
     fileName,
     propertyId: linked?.id ?? null,
     samples: state.samples.map((sample) => toSampleEntry(sample, linked)),

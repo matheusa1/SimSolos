@@ -14,6 +14,8 @@ export type SamplingSampleEntry = {
 
 /** A whole CSV import, validated and ready to be saved (CA01). */
 export type SamplingEntry = {
+  /** Generated once per import and resent on retries, so a save never happens twice. */
+  clientKey: string;
   fileName: string | null;
   propertyId: string | null;
   samples: SamplingSampleEntry[];
