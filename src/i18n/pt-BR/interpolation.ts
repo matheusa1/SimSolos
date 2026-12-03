@@ -6,6 +6,15 @@ export const interpolation = {
   elementLabel: "Elemento",
   noValue: "sem valor",
   noElements: "Nenhuma amostra posicionada tem valor numérico para os elementos com escala.",
+  map: {
+    label: "Mapa da interpolação de {element} na propriedade {property}",
+    markerLabel: "Amostra {name}",
+  },
+  legend: {
+    title: "Legenda de {element}",
+    unit: "Unidade: {unit}",
+    noUnit: "sem unidade (adimensional)",
+  },
   warnings: {
     tooFewSamples: "São necessárias ao menos 3 amostras com valor de {element} para estimar a superfície. As amostras continuam no mapa.",
     noCells: "A propriedade é pequena demais para gerar a superfície de {element}. As amostras continuam no mapa.",
