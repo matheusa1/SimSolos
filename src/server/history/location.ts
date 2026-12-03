@@ -47,3 +47,28 @@ export async function assertPlaceableLocation(db: Database, userId: string, prop
   if (!parseLocation(location).ok || propertyId === null) throw new AccountError("invalid");
   if (!(await coveredByOwnedProperty(db, userId, propertyId, location))) throw new AccountError("invalid");
 }
+
+/** Every point lies inside the user's property, in one query; coordinates go as array parameters. */
+async function allCoveredByOwnedProperty(db: Database, userId: string, propertyId: string, locations: Location[]) {
+  const lngs = sql.param(locations.map((location) => location.lng));
+  const lats = sql.param(locations.map((location) => location.lat));
+  const allCovered = sql`(select bool_and(ST_Covers(${property.geom}, ST_SetSRID(ST_MakePoint(point.lng, point.lat), 4326)::geography))
+    from unnest(${lngs}::float8[], ${lats}::float8[]) as point(lng, lat))`;
+  const [row] = await db
+    .select({ id: property.id })
+    .from(property)
+    .where(and(eq(property.id, propertyId), eq(property.userId, userId), sql`${allCovered} is true`));
+  return row !== undefined;
+}
+
+/**
+ * The batch form of `assertPlaceableLocation`, with the same answers: every non-null position must
+ * be valid and inside the user's linked property, otherwise "invalid" and nothing is saved (CA03).
+ */
+export async function assertPlaceableLocations(db: Database, userId: string, propertyId: string | null, locations: (Location | null)[]) {
+  const placed = locations.filter((location): location is Location => location !== null);
+  if (placed.length === 0) return;
+  // Parsed again on purpose: this is the last gate before the database, whoever calls it.
+  if (propertyId === null || !placed.every((location) => parseLocation(location).ok)) throw new AccountError("invalid");
+  if (!(await allCoveredByOwnedProperty(db, userId, propertyId, placed))) throw new AccountError("invalid");
+}
