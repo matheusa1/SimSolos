@@ -22,7 +22,7 @@ function panelParts(state: SamplesState | null, notice: string, values: Analysis
 
 /** Composes the sampling state, the import flow, the selection and the average, plus what the panel shows. */
 export function useSamplesView(deps: SampleLoaderDeps & { updateLink: (linked: LinkedProperty | null) => void }) {
-  const { state, notice, importButtonRef, apply, discard, linkedProperty, changeLink, restore, afterPlacement, ...rest } = useSyncedSampling(deps);
+  const { state, notice, importButtonRef, apply, discard, linkedProperty, changeLink, afterPlacement, ...rest } = useSyncedSampling(deps);
   const imports = useSamplesImport({ hasSamples: state !== null, apply, importButtonRef });
   const selection = useSamplesSelection({ state, values: deps.values, ...rest });
   const average = useSamplesAverage({ ...deps, state, ...rest });
@@ -30,7 +30,9 @@ export function useSamplesView(deps: SampleLoaderDeps & { updateLink: (linked: L
     afterPlacement({ prev, next, prevLinked: linkedProperty, nextLinked: linkedProperty });
   const confirmPlot = usePlotConfirm({ ...deps, state, setState: rest.setState, averageMode: rest.averageMode, onConfirmed });
   const panel = panelParts(state, notice, deps.values, rest.averageMode);
-  return { ...panel, ...imports, ...selection, ...average, discard, state, confirmPlot, linkedProperty, changeLink, restore };
+  const { restore, syncNotice, openSamplingId, accountReady } = rest;
+  const reopening = { restore, openSamplingId, accountReady };
+  return { ...panel, ...imports, ...selection, ...average, discard, state, confirmPlot, linkedProperty, changeLink, syncNotice, reopening };
 }
 
 export type SamplesView = ReturnType<typeof useSamplesView>;

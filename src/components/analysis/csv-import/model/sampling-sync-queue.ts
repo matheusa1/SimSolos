@@ -7,6 +7,8 @@ export type SamplingSyncDeps = {
   save: (entry: SamplingEntry) => Promise<AccountResult<{ id: string }>>;
   update: (id: string, placement: SamplingPlacement) => Promise<AccountResult<void>>;
   onFailure: (kind: SamplingSyncFailure) => void;
+  /** The latest save or rewrite went through, so an earlier failure no longer holds. */
+  onSuccess: () => void;
 };
 
 type Queue = {
@@ -19,6 +21,11 @@ type Queue = {
 };
 
 const asFailure = () => ({ ok: false }) as const;
+
+function report(deps: SamplingSyncDeps, ok: boolean, kind: SamplingSyncFailure): void {
+  if (ok) deps.onSuccess();
+  else deps.onFailure(kind);
+}
 
 /** Settles to a result even when the call rejects (network down): a rejection is a failure too. */
 function settle<T>(call: Promise<AccountResult<T>>): Promise<AccountResult<T> | { ok: false }> {
@@ -43,7 +50,7 @@ function send(queue: Queue, deps: SamplingSyncDeps): void {
   void settle(deps.update(id, pending)).then((result) => {
     if (generation !== queue.generation) return;
     queue.updating = false;
-    if (!result.ok) deps.onFailure("update");
+    report(deps, result.ok, "update");
     send(queue, deps);
   });
 }
@@ -58,7 +65,7 @@ function start(queue: Queue, deps: SamplingSyncDeps, entry: SamplingEntry): void
       saving: false,
       id: result.ok ? result.data.id : null,
     });
-    if (!result.ok) deps.onFailure("save");
+    report(deps, result.ok, "save");
     send(queue, deps);
   });
 }

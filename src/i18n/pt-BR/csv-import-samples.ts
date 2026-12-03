@@ -17,6 +17,7 @@ export const samples = {
   },
   discard: "Descartar amostragem",
   discarded: "Amostragem descartada",
+  restored: "Amostragem restaurada do histórico",
   syncFailed: "Não foi possível salvar a amostragem no histórico. Ela continua disponível nesta tela.",
   plot: {
     open: "Posicionar talhões",

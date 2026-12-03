@@ -24,6 +24,12 @@ export const reopen = {
     text: "O histórico está disponível para quem tem conta. Sem conta, você continua interpretando análises normalmente.",
     interpret: "Interpretar sem conta",
   },
+  /** A sampling missing, someone else's or unreadable: the same notice for all (CA08, CA09). */
+  samplingUnavailable: {
+    title: "Não foi possível abrir a amostragem",
+    text: "A amostragem não foi encontrada ou o histórico está indisponível no momento. Confira o histórico e tente novamente. Você ainda pode importar um CSV ou preencher o laudo abaixo.",
+  },
+  samplingReplace: "A amostragem atual será substituída pela amostragem aberta do histórico.",
   unavailable: {
     title: "Não foi possível abrir a análise agora",
     text: "O histórico está indisponível no momento. Tente novamente em instantes. Você ainda pode preencher o laudo abaixo e interpretar.",

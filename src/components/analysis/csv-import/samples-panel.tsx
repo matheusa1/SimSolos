@@ -14,6 +14,7 @@ import { PlotPositioning } from "./plot-positioning";
 import { SampleButtons } from "./sample-buttons";
 import { SamplesPropertyLink } from "./samples-property-link";
 import { SamplesNavButton } from "./samples-nav-button";
+import { SyncFailedNotice } from "./sync-failed-notice";
 import type { SamplesView } from "./use-samples-view";
 
 const texts = ptBR.csvImport;
@@ -45,6 +46,7 @@ function SamplesPanelHeader({ model }: { model: SamplesPanelModel }) {
 function SamplesPanelBody({ model, samples }: PanelProps) {
   return (
     <CardContent className="flex min-w-0 flex-col gap-4">
+      <SyncFailedNotice notice={samples.syncNotice} />
       <SampleButtons
         options={model.options}
         selectedId={model.selectedId}

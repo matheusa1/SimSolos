@@ -4,8 +4,9 @@ import { AccountError, withAccount, type AccountResult } from "@/server/account"
 import { requireAnalysisId } from "@/server/history/client-arguments";
 import { deleteSampling } from "./delete-sampling";
 import { parseSamplingEntry } from "./entry";
-import { getSampling, type SavedSampling } from "./get-sampling";
+import type { SavedSampling } from "./get-sampling";
 import { parsePlacement } from "./placement";
+import { loadSavedSampling } from "./queries";
 import { saveSampling } from "./save-sampling";
 import { updateSamplingPlacement } from "./update-sampling";
 
@@ -33,11 +34,7 @@ export async function updateSamplingPlacementAction(id: unknown, raw: unknown): 
 
 /** Server Action: reads one of the user's samplings to reopen it (CA07). */
 export async function getSamplingAction(id: unknown): Promise<AccountResult<SavedSampling>> {
-  return withAccount(async ({ userId, db }) => {
-    const saved = await getSampling(db, userId, requireAnalysisId(id));
-    if (!saved) throw new AccountError("notFound");
-    return saved;
-  });
+  return loadSavedSampling(id);
 }
 
 /** Server Action: permanently deletes one of the user's samplings (CA09). */

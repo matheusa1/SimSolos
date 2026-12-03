@@ -13,10 +13,12 @@ type ReplaceSamplesDialogProps = {
   onCancel: () => void;
   /** The import dialog that opened this one is already gone, so focus goes to the header button. */
   finalFocusRef: RefObject<HTMLButtonElement | null>;
+  /** What replaces the current sampling; a new file by default. */
+  description?: string;
 };
 
-/** Asks before a new import replaces the current sampling; closing in any way keeps the current one. */
-export function ReplaceSamplesDialog({ open, onConfirm, onCancel, finalFocusRef }: ReplaceSamplesDialogProps) {
+/** Asks before a new import (or a sampling reopened from the history) replaces the current one; closing in any way keeps the current one. */
+export function ReplaceSamplesDialog({ open, onConfirm, onCancel, finalFocusRef, description = texts.description }: ReplaceSamplesDialogProps) {
   const handleOpenChange = (next: boolean) => {
     if (!next) onCancel();
   };
@@ -25,7 +27,7 @@ export function ReplaceSamplesDialog({ open, onConfirm, onCancel, finalFocusRef 
       <DialogContent finalFocus={finalFocusRef}>
         <DialogHeader>
           <DialogTitle>{texts.title}</DialogTitle>
-          <DialogDescription>{texts.description}</DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel} className="h-10 md:h-8">

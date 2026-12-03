@@ -49,11 +49,13 @@ function setup() {
     return updates.at(-1)!.promise;
   });
   const onFailure = vi.fn();
+  const onSuccess = vi.fn();
   return {
-    sync: createSamplingSync({ save, update, onFailure }),
+    sync: createSamplingSync({ save, update, onFailure, onSuccess }),
     save,
     update,
     onFailure,
+    onSuccess,
     saves,
     updates,
   };
@@ -189,5 +191,34 @@ describe("createSamplingSync", () => {
     updates[0]!.reject(new Error("offline"));
     await flush();
     expect(onFailure).toHaveBeenCalledWith("update");
+  });
+
+  it("CA02: a successful save and a successful update are reported, so an older failure stops showing", async () => {
+    const { sync, onSuccess, saves, updates } = setup();
+    sync.start(entry("a.csv"));
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+    sync.push(placement("p1"));
+    updates[0]!.resolve(updated);
+    await flush();
+    expect(onSuccess).toHaveBeenCalledTimes(2);
+  });
+
+  it("a failure is not reported as a success", async () => {
+    const { sync, onSuccess, saves } = setup();
+    sync.start(entry("a.csv"));
+    saves[0]!.resolve(failed);
+    await flush();
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("a late success of an older sampling is not reported", async () => {
+    const { sync, onSuccess, saves } = setup();
+    sync.start(entry("a.csv"));
+    sync.reset();
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 });
