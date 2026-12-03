@@ -1,3 +1,4 @@
+import type { PlotLocation } from "./sample-types";
 import type { FormSource } from "./sample-label";
 import type { LinkedProperty } from "./property-link";
 import type { SamplesState } from "./samples-state";
@@ -11,6 +12,12 @@ export function linkForSampling(state: SamplesState | null, linked: LinkedProper
 export function propertyIdToSend(linked: LinkedProperty | null, source: FormSource, skipHistory: boolean): string | undefined {
   if (skipHistory || (source.kind !== "sample" && source.kind !== "average")) return undefined;
   return linked?.id;
+}
+
+/** Only a selected plot of a linked sampling sends its position; the average and manual entries never do (CA09). */
+export function locationToSend(linked: LinkedProperty | null, source: FormSource, skipHistory: boolean): PlotLocation | undefined {
+  if (skipHistory || !linked || source.kind !== "sample") return undefined;
+  return source.location ?? undefined;
 }
 
 export type SamplingLinkEvent = { type: "applied"; state: SamplesState | null; linked: LinkedProperty | null } | { type: "discarded" };

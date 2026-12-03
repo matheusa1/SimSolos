@@ -4,7 +4,7 @@ import { AVERAGE_SOURCE, MANUAL_SOURCE, sampleLabelOf, sampleSource, savedSource
 
 describe("sample label of the form", () => {
   it("CA10: identifies a form loaded from a CSV sample by the sample name", () => {
-    expect(sampleLabelOf(sampleSource({ name: "Talhão 3" }))).toBe("Talhão 3");
+    expect(sampleLabelOf(sampleSource({ name: "Talhão 3", location: null }))).toBe("Talhão 3");
   });
 
   it("CA10: identifies the samples average by a fixed label", () => {
@@ -26,11 +26,11 @@ describe("sample label of the form", () => {
   });
 
   describe("source transitions", () => {
-    const talhao = sampleSource({ name: "Talhão 3" });
+    const talhao = sampleSource({ name: "Talhão 3", location: null });
     const sources: Array<[string, FormSource]> = [["manual", MANUAL_SOURCE], ["sample", talhao], ["average", AVERAGE_SOURCE], ["reopened", savedSource("Salva")]];
 
     it.each(sources)("CA10: loading a sample from %s identifies the form by that sample", (_from, current) => {
-      expect(sourceAfter(current, { type: "sampleLoaded", sample: { name: "Amostra 2" } })).toEqual(sampleSource({ name: "Amostra 2" }));
+      expect(sourceAfter(current, { type: "sampleLoaded", sample: { name: "Amostra 2", location: null } })).toEqual(sampleSource({ name: "Amostra 2", location: null }));
     });
 
     it.each(sources)("CA10: turning the average on from %s identifies the form as the average", (_from, current) => {
@@ -38,7 +38,7 @@ describe("sample label of the form", () => {
     });
 
     it("CA10: turning the average off goes back to the reloaded sample", () => {
-      const back = sourceAfter(AVERAGE_SOURCE, { type: "sampleLoaded", sample: { name: "Talhão 3" } });
+      const back = sourceAfter(AVERAGE_SOURCE, { type: "sampleLoaded", sample: { name: "Talhão 3", location: null } });
       expect(sampleLabelOf(back)).toBe("Talhão 3");
     });
 

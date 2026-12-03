@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RULES_VERSION } from "@/reference-data/rules-version";
 import { analysis, analysisCorrection, analysisRuleBound } from "@/server/db/schema";
@@ -13,6 +13,13 @@ const PAST = new Date("2026-01-01T00:00:00Z");
 
 const linkedTo = (propertyId: string | null) => ({ ...historyEntry(), propertyId });
 
+type Point = { lng: number; lat: number };
+
+/** Entry placed at `location`; the fixture property is the square from (0 0) to (0.009 0.009). */
+const placedIn = (propertyId: string | null, location: Point | null) => ({ ...historyEntry(), propertyId, location });
+
+const INSIDE: Point = { lng: 0.004, lat: 0.005 };
+
 describe("saveAnalysis", () => {
   let testDb: TestDatabase;
   const db = () => testDb.db;
@@ -23,6 +30,27 @@ describe("saveAnalysis", () => {
   }, TEST_DATABASE_TIMEOUT_MS);
 
   afterAll(() => testDb.close());
+
+  const locationsOf = async (userId: string) =>
+    db()
+      .select({
+        lng: sql<number | null>`ST_X(${analysis.location}::geometry)`.mapWith(Number),
+        lat: sql<number | null>`ST_Y(${analysis.location}::geometry)`.mapWith(Number),
+        empty: sql<boolean>`${analysis.location} is null`,
+      })
+      .from(analysis)
+      .where(eq(analysis.userId, userId))
+      .then((rows) => rows.map((row) => (row.empty ? null : { lng: row.lng, lat: row.lat })));
+
+  async function ownerWithProperty() {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    return { userId, propertyId };
+  }
+
+  async function rejection(userId: string, entry: ReturnType<typeof placedIn>) {
+    return saveAnalysis(db(), userId, entry).catch((caught: unknown) => caught);
+  }
 
   it("CA10: saves the report, sample label, correction and bounds with the rules version", async () => {
     const userId = await insertUser(db());
@@ -126,5 +154,86 @@ describe("saveAnalysis", () => {
     await saveAnalysis(db(), userId, linkedTo(propertyId));
     await saveAnalysis(db(), userId, linkedTo(null));
     expect((await rowsOf(userId)).map((row) => row.propertyId)).toEqual([propertyId]);
+  });
+
+  it("CA09: saves the position of a plot inside the linked property", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    await saveAnalysis(db(), userId, placedIn(propertyId, INSIDE));
+    expect(await locationsOf(userId)).toEqual([INSIDE]);
+  });
+
+  it("CA09: saves no position for a plot that was not placed", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    await saveAnalysis(db(), userId, placedIn(propertyId, null));
+    expect(await locationsOf(userId)).toEqual([null]);
+  });
+
+  it("CA10: accepts a point exactly on a vertex of the property polygon", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    await saveAnalysis(db(), userId, placedIn(propertyId, { lng: 0.009, lat: 0.009 }));
+    expect(await locationsOf(userId)).toEqual([{ lng: 0.009, lat: 0.009 }]);
+  });
+
+  it("CA10: refuses a point outside the linked property as invalid, saving nothing", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    const error = await rejection(userId, placedIn(propertyId, { lng: 0.02, lat: 0.004 }));
+    expect(error).toBeInstanceOf(AccountError);
+    expect((error as AccountError).reason).toBe("invalid");
+    expect(await rowsOf(userId)).toEqual([]);
+  });
+
+  it("CA10: refuses a point without a linked property, saving nothing", async () => {
+    const userId = await insertUser(db());
+    const error = await rejection(userId, placedIn(null, INSIDE));
+    expect((error as AccountError).reason).toBe("invalid");
+    expect(await rowsOf(userId)).toEqual([]);
+  });
+
+  it("CA10: refuses a point inside another account's property, saving nothing", async () => {
+    const userId = await insertUser(db());
+    const { propertyId: foreign } = await ownerWithProperty();
+    expect(await rejection(userId, placedIn(foreign, INSIDE))).toBeInstanceOf(AccountError);
+    expect(await rowsOf(userId)).toEqual([]);
+  });
+
+  it.each([
+    ["latitude 91", { lng: 0.004, lat: 91 }],
+    ["longitude -181", { lng: -181, lat: 0.004 }],
+    ["text coordinates", { lng: "abc", lat: 0.004 } as unknown as Point],
+    ["NaN", { lng: Number.NaN, lat: 0.004 }],
+  ])("CA10: refuses %s as invalid, saving nothing", async (_case, location) => {
+    const { userId, propertyId } = await ownerWithProperty();
+    expect((await rejection(userId, placedIn(propertyId, location))) as AccountError).toMatchObject({ reason: "invalid" });
+    expect(await rowsOf(userId)).toEqual([]);
+  });
+
+  it("CA11: reinterpreting the same plot at a new position moves the point without duplicating", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    const first = await saveAnalysis(db(), userId, placedIn(propertyId, INSIDE));
+    const again = await saveAnalysis(db(), userId, placedIn(propertyId, { lng: 0.001, lat: 0.002 }));
+    expect(again).toEqual({ id: first.id, created: false });
+    expect(await locationsOf(userId)).toEqual([{ lng: 0.001, lat: 0.002 }]);
+  });
+
+  it("CA11: reinterpreting the same plot without a position keeps the saved point", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    await saveAnalysis(db(), userId, placedIn(propertyId, INSIDE));
+    await saveAnalysis(db(), userId, placedIn(propertyId, null));
+    expect(await locationsOf(userId)).toEqual([INSIDE]);
+  });
+
+  it("CA10: moving the plot to another property without a position does not carry the old point", async () => {
+    const userId = await insertUser(db());
+    const [first, second] = [await insertProperty(db(), userId, { name: "A" }), await insertProperty(db(), userId, { name: "B" })];
+    await saveAnalysis(db(), userId, placedIn(first.id, INSIDE));
+    await saveAnalysis(db(), userId, placedIn(second.id, null));
+    expect(await locationsOf(userId)).toEqual([null]);
+  });
+
+  it("CA10: reinterpreting without a property keeps both the link and the saved point", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    await saveAnalysis(db(), userId, placedIn(propertyId, INSIDE));
+    await saveAnalysis(db(), userId, placedIn(null, null));
+    expect(await locationsOf(userId)).toEqual([INSIDE]);
   });
 });

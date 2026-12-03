@@ -20,6 +20,8 @@ bun run dev               # http://localhost:3000
 
 The database image includes PostGIS (properties store their polygon as a `geography` column). If you created the `simsolo-db-data` volume with the old plain `postgres` image, recreate it (`docker compose down -v`) or make sure the new image starts on it, then run `bun run db:migrate`, which enables the extension.
 
+The analysis history also uses it: `analysis.location` (`geography(Point,4326)`, nullable) stores where a CSV plot was positioned inside its linked property. When generating a migration that adds a `geography` column with `bun run db:generate`, check the SQL: drizzle-kit quotes the type (`"geography(Point,4326)"`) in `ADD COLUMN`, which PostgreSQL rejects; remove the quotes by hand, as in `drizzle/0003_*.sql`.
+
 Other scripts:
 
 ```bash

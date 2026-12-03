@@ -4,7 +4,13 @@ import { AccountError } from "@/server/account/with-account";
 import { analysis, property } from "@/server/db/schema";
 import { insertAnalysis, insertProperty, insertUser } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
-import { createProperty, deleteProperty, findOwnedProperty, listProperties } from "./properties-repository";
+import {
+  createProperty,
+  deleteProperty,
+  findOwnedProperty,
+  findOwnedPropertyGeometry,
+  listProperties,
+} from "./properties-repository";
 import type { GeoJsonPolygon, PropertyInput } from "./property-input";
 
 /** About 100 ha near the equator (0.009 degrees per side). */
@@ -133,5 +139,20 @@ describe("properties repository", () => {
     expect(await findOwnedProperty(db(), owner, id)).toEqual({ id, name: "Mine" });
     expect(await findOwnedProperty(db(), other, id)).toBeNull();
     expect(await findOwnedProperty(db(), owner, "not-a-uuid")).toBeNull();
+  });
+
+  it("CA14: returns the owner's polygon as GeoJSON with the drawn closed ring", async () => {
+    const userId = await insertUser(db());
+    const result = await createProperty(db(), userId, input());
+    if (result.status !== "created") throw new Error("expected the property to be created");
+    expect(await findOwnedPropertyGeometry(db(), userId, result.property.id)).toEqual(square);
+  });
+
+  it("CA14: returns no geometry for another user's, missing or malformed id", async () => {
+    const [owner, other] = [await insertUser(db()), await insertUser(db())];
+    const { id } = await insertProperty(db(), owner);
+    expect(await findOwnedPropertyGeometry(db(), other, id)).toBeNull();
+    expect(await findOwnedPropertyGeometry(db(), owner, crypto.randomUUID())).toBeNull();
+    expect(await findOwnedPropertyGeometry(db(), owner, "abc")).toBeNull();
   });
 });

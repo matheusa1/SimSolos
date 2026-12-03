@@ -9,6 +9,8 @@ export type HistoryEntry = {
   sampleLabel: string | null;
   /** Property to link (CA16), not yet checked for ownership; null links none. Not part of the content hash. */
   propertyId: string | null;
+  /** Sample plot position inside the linked property (CA09), checked on save (CA10); not part of the content hash (CA11). */
+  location: { lng: number; lat: number } | null;
 };
 
 /** Saved lab report as form values; absent optional values are `undefined`. */
@@ -28,6 +30,11 @@ export type SavedAnalysis = {
   sampleLabel: string | null;
   /** Current name of the linked property; null when none is linked or it was deleted (CA16). */
   propertyName: string | null;
+  /**
+   * Sample plot position as saved (CA13); null when none was saved. Kept even when the property
+   * was deleted (`propertyName` null): the position is the analysis's own data.
+   */
+  location: { lng: number; lat: number } | null;
   /** Compare with `RULES_VERSION` to warn about updated rules (CA15). */
   rulesVersion: string;
   lastInterpretedAt: Date;

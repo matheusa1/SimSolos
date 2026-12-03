@@ -53,14 +53,21 @@ function toOverrides(bounds: readonly BoundColumns[]): InterpretationOverrides {
 }
 
 /** What `getAnalysis` reads: the analysis, its correction, its bounds and the linked property name. */
-export type SavedRows = { row: AnalysisRow; correction: CorrectionRow; bounds: BoundColumns[]; propertyName: string | null };
+export type SavedRows = {
+  row: AnalysisRow;
+  correction: CorrectionRow;
+  bounds: BoundColumns[];
+  propertyName: string | null;
+  location: SavedAnalysis["location"];
+};
 
-export function toSavedAnalysis({ row, correction, bounds, propertyName }: SavedRows): SavedAnalysis {
+export function toSavedAnalysis({ row, correction, bounds, propertyName, location }: SavedRows): SavedAnalysis {
   return {
     id: row.id,
     name: row.name,
     sampleLabel: row.sampleLabel,
     propertyName,
+    location,
     rulesVersion: row.rulesVersion,
     lastInterpretedAt: row.lastInterpretedAt,
     input: toInput(row),

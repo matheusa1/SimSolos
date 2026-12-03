@@ -21,7 +21,7 @@ vi.mock("@/server/account", async () => {
 });
 
 const actions = await import("./actions");
-const { createPropertyAction, deletePropertyAction, listPropertiesAction } = actions;
+const { createPropertyAction, deletePropertyAction, getPropertyGeometryAction, listPropertiesAction } = actions;
 
 /** About 100 ha near the equator. */
 const square: GeoJsonPolygon = {
@@ -69,7 +69,12 @@ describe("property server actions", () => {
   }
 
   it("exposes only actions that take client arguments, never a user id or database", () => {
-    expect(Object.keys(actions).sort()).toEqual(["createPropertyAction", "deletePropertyAction", "listPropertiesAction"]);
+    expect(Object.keys(actions).sort()).toEqual([
+      "createPropertyAction",
+      "deletePropertyAction",
+      "getPropertyGeometryAction",
+      "listPropertiesAction",
+    ]);
   });
 
   it("CA17: refuses a guest or anonymous visitor without touching the database", async () => {
@@ -77,6 +82,7 @@ describe("property server actions", () => {
     expect(await listPropertiesAction()).toEqual(unauthenticated);
     expect(await createPropertyAction(validPayload())).toEqual(unauthenticated);
     expect(await deletePropertyAction(crypto.randomUUID())).toEqual(unauthenticated);
+    expect(await getPropertyGeometryAction(crypto.randomUUID())).toEqual(unauthenticated);
     expect(state.logged).toEqual([]);
   });
 
@@ -147,6 +153,38 @@ describe("property server actions", () => {
       expect(await deletePropertyAction(target)).toEqual(notFound);
     }
     expect(await namesOf(owner)).toEqual(["Sítio Boa Vista"]);
+  });
+
+  describe("CT11: geometry of a linked property", () => {
+    const notFound = { ok: false, reason: "notFound" };
+
+    it("CA14: gives the owner the polygon with the drawn closed ring", async () => {
+      await signIn();
+      expect(await getPropertyGeometryAction(await createdId())).toEqual({ ok: true, data: square });
+    });
+
+    it("CA14: refuses a signed-out visitor, returning no geometry", async () => {
+      await signIn();
+      const id = await createdId();
+      state.session = { status: "guest" };
+      expect(await getPropertyGeometryAction(id)).toEqual(unauthenticated);
+    });
+
+    it("CA14: answers someone else's property with notFound", async () => {
+      await signIn();
+      const id = await createdId();
+      await signIn();
+      expect(await getPropertyGeometryAction(id)).toEqual(notFound);
+    });
+
+    it.each([
+      ["a malformed id", "abc"],
+      ["a non-text id", 123],
+      ["a missing id", crypto.randomUUID()],
+    ])("CA14: answers %s with notFound, like someone else's", async (_case, id) => {
+      await signIn();
+      expect(await getPropertyGeometryAction(id)).toEqual(notFound);
+    });
   });
 
   it("CA17: answers unavailable when the database is down, logging no SQL", async () => {

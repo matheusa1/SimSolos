@@ -65,6 +65,31 @@ describe("getAnalysis", () => {
     expect((await getAnalysis(db(), userId, id))?.propertyName).toBe("Fazenda Sol");
   });
 
+  it("CT14/CA13: returns the exact saved position of the plot", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    const location = { lng: 0.004, lat: 0.005 };
+    const id = await savedFor(userId, { ...historyEntry(), propertyId, location });
+    expect((await getAnalysis(db(), userId, id))?.location).toEqual(location);
+  });
+
+  it("CT14/CA13: returns null location for an analysis saved without a position", async () => {
+    const userId = await insertUser(db());
+    const saved = await getAnalysis(db(), userId, await savedFor(userId));
+    expect(saved).not.toBeNull();
+    expect(saved?.location).toBeNull();
+  });
+
+  it("CT14/CA13: reading the position does not move the analysis in the history", async () => {
+    const userId = await insertUser(db());
+    const { id: propertyId } = await insertProperty(db(), userId);
+    const id = await savedFor(userId, { ...historyEntry(), propertyId, location: { lng: 0.004, lat: 0.005 } });
+    const [before] = await db().select().from(analysis).where(eq(analysis.id, id));
+    await getAnalysis(db(), userId, id);
+    const [after] = await db().select({ at: analysis.lastInterpretedAt }).from(analysis).where(eq(analysis.id, id));
+    expect(after?.at).toEqual(before?.lastInterpretedAt);
+  });
+
   it("CA16: still reopens the analysis after its property is deleted", async () => {
     const userId = await insertUser(db());
     const { id: propertyId } = await insertProperty(db(), userId);

@@ -4,6 +4,7 @@ import type { Database } from "@/server/db/database";
 import { analysis, analysisCorrection, analysisRuleBound } from "@/server/db/schema";
 import { boundColumns, correctionColumns, reportColumns } from "./columns";
 import { contentHash } from "./content-hash";
+import { assertPlaceableLocation, locationPoint } from "./location";
 import { assertLinkableProperty } from "./property-link";
 import type { HistoryEntry } from "./types";
 
@@ -23,6 +24,7 @@ async function upsertAnalysis(tx: Transaction, userId: string, entry: HistoryEnt
     .values({
       userId,
       propertyId: entry.propertyId,
+      location: entry.location && locationPoint(entry.location),
       sampleLabel: entry.sampleLabel,
       ...reportColumns(entry.input),
       rulesVersion: RULES_VERSION,
@@ -34,6 +36,8 @@ async function upsertAnalysis(tx: Transaction, userId: string, entry: HistoryEnt
         lastInterpretedAt: sql`now()`,
         rulesVersion: RULES_VERSION,
         propertyId: sql`coalesce(excluded.property_id, ${analysis.propertyId})`,
+        // The saved point only survives while the property stays the same: a point of property A is not inside B (CA10).
+        location: sql`case when excluded.property_id is not null and excluded.property_id is distinct from ${analysis.propertyId} then excluded.location else coalesce(excluded.location, ${analysis.location}) end`,
       },
     })
     .returning({ id: analysis.id, created: sql<boolean>`xmax = 0` });
@@ -53,6 +57,7 @@ async function insertDetails(tx: Transaction, analysisId: string, entry: History
  */
 export async function saveAnalysis(db: Database, userId: string, entry: HistoryEntry): Promise<SaveAnalysisResult> {
   await assertLinkableProperty(db, userId, entry.propertyId);
+  await assertPlaceableLocation(db, userId, entry.propertyId, entry.location);
   return db.transaction(async (tx) => {
     const saved = await upsertAnalysis(tx, userId, entry);
     if (saved.created) await insertDetails(tx, saved.id, entry);

@@ -8,11 +8,16 @@ import type { Outcome } from "./analysis-outcome-model";
 import { toRawInput, type AnalysisFormValues } from "./analysis-form-model";
 import { toRawConfig, type CorrectionConfigValues } from "./correction-config-model";
 import type { FormSource } from "./csv-import/model/sample-label";
-import { propertyIdToSend } from "./csv-import/model/sampling-link";
+import { locationToSend, propertyIdToSend } from "./csv-import/model/sampling-link";
 import { interpretWhileLatest, type InterpretationRequest, type SentOverrides } from "./interpretation-request";
 import { useFormSource } from "./use-form-source";
 
 export { INITIAL_OUTCOME, type Outcome } from "./analysis-outcome-model";
+
+const locationOption = ({ linked, source }: InterpretationRequest, skipHistory: boolean) => {
+  const location = locationToSend(linked, source, skipHistory);
+  return location ? { location } : {};
+};
 
 /** The Server Action, with the bounds of the active source and for whom they were prepared (CA18). */
 const interpret = (request: InterpretationRequest, { overrides, skipHistory, expectedUserId }: SentOverrides) =>
@@ -20,6 +25,7 @@ const interpret = (request: InterpretationRequest, { overrides, skipHistory, exp
     skipHistory,
     expectedUserId,
     propertyId: propertyIdToSend(request.linked, request.source, skipHistory),
+    ...locationOption(request, skipHistory),
   });
 
 /**
