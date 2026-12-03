@@ -5,10 +5,9 @@ import { propertyText, type HistoryItemView } from "./item-view";
 
 const texts = ptBR.history.sampling;
 
-const SAMPLING_DATE = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
-
-function title({ fileName, updatedAt }: SamplingListItem): string {
-  return fileName || fillTemplate(texts.untitled, { date: SAMPLING_DATE.format(updatedAt) });
+/** The date of the last change is not part of the title: it shows on the "Alterada em" line, in the user's time zone. */
+function title({ fileName }: SamplingListItem): string {
+  return fileName || texts.untitled;
 }
 
 function countText(count: number, one: string, many: string): string {

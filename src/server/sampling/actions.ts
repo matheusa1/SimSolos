@@ -32,12 +32,12 @@ export async function updateSamplingPlacementAction(id: unknown, raw: unknown): 
   });
 }
 
-/** Server Action: reads one of the user's samplings to reopen it (CA07). */
+/** Server Action: reads one of the user's samplings to reopen it (CA05). */
 export async function getSamplingAction(id: unknown): Promise<AccountResult<SavedSampling>> {
   return loadSavedSampling(id);
 }
 
-/** Server Action: permanently deletes one of the user's samplings (CA09). */
+/** Server Action: permanently deletes one of the user's samplings (CA07). */
 export async function deleteSamplingAction(id: unknown): Promise<AccountResult<void>> {
   return withAccount(async ({ userId, db }) => {
     await deleteSampling(db, userId, requireAnalysisId(id));

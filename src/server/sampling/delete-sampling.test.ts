@@ -22,7 +22,7 @@ describe("deleteSampling", () => {
     return id;
   }
 
-  it("CA09: deletes the sampling and its samples but keeps the user's analyses", async () => {
+  it("CA07: deletes the sampling and its samples but keeps the user's analyses", async () => {
     const userId = await insertUser(db());
     const id = await seed(userId);
     const kept = await insertAnalysis(db(), userId);

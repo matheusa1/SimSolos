@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseSamplingEntry } from "./entry";
+import { MAX_DATA_ROWS } from "@/components/analysis/csv-import/model/csv-read";
+import { MAX_SAMPLES, parseSamplingEntry } from "./entry";
 
 const sample = (overrides: Record<string, unknown> = {}) => ({
   name: "Amostra 1",
@@ -45,26 +46,42 @@ describe("parseSamplingEntry", () => {
     });
   });
 
+  it("CA01: accepts as many samples as the CSV import allows", () => {
+    const samples = Array.from({ length: MAX_DATA_ROWS }, () => sample());
+    expect(parseSamplingEntry(raw({ samples }))?.samples).toHaveLength(MAX_DATA_ROWS);
+  });
+
+  it("CA01: accepts long raw cell texts and names kept from the CSV", () => {
+    const entry = parseSamplingEntry(raw({ samples: [sample({ name: "n".repeat(300), values: { phosphorus: "x".repeat(300) } })] }));
+    expect(entry?.samples[0]?.values.phosphorus).toHaveLength(300);
+  });
+
   it("CA03: refuses a position without a linked property", () => {
     expect(parseSamplingEntry(raw({ samples: [sample({ location: { lng: 0.004, lat: 0.005 } })] }))).toBeNull();
   });
 
   it.each([
     ["no samples", raw({ samples: [] })],
-    ["501 samples", raw({ samples: Array.from({ length: 501 }, () => sample()) })],
+    ["more samples than the CSV import allows", raw({ samples: Array.from({ length: MAX_DATA_ROWS + 1 }, () => sample()) })],
     ["an unknown status", raw({ samples: [sample({ status: "done" })] })],
     ["a latitude of 200", raw({ propertyId: "7c9e6679-7425-40de-944b-e07fc1f90ae7", samples: [sample({ location: { lng: 0, lat: 200 } })] })],
     ["an empty sample name", raw({ samples: [sample({ name: "  " })] })],
-    ["a sample name over 200 chars", raw({ samples: [sample({ name: "a".repeat(201) })] })],
+    ["an absurd sample name", raw({ samples: [sample({ name: "a".repeat(10_000) })] })],
     ["a file name over 255 chars", raw({ fileName: "a".repeat(256) })],
     ["a non-text value", raw({ samples: [sample({ values: { clayPercent: 35 } })] })],
     ["a field name over 64 chars", raw({ samples: [sample({ values: { ["f".repeat(65)]: "1" } })] })],
-    ["a value over 64 chars", raw({ samples: [sample({ values: { clayPercent: "1".repeat(65) } })] })],
+    ["an absurd value", raw({ samples: [sample({ values: { clayPercent: "1".repeat(10_000) } })] })],
     ["more than 30 values", raw({ samples: [sample({ values: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`f${i}`, "1"])) })] })],
     ["more than 30 calculated fields", raw({ samples: [sample({ calculated: Array.from({ length: 31 }, (_, i) => `f${i}`) })] })],
     ["a non-string property id", raw({ propertyId: 42 })],
     ["a non-object", "samples"],
   ])("CA01: refuses %s", (_case, input) => {
     expect(parseSamplingEntry(input)).toBeNull();
+  });
+});
+
+describe("MAX_SAMPLES", () => {
+  it("CA01: matches the CSV import row cap", () => {
+    expect(MAX_SAMPLES).toBe(MAX_DATA_ROWS);
   });
 });

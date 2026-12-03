@@ -4,12 +4,16 @@ import { AccountError } from "@/server/account/with-account";
 import { sampling, samplingSample, SAMPLING_SAMPLE_FORMAT_VERSION } from "@/server/db/schema";
 import { insertProperty, insertUser } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
+import { MAX_SAMPLES } from "./entry";
 import { saveSampling } from "./save-sampling";
 import type { SamplingEntry, SamplingSampleEntry } from "./types";
 
 /** The fixture property is the square from (0 0) to (0.009 0.009). */
 const INSIDE = { lng: 0.004, lat: 0.005 };
 const OUTSIDE = { lng: 0.02, lat: 0.02 };
+
+/** Distinct points inside the fixture square, 90 per row. */
+const gridPoint = (i: number) => ({ lng: ((i % 90) + 1) / 10001, lat: (Math.floor(i / 90) + 1) / 10001 });
 
 const sample = (name: string, overrides: Partial<SamplingSampleEntry> = {}): SamplingSampleEntry => ({
   name,
@@ -147,4 +151,13 @@ describe("saveSampling", () => {
     const rows = await samplesOf(saved.id);
     expect(rows.map((r) => Number(r.lng))).toEqual(samples.map((s) => s.location?.lng));
   });
+
+  it("CA01: saves an import as large as the samples cap, every position inside the property", async () => {
+    const { userId, propertyId } = await ownerWithProperty();
+    const samples = Array.from({ length: MAX_SAMPLES }, (_, i) => sample(`A${i}`, { location: gridPoint(i) }));
+    const saved = await saveSampling(db(), userId, entry({ propertyId, samples }));
+    const rows = await samplesOf(saved.id);
+    expect(rows).toHaveLength(MAX_SAMPLES);
+    expect(rows.at(-1)).toMatchObject({ position: MAX_SAMPLES - 1, name: `A${MAX_SAMPLES - 1}` });
+  }, TEST_DATABASE_TIMEOUT_MS);
 });

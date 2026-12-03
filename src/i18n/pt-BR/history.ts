@@ -5,7 +5,7 @@ export const history = {
   loading: "Carregando histórico…",
   error: {
     title: "Não foi possível carregar o histórico",
-    text: "Algo deu errado ao buscar suas análises. Tente de novo em instantes.",
+    text: "Algo deu errado ao buscar os itens do seu histórico. Tente de novo em instantes.",
     retry: "Tentar de novo",
   },
   listTitle: "Análises e amostragens salvas",
@@ -20,7 +20,7 @@ export const history = {
   },
   unavailable: {
     title: "Histórico indisponível no momento",
-    text: "Não foi possível carregar suas análises. Tente novamente em instantes. A interpretação de análises e as simulações continuam funcionando.",
+    text: "Não foi possível carregar os itens do seu histórico. Tente novamente em instantes. A interpretação de análises e as simulações continuam funcionando.",
   },
   empty: {
     title: "Seu histórico está vazio",
@@ -33,9 +33,9 @@ export const history = {
     label: "Paginação do histórico",
     position: "Página {page} de {total}",
     previous: "Anterior",
-    previousLabel: "Anterior: página do histórico com análises mais recentes",
+    previousLabel: "Anterior: página do histórico com itens mais recentes",
     next: "Próxima",
-    nextLabel: "Próxima: página do histórico com análises mais antigas",
+    nextLabel: "Próxima: página do histórico com itens mais antigos",
   },
   open: { action: "Abrir", label: "Abrir: {title}" },
   rename: {
@@ -66,7 +66,7 @@ export const history = {
   },
   sampling: {
     kind: "Amostragem",
-    untitled: "Amostragem de {date}",
+    untitled: "Amostragem sem nome",
     counts: "{samples}, {placed}",
     sampleOne: "1 amostra",
     sampleMany: "{count} amostras",

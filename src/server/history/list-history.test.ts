@@ -120,17 +120,34 @@ describe("listHistory", () => {
     expect((await listHistory(db(), userId, 1)).items.map((item) => [item.id, item.propertyName])).toEqual([[id, null]]);
   });
 
-  it("CA04: counts the samples and the placed ones of each sampling", async () => {
-    const userId = await insertUser(db());
-    const [full, empty] = [await samplingAt(userId, 2), await samplingAt(userId, 1)];
+  /** A sampling linked to a new property of the user, with one unplaced and two placed samples. */
+  async function placedSampling(userId: string) {
+    const { id: propertyId } = await insertProperty(db(), userId);
+    const id = await samplingAt(userId, 2, propertyId);
     const placed = { location: locationPoint({ lng: 0.001, lat: 0.001 }) };
     await db()
       .insert(samplingSample)
-      .values([samplingSampleValues(full, 0), { ...samplingSampleValues(full, 1), ...placed }, { ...samplingSampleValues(full, 2), ...placed }]);
-    const counts = (await listHistory(db(), userId, 1)).items.map((item) => item.kind === "sampling" && [item.id, item.sampleCount, item.placedCount]);
-    expect(counts).toEqual([
+      .values([samplingSampleValues(id, 0), { ...samplingSampleValues(id, 1), ...placed }, { ...samplingSampleValues(id, 2), ...placed }]);
+    return { id, propertyId };
+  }
+
+  const countsOf = async (userId: string) =>
+    (await listHistory(db(), userId, 1)).items.map((item) => item.kind === "sampling" && [item.id, item.sampleCount, item.placedCount]);
+
+  it("CA04: counts the samples and the placed ones of each sampling", async () => {
+    const userId = await insertUser(db());
+    const { id: full } = await placedSampling(userId);
+    const empty = await samplingAt(userId, 1);
+    expect(await countsOf(userId)).toEqual([
       [full, 3, 2],
       [empty, 0, 0],
     ]);
+  });
+
+  it("CA07: counts no placed samples once the linked property is deleted, keeping the samples", async () => {
+    const userId = await insertUser(db());
+    const { id, propertyId } = await placedSampling(userId);
+    await deleteProperty(db(), userId, propertyId);
+    expect(await countsOf(userId)).toEqual([[id, 3, 0]]);
   });
 });

@@ -6,7 +6,7 @@ import { isAnalysisId } from "@/server/history/fields";
 
 /**
  * Permanently removes the user's sampling; its samples go with it (ON DELETE CASCADE). Analyses
- * are never touched (CA09). Missing and someone else's both fail as "notFound" (CA08).
+ * are never touched (CA07). Missing and someone else's both fail as "notFound" (CA08).
  */
 export async function deleteSampling(db: Database, userId: string, id: string): Promise<void> {
   if (!isAnalysisId(id)) throw new AccountError("notFound");

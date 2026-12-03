@@ -17,8 +17,9 @@ describe("sampling history item view", () => {
     expect(samplingItemView(item)).toMatchObject({ kind: "sampling", id: item.id, title: "talhao-norte.csv" });
   });
 
-  it("CA04: falls back to the date of the last change when there is no file name", () => {
-    expect(samplingItemView({ ...item, fileName: null }).title).toBe("Amostragem de 30/11/2026");
+  it("CA04: uses a fixed label when there is no file name, the date stays on its own line", () => {
+    expect(samplingItemView({ ...item, fileName: null }).title).toBe("Amostragem sem nome");
+    expect(samplingItemView({ ...item, fileName: "" }).title).toBe("Amostragem sem nome");
   });
 
   it("CA04: counts the samples and how many are placed", () => {

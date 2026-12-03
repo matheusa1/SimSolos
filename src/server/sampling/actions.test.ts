@@ -46,7 +46,7 @@ describe("sampling server actions", () => {
     ]);
   });
 
-  it("CA01: saves for the signed-in user and reads it back (CA07)", async () => {
+  it("CA01: saves for the signed-in user and reads it back (CA05)", async () => {
     const userId = await insertUser(db());
     signIn(userId);
     const saved = await saveSamplingAction(rawEntry());
@@ -94,7 +94,7 @@ describe("sampling server actions", () => {
     expect(await db().select().from(sampling).where(eq(sampling.id, id))).toHaveLength(1);
   });
 
-  it("CA09: deletes the sampling, then get answers notFound", async () => {
+  it("CA07: deletes the sampling, then get answers notFound", async () => {
     const userId = await insertUser(db());
     signIn(userId);
     const { id } = await insertSampling(db(), userId, null);

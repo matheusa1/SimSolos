@@ -4,6 +4,7 @@ import { AccountError } from "@/server/account/with-account";
 import { sampling, samplingSample } from "@/server/db/schema";
 import { insertProperty, insertSampling, insertUser, samplingSampleValues } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
+import { MAX_SAMPLES } from "./entry";
 import { updateSamplingPlacement } from "./update-sampling";
 
 const INSIDE = { lng: 0.004, lat: 0.005 };
@@ -140,4 +141,13 @@ describe("updateSamplingPlacement", () => {
     const locations = [...insideGrid(14), OUTSIDE, ...insideGrid(15)];
     await expectRejectedUnchanged(samplingId, updateSamplingPlacement(db(), userId, samplingId, { propertyId, locations }), "invalid");
   });
+
+  it("CA02: validates and rewrites as many positions as the samples cap in one batch", async () => {
+    const { userId, samplingId, propertyId } = await largeSampling(MAX_SAMPLES);
+    const locations = Array.from({ length: MAX_SAMPLES }, (_, i) => ({ lng: ((i % 90) + 1) / 10001, lat: (Math.floor(i / 90) + 1) / 10001 }));
+    await updateSamplingPlacement(db(), userId, samplingId, { propertyId, locations });
+    const after = await stateOf(samplingId);
+    expect(after.samples.filter((sample) => sample.point !== null)).toHaveLength(MAX_SAMPLES);
+  }, TEST_DATABASE_TIMEOUT_MS);
 });
+

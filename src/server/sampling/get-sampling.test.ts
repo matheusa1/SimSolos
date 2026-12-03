@@ -28,7 +28,7 @@ describe("getSampling", () => {
     return id;
   }
 
-  it("CA07: reads samples ordered by position with values as typed and the point as lng/lat", async () => {
+  it("CA05: reads samples ordered by position with values as typed and the point as lng/lat", async () => {
     const userId = await insertUser(db());
     const { id: propertyId } = await insertProperty(db(), userId, { name: "Fazenda Sol" });
     const saved = await getSampling(db(), userId, await seed(userId, propertyId));
