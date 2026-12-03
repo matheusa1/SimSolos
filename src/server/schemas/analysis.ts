@@ -27,23 +27,26 @@ const calciumMagnesiumFields = ["calcium", "magnesium", "calciumPlusMagnesium"] 
  */
 const numberOrNull = (value: unknown): number | null => (typeof value === "number" ? value : null);
 
+/** One schema per report field, so a single value can be checked against the same bounds. */
+export const analysisFieldSchemas = {
+  clayPercent: numberField(bounds.percent),
+  sandPercent: optionalNumberField(bounds.percent),
+  siltPercent: optionalNumberField(bounds.percent),
+  phosphorus: numberField(bounds.nonNegative),
+  carbon: numberField(bounds.nonNegative),
+  phCaCl2: numberField({ ...bounds.positive, max: 14 }),
+  aluminum: numberField(bounds.nonNegative),
+  potentialAcidity: numberField(bounds.nonNegative),
+  calcium: optionalNumberField(bounds.nonNegative),
+  magnesium: optionalNumberField(bounds.nonNegative),
+  calciumPlusMagnesium: optionalNumberField(bounds.nonNegative),
+  potassium: numberField(bounds.nonNegative),
+  potassiumUnit: enumField(potassiumUnits),
+  targetBaseSaturation: numberField(bounds.positivePercent),
+};
+
 export const analysisInputSchema = z
-  .object({
-    clayPercent: numberField(bounds.percent),
-    sandPercent: optionalNumberField(bounds.percent),
-    siltPercent: optionalNumberField(bounds.percent),
-    phosphorus: numberField(bounds.nonNegative),
-    carbon: numberField(bounds.nonNegative),
-    phCaCl2: numberField({ ...bounds.positive, max: 14 }),
-    aluminum: numberField(bounds.nonNegative),
-    potentialAcidity: numberField(bounds.nonNegative),
-    calcium: optionalNumberField(bounds.nonNegative),
-    magnesium: optionalNumberField(bounds.nonNegative),
-    calciumPlusMagnesium: optionalNumberField(bounds.nonNegative),
-    potassium: numberField(bounds.nonNegative),
-    potassiumUnit: enumField(potassiumUnits),
-    targetBaseSaturation: numberField(bounds.positivePercent),
-  })
+  .object(analysisFieldSchemas)
   .superRefine(
     (input, ctx) => {
       const missing = calciumMagnesiumFields.filter((field) => input[field] === undefined);
