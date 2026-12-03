@@ -13,6 +13,7 @@ import { reopen } from "./reopen";
 import { accountData } from "./account-data";
 import { accountImport } from "./account-import";
 import { properties } from "./properties";
+import { interpolation } from "./interpolation";
 
 export const ptBR = {
   common,
@@ -30,4 +31,5 @@ export const ptBR = {
   accountData,
   accountImport,
   properties,
+  interpolation,
 } as const;
