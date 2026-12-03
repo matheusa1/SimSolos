@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useMap } from "@/components/ui/map";
 
-/** Re-measure after the dialog has committed the map container to the client layout. */
+/** Re-measure after the page or dialog has committed the map container to the client layout. */
 export function ResizeMapAfterMount() {
   const { map } = useMap();
 

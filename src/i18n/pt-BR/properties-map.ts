@@ -32,6 +32,5 @@ export const propertiesMap = {
     description: "Com uma conta você cadastra propriedades e acompanha cada uma no mapa.",
     signIn: "Entrar",
   },
-  sessionEnded: "Sua sessão terminou. Entre novamente para continuar.",
   retry: "Tentar novamente",
 } as const;

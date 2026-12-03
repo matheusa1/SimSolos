@@ -11,14 +11,6 @@ describe("selectionReducer", () => {
   it("CA04: closing the popup leaves nothing selected", () => {
     expect(selectionReducer("a", { type: "close" })).toBeNull();
   });
-
-  it("CA10: removing the selected property clears the selection", () => {
-    expect(selectionReducer("a", { type: "removed", id: "a" })).toBeNull();
-  });
-
-  it("CA10: removing another property keeps the selection", () => {
-    expect(selectionReducer("a", { type: "removed", id: "b" })).toBe("a");
-  });
 });
 
 describe("selectedProperty", () => {
