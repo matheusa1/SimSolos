@@ -27,6 +27,11 @@ export function samplingRequestStep(request: SamplingPageState, screen: Sampling
   return { type: screen.hasSamples ? "confirm" : "apply", sampling: request };
 }
 
+/** A replace confirmation only holds while the address still asks for that sampling. */
+export function shownConfirmation(pending: RestorableSampling | null, request: SamplingPageState): RestorableSampling | null {
+  return request.kind === "restorable" && request.id === pending?.id ? pending : null;
+}
+
 /** The id to remember once a request is looked at; an address without one forgets it. */
 export function handledSamplingId(request: SamplingPageState): string | null {
   return request.kind === "restorable" ? request.id : null;

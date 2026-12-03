@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { SamplesView } from "../csv-import/use-samples-view";
 import type { RestorableSampling, SamplingPageState } from "./sampling-page-state";
-import { handledSamplingId, samplingRequestStep } from "./sampling-request";
+import { handledSamplingId, samplingRequestStep, shownConfirmation } from "./sampling-request";
 
 type Deps = Pick<SamplesView, "reopening" | "state">;
 
@@ -28,11 +28,12 @@ export function useReopenedSampling(request: SamplingPageState, { reopening, sta
     if (step.type === "confirm") setPending(step.sampling);
   });
   useEffect(() => onRequest(), [request, reopening.accountReady]);
+  const shown = shownConfirmation(pending, request);
   const confirm = () => {
-    if (pending) restore(pending);
+    if (shown) restore(shown);
     setPending(null);
   };
-  return { isOpen: pending !== null, confirm, cancel: () => setPending(null) };
+  return { isOpen: shown !== null, confirm, cancel: () => setPending(null) };
 }
 
 export type ReopenedSamplingDialog = ReturnType<typeof useReopenedSampling>;

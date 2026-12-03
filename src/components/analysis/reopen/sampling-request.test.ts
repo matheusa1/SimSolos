@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RestorableSampling, SamplingPageState } from "./sampling-page-state";
-import { handledSamplingId, samplingRequestStep, type SamplingScreen } from "./sampling-request";
+import { handledSamplingId, samplingRequestStep, shownConfirmation, type SamplingScreen } from "./sampling-request";
 
 const restorable = (id: string): RestorableSampling => ({ kind: "restorable", id, samples: [], linked: null });
 const emptyScreen: SamplingScreen = { handledId: null, openId: null, hasSamples: false, accountReady: true };
@@ -34,6 +34,22 @@ describe("samplingRequestStep", () => {
 
   it.each([{ kind: "none" }, { kind: "unavailable" }] as const)("CA09: nothing is restored for %j", (request) => {
     expect(stepType(request, screenWith({ hasSamples: true }))).toBe("ignore");
+  });
+});
+
+describe("shownConfirmation", () => {
+  const pending = restorable("a");
+
+  it("keeps the confirmation while the address asks for that sampling", () => {
+    expect(shownConfirmation(pending, restorable("a"))).toBe(pending);
+  });
+
+  it.each([{ kind: "none" }, { kind: "unavailable" }, restorable("b")] as const)("CA06: hides it once the address turns %j", (request) => {
+    expect(shownConfirmation(pending, request)).toBeNull();
+  });
+
+  it("shows nothing without a pending sampling", () => {
+    expect(shownConfirmation(null, restorable("a"))).toBeNull();
   });
 });
 
