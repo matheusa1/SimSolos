@@ -21,7 +21,8 @@ vi.mock("@/server/account", async () => {
 });
 
 const actions = await import("./actions");
-const { createPropertyAction, deletePropertyAction, getPropertyGeometryAction, listPropertiesAction } = actions;
+const { createPropertyAction, deletePropertyAction, getPropertyGeometryAction, listPropertiesAction, listPropertyMapItemsAction } =
+  actions;
 
 /** About 100 ha near the equator. */
 const square: GeoJsonPolygon = {
@@ -74,6 +75,7 @@ describe("property server actions", () => {
       "deletePropertyAction",
       "getPropertyGeometryAction",
       "listPropertiesAction",
+      "listPropertyMapItemsAction",
     ]);
   });
 
@@ -83,6 +85,7 @@ describe("property server actions", () => {
     expect(await createPropertyAction(validPayload())).toEqual(unauthenticated);
     expect(await deletePropertyAction(crypto.randomUUID())).toEqual(unauthenticated);
     expect(await getPropertyGeometryAction(crypto.randomUUID())).toEqual(unauthenticated);
+    expect(await listPropertyMapItemsAction()).toEqual(unauthenticated);
     expect(state.logged).toEqual([]);
   });
 
@@ -93,6 +96,19 @@ describe("property server actions", () => {
     const userId = await signIn();
     await createPropertyAction(validPayload());
     expect(await namesOf(userId)).toEqual(["Sítio Boa Vista"]);
+  });
+
+  it("CA03/CA05: lists the signed-in user's properties for the map, with polygon and sampling figures", async () => {
+    signInAs(await insertUser(testDb.db));
+    await createPropertyAction(validPayload({ name: "Foreign" }));
+    await signIn();
+    await createPropertyAction(validPayload());
+    const result = await listPropertyMapItemsAction();
+    expect(result).toMatchObject({
+      ok: true,
+      data: [{ name: "Sítio Boa Vista", polygon: square, samplingCount: 0, positionedPoints: 0 }],
+    });
+    if (result.ok) expect(result.data).toHaveLength(1);
   });
 
   const ring = (...points: unknown[]) => ({ type: "Polygon", coordinates: [points] });
@@ -194,7 +210,8 @@ describe("property server actions", () => {
     state.db = closed.db;
     expect(await listPropertiesAction()).toEqual({ ok: false, reason: "unavailable" });
     expect(await createPropertyAction(validPayload())).toEqual({ ok: false, reason: "unavailable" });
-    expect(state.logged).toHaveLength(2);
+    expect(await listPropertyMapItemsAction()).toEqual({ ok: false, reason: "unavailable" });
+    expect(state.logged).toHaveLength(3);
     for (const message of state.logged) expect(message).toMatch(/^\[account\] operation failed: \w+$/);
   }, TEST_DATABASE_TIMEOUT_MS);
 });

@@ -10,6 +10,7 @@ import {
   type PropertySummary,
 } from "./properties-repository";
 import { parsePropertyInput, type GeoJsonPolygon } from "./property-input";
+import { listPropertyMapItems, type PropertyMapItem } from "./property-map-repository";
 
 // Server Functions are reachable by direct POST: payloads are untrusted and the owner comes only from the session.
 
@@ -22,6 +23,11 @@ function requirePropertyId(raw: unknown): string {
 /** Server Action: the signed-in user's properties, newest first (CA07). */
 export async function listPropertiesAction(): Promise<AccountResult<PropertySummary[]>> {
   return withAccount(({ db, userId }) => listProperties(db, userId));
+}
+
+/** Server Action: the signed-in user's properties for the map, with polygon and sampling figures (CA03, CA05). */
+export async function listPropertyMapItemsAction(): Promise<AccountResult<PropertyMapItem[]>> {
+  return withAccount(({ db, userId }) => listPropertyMapItems(db, userId));
 }
 
 /**
