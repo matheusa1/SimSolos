@@ -6,8 +6,20 @@ type NoticeTexts = { title: string; text: string };
 
 type LoadFailedNoticeProps = { shown: boolean; titleId: string; texts: NoticeTexts };
 
-/** A history item could not be opened, but the screen stays usable (CA23; samplings CA09). */
-function LoadFailedNotice({ shown, titleId, texts }: LoadFailedNoticeProps) {
+/**
+ * A history item could not be opened, but the screen stays usable (CA23; samplings CA09). The region
+ * is always mounted, so a failure that shows up during navigation is announced politely; the Alert
+ * is a `note`, as its default role would interrupt.
+ */
+function LoadFailedNotice(props: LoadFailedNoticeProps) {
+  return (
+    <div role="status" className="empty:sr-only">
+      <LoadFailedContent {...props} />
+    </div>
+  );
+}
+
+function LoadFailedContent({ shown, titleId, texts }: LoadFailedNoticeProps) {
   if (!shown) return null;
   return (
     <section aria-labelledby={titleId}>
