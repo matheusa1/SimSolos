@@ -24,7 +24,7 @@ function Warning({ show }: { show: boolean }) {
   return <p className="text-sm font-medium text-destructive">{texts.outside}</p>;
 }
 
-function LoadFailed({ onRetry }: { onRetry: () => void }) {
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <p role="alert" className="text-sm text-destructive">{texts.loadFailed}</p>
