@@ -290,3 +290,33 @@ describe("createSamplingSync size limit", () => {
     expect(onFailure.mock.calls).toEqual([["too-large"]]);
   });
 });
+
+describe("held import (account still loading)", () => {
+  it("saves nothing until released, then saves once with the latest placement", () => {
+    const { sync, save } = setup();
+    sync.hold(entry("a.csv"));
+    sync.push(placement("prop-1"));
+    expect(save).not.toHaveBeenCalled();
+    sync.release();
+    sync.release();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]?.[0]).toMatchObject({ fileName: "a.csv", propertyId: "prop-1" });
+  });
+
+  it("is forgotten by a reset", () => {
+    const { sync, save } = setup();
+    sync.hold(entry("a.csv"));
+    sync.reset();
+    sync.release();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("releasing does not resend a save that failed", async () => {
+    const { sync, save, saves } = setup();
+    sync.start(entry("a.csv"));
+    saves[0]!.resolve(failed);
+    await flush();
+    sync.release();
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+});

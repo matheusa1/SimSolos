@@ -1,10 +1,10 @@
 import type { AccountResult } from "@/server/account";
 import type { SamplingEntry, SamplingPlacement } from "@/server/sampling/types";
+import { isTooLarge, MAX_SAVE_BYTES, withPlacement } from "./sampling-save-entry";
 
 export type SamplingSyncFailure = "save" | "update" | "too-large";
 
-/** Kept under the Server Action body limit (4 MB in next.config.ts), leaving room for the request framing. */
-export const MAX_SAVE_BYTES = 4_000_000;
+export { MAX_SAVE_BYTES };
 
 export type SamplingSyncDeps = {
   save: (entry: SamplingEntry) => Promise<AccountResult<{ id: string }>>;
@@ -21,8 +21,10 @@ type Queue = {
   saving: boolean;
   updating: boolean;
   pending: SamplingPlacement | null;
-  /** A sampling whose save failed, kept for a retry. */
+  /** A sampling whose save failed or is held, kept to be sent later. */
   unsaved: SamplingEntry | null;
+  /** `unsaved` was never sent: it waits for the account to be known. */
+  held: boolean;
   /** A rewrite that failed with nothing newer to replace it, kept for a retry. */
   unsent: SamplingPlacement | null;
 };
@@ -47,6 +49,7 @@ function renew(queue: Queue, id: string | null, saving: boolean) {
     updating: false,
     pending: null,
     unsaved: null,
+    held: false,
     unsent: null,
   });
 }
@@ -64,13 +67,6 @@ function send(queue: Queue, deps: SamplingSyncDeps): void {
     send(queue, deps);
   });
 }
-
-function withPlacement(entry: SamplingEntry, { propertyId, locations }: SamplingPlacement): SamplingEntry {
-  const samples = entry.samples.map((sample, i) => ({ ...sample, location: locations[i] ?? null }));
-  return { ...entry, propertyId, samples };
-}
-
-const isTooLarge = (entry: SamplingEntry) => new TextEncoder().encode(JSON.stringify(entry)).length > MAX_SAVE_BYTES;
 
 function save(queue: Queue, deps: SamplingSyncDeps, entry: SamplingEntry): void {
   // Sending it would only be refused, every time: nothing to keep for a retry.
@@ -94,6 +90,19 @@ function save(queue: Queue, deps: SamplingSyncDeps, entry: SamplingEntry): void 
 function start(queue: Queue, deps: SamplingSyncDeps, entry: SamplingEntry): void {
   renew(queue, null, false);
   save(queue, deps, entry);
+}
+
+/** Like an import, but nothing is sent until `release`. */
+function hold(queue: Queue, entry: SamplingEntry): void {
+  renew(queue, null, false);
+  Object.assign(queue, { unsaved: entry, held: true });
+}
+
+/** Sends the held import, if there is one. */
+function release(queue: Queue, deps: SamplingSyncDeps): void {
+  if (!queue.held) return;
+  queue.held = false;
+  retry(queue, deps);
 }
 
 /** A newer placement replaces a failed one; without an id it waits for the save or its retry. */
@@ -121,21 +130,16 @@ function retry(queue: Queue, deps: SamplingSyncDeps): void {
  * (none yet or discarded) pushes are ignored. What failed is kept for `retry`.
  */
 export function createSamplingSync(deps: SamplingSyncDeps) {
-  const queue: Queue = {
-    generation: 0,
-    id: null,
-    saving: false,
-    updating: false,
-    pending: null,
-    unsaved: null,
-    unsent: null,
-  };
+  const queue = { generation: 0 } as Queue;
+  renew(queue, null, false);
   return {
     start: (entry: SamplingEntry) => start(queue, deps, entry),
     /** A restored sampling: later pushes rewrite it instead of creating another (CA06). */
     adopt: (id: string) => renew(queue, id, false),
     push: (placement: SamplingPlacement) => push(queue, deps, placement),
     retry: () => retry(queue, deps),
+    hold: (entry: SamplingEntry) => hold(queue, entry),
+    release: () => release(queue, deps),
     reset: () => renew(queue, null, false),
     currentId: () => queue.id,
   };

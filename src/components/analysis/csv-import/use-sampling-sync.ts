@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { AccountState } from "@/components/auth/model/account-state";
 import { useAccountState } from "@/components/auth/session/use-account-state";
 import { saveSamplingAction, updateSamplingPlacementAction } from "@/server/sampling/actions";
 import type { LinkedProperty } from "./model/property-link";
@@ -33,12 +34,32 @@ export type PlacementChange = {
 
 type Applied = { state: SamplesState | null; linked: LinkedProperty | null; origin: ApplyOrigin };
 
-/** Starts saving an import, adopts a restored sampling or forgets the id (CA01, CA06). */
-function syncApplied(sync: SamplingSync, registered: boolean, { state, linked, origin }: Applied): void {
-  const step = applySyncStep(registered, state, origin.restoredId);
-  if (step.type === "adopt") sync.adopt(step.id);
-  else if (step.type === "start" && state) sync.start(toSamplingEntry(state, linked, origin.fileName ?? null));
-  else sync.reset();
+/** Starts or holds the saving of an import, adopts a restored sampling or forgets the id (CA01, CA06). */
+function syncApplied(sync: SamplingSync, account: AccountState["status"], { state, linked, origin }: Applied): void {
+  const step = applySyncStep(account, state, origin.restoredId);
+  if (step.type === "adopt") return sync.adopt(step.id);
+  if (step.type === "reset" || !state) return sync.reset();
+  sync[step.type](toSamplingEntry(state, linked, origin.fileName ?? null));
+}
+
+/** While the account is loading the change goes to the held import; a visitor keeps nothing. */
+function syncPlacement(sync: SamplingSync, account: AccountState["status"], change: PlacementChange): void {
+  const { prev, next, prevLinked, nextLinked } = change;
+  if (account === "anonymous") sync.reset();
+  else if (next && needsSync(prev, next, prevLinked, nextLinked)) sync.push(toPlacement(next, nextLinked));
+}
+
+function syncRetry(sync: SamplingSync, account: AccountState["status"]): void {
+  if (account === "registered") sync.retry();
+  else if (account === "anonymous") sync.reset();
+}
+
+/** Once the account is known, the held import is saved or forgotten. */
+function useHeldImport(sync: SamplingSync, account: AccountState["status"]): void {
+  useEffect(() => {
+    if (account === "registered") sync.release();
+    if (account === "anonymous") sync.reset();
+  }, [sync, account]);
 }
 
 /** The visible notice about saving, kept apart from the transient announcements (CA02). */
@@ -56,20 +77,14 @@ export function useSamplingSync() {
   const { notice, report } = useSyncNotice();
   const [sync] = useState(() => createSamplingSync(samplingSyncDeps(report)));
   const account = useAccountState().status;
-  const registered = account === "registered";
+  useHeldImport(sync, account);
 
   const afterApply = (state: SamplesState | null, linked: LinkedProperty | null, origin: ApplyOrigin = {}) => {
     report("reset");
-    syncApplied(sync, registered, { state, linked, origin });
+    syncApplied(sync, account, { state, linked, origin });
   };
-  const afterPlacement = ({ prev, next, prevLinked, nextLinked }: PlacementChange) => {
-    if (!registered) sync.reset();
-    else if (next && needsSync(prev, next, prevLinked, nextLinked)) sync.push(toPlacement(next, nextLinked));
-  };
-  const retrySync = () => {
-    if (registered) sync.retry();
-    else sync.reset();
-  };
+  const afterPlacement = (change: PlacementChange) => syncPlacement(sync, account, change);
+  const retrySync = () => syncRetry(sync, account);
   const afterDiscard = () => {
     report("reset");
     sync.reset();
