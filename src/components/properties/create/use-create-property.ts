@@ -9,12 +9,12 @@ import type { SubmitOutcome } from "./model/submit-outcome";
 import { useSubmitProperty } from "./use-submit-property";
 
 /** Form state; rules live in `model/`. Texts and drawing survive any refusal (CA17). */
-export function useCreatePropertyForm(origin: Origin | undefined) {
+export function useCreatePropertyForm(origin: Origin | undefined, onCreated?: (id: string) => void) {
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
   const [draw, setDraw] = useState<DrawState>(EMPTY_DRAW);
   const [outcome, setOutcome] = useState<SubmitOutcome>();
-  const destination = postCreateDestination(origin);
-  const { isPending, submit } = useSubmitProperty(destination, setOutcome);
+  const destination = postCreateDestination(origin, onCreated !== undefined);
+  const { isPending, submit } = useSubmitProperty(destination, setOutcome, onCreated);
   const setValue = (field: keyof FormValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
     setOutcome((current) => clearFieldError(current, field));

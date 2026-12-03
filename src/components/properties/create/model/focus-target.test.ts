@@ -21,7 +21,7 @@ describe("outcomeFocusTarget", () => {
   });
 
   it("other outcomes have no field to focus", () => {
-    expect(outcomeFocusTarget({ status: "created" })).toBeUndefined();
+    expect(outcomeFocusTarget({ status: "created", id: "1" })).toBeUndefined();
     expect(outcomeFocusTarget({ status: "failed", message: "x" })).toBeUndefined();
   });
 });

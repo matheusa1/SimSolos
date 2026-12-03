@@ -10,7 +10,7 @@ import { preValidate } from "./pre-validation";
 const { errors, sessionEnded } = ptBR.properties.form;
 
 export type SubmitOutcome =
-  | { status: "created" }
+  | { status: "created"; id: string }
   | { status: "invalid"; messages: FieldMessages }
   | { status: "failed" | "needsSignIn"; message: string };
 
@@ -22,7 +22,7 @@ function outcomeOf(result: AccountResult<CreatePropertyResult>): SubmitOutcome {
     if (result.reason === "invalid") return { status: "invalid", messages: { form: errors["input.invalid"] } };
     return { status: "failed", message: errors.saveFailed };
   }
-  if (result.data.status === "created") return { status: "created" };
+  if (result.data.status === "created") return { status: "created", id: result.data.property.id };
   return { status: "invalid", messages: fieldMessages(result.data.fieldErrors) };
 }
 

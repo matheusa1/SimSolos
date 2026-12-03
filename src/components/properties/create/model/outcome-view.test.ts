@@ -8,7 +8,7 @@ describe("outcomeMessages", () => {
 
   it("is empty for any other outcome or none", () => {
     expect(outcomeMessages(undefined)).toEqual({});
-    expect(outcomeMessages({ status: "created" })).toEqual({});
+    expect(outcomeMessages({ status: "created", id: "1" })).toEqual({});
   });
 });
 
@@ -24,7 +24,7 @@ describe("alertMessage", () => {
 
   it("field refusals and success do not alert", () => {
     expect(alertMessage({ status: "invalid", messages: { name: "x" } })).toBeUndefined();
-    expect(alertMessage({ status: "created" })).toBeUndefined();
+    expect(alertMessage({ status: "created", id: "1" })).toBeUndefined();
     expect(alertMessage(undefined)).toBeUndefined();
   });
 });
