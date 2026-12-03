@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 import { deleteAnalysisAction } from "@/server/history/actions";
+import { deleteSamplingAction } from "@/server/sampling/actions";
 import { deleteOutcome, runHistoryAction, type HistoryActionOutcome } from "../model/action-outcome";
+import type { HistoryItemView } from "../model/item-view";
 import { pageBeforeDelete } from "../model/pagination";
 import { settleDelete } from "../model/settle";
 import type { HistoryBoardActions } from "../use-history-board";
 
-type DeleteOptions = { id: string; page: number; itemCount: number; board: HistoryBoardActions };
+const DELETE_ACTIONS = { analysis: deleteAnalysisAction, sampling: deleteSamplingAction };
+
+type DeleteOptions = { id: string; kind: HistoryItemView["kind"]; page: number; itemCount: number; board: HistoryBoardActions };
 
 /** Deletes and tells the list; only a refusal is left for the dialog to show. */
-async function requestDeletion({ id, page, itemCount, board }: DeleteOptions): Promise<HistoryActionOutcome | null> {
+async function requestDeletion({ id, kind, page, itemCount, board }: DeleteOptions): Promise<HistoryActionOutcome | null> {
   board.startAction(id);
-  const outcome = deleteOutcome(await runHistoryAction(() => deleteAnalysisAction(id)));
+  const outcome = deleteOutcome(await runHistoryAction(() => DELETE_ACTIONS[kind](id)), kind);
   return settleDelete(outcome, id, board, pageBeforeDelete(page, itemCount)) ? null : outcome;
 }
 

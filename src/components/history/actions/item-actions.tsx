@@ -22,8 +22,23 @@ type ItemActionsProps = {
   board: HistoryBoardActions;
 };
 
+/** A sampling opens and is deleted, but has no name to change. */
+export function ItemActions(props: ItemActionsProps) {
+  if (props.item.kind === "sampling") return <SamplingActions {...props} />;
+  return <AnalysisActions {...props} />;
+}
+
+function SamplingActions({ item, dateId, board, ...position }: ItemActionsProps) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <OpenLink item={item} dateId={dateId} />
+      <DeleteAnalysisDialog item={item} dateId={dateId} board={board} {...position} />
+    </div>
+  );
+}
+
 /** Each control names its analysis and is described by its date, which tells equal titles apart. */
-export function ItemActions({ item, dateId, board, ...position }: ItemActionsProps) {
+function AnalysisActions({ item, dateId, board, ...position }: ItemActionsProps) {
   const { isOpen, isPending, setPending, buttonRef, toggle, close } = useRenameToggle();
   const formId = `history-item-rename-${item.id}`;
   return (
