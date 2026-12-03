@@ -25,11 +25,11 @@ export function PropertyPopupDetails({ popup }: { popup: PropertyPopup }) {
   return (
     <ul className="flex max-h-[min(6rem,15svh)] lg:max-h-40 flex-col gap-1 overflow-y-auto text-xs">
       <Detail label={texts.municipality} value={popup.municipality} />
-      <Notes notes={popup.notes} />
       <Detail label={texts.area} value={popup.area} />
       <Detail label={texts.samplingCount} value={popup.samplingCount} />
       <Detail label={texts.positionedPoints} value={popup.positionedPoints} />
       <Detail label={texts.hectaresPerPoint} value={popup.hectaresPerPoint} />
+      <Notes notes={popup.notes} />
     </ul>
   );
 }
