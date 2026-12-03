@@ -13,10 +13,12 @@ type Deps = {
   values: AnalysisFormValues;
   updateSource: (event: FormSourceEvent) => void;
   interpret: (values: AnalysisFormValues) => void;
+  /** Told the positions before and after, so a signed-in user's sampling is rewritten (CA02). */
+  onConfirmed?: (before: SamplesState, after: SamplesState) => void;
 };
 
 /** Applies the confirmed positions; the model decides whether the form source and the interpretation follow. */
-export function usePlotConfirm({ state, setState, averageMode, values, updateSource, interpret }: Deps) {
+export function usePlotConfirm({ state, setState, averageMode, values, updateSource, interpret, onConfirmed }: Deps) {
   return (draft: PlotDraft) => {
     if (!state) return;
     const next = confirmPlotDraft(state, draft);
@@ -24,5 +26,6 @@ export function usePlotConfirm({ state, setState, averageMode, values, updateSou
     setState(next);
     if (effects.source) updateSource(effects.source);
     if (effects.reinterpret) interpret(values);
+    onConfirmed?.(state, next);
   };
 }

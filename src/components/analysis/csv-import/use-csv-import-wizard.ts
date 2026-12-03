@@ -61,7 +61,10 @@ function useFileReader(setState: SetState) {
   return { reading, chooseFile };
 }
 
-type Options = { onImport: (samples: Sample[], linked: LinkedProperty | null) => void; onClose: () => void };
+type Options = {
+  onImport: (samples: Sample[], linked: LinkedProperty | null, fileName: string | null) => void;
+  onClose: () => void;
+};
 
 /** Glue only: keeps the wizard state, reads the file and delegates every rule to the pure model. */
 export function useCsvImportWizard({ onImport, onClose }: Options) {
@@ -73,7 +76,7 @@ export function useCsvImportWizard({ onImport, onClose }: Options) {
 
   /** Closing on the final step delivers the samples exactly once; elsewhere it only cancels. */
   const close = useCallback(() => {
-    if (canImport(state)) onImport(state.samples, propertyLink.link.state.linked);
+    if (canImport(state)) onImport(state.samples, propertyLink.link.state.linked, state.file?.name ?? null);
     onClose();
   }, [state, propertyLink.link.state.linked, onImport, onClose]);
 

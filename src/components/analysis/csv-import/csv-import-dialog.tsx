@@ -9,7 +9,7 @@ import { WizardContent } from "./wizard-content";
 type CsvImportDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onImport: (samples: Sample[], linked: LinkedProperty | null) => void;
+  onImport: (samples: Sample[], linked: LinkedProperty | null, fileName: string | null) => void;
   /** Where focus returns when the dialog closes, since the dialog is not opened by a built-in trigger. */
   finalFocusRef: RefObject<HTMLButtonElement | null>;
 };

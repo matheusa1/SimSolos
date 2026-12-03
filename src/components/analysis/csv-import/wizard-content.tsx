@@ -15,7 +15,7 @@ const texts = ptBR.csvImport.modal;
 type WizardContentProps = {
   registerClose: (close: (() => void) | null) => void;
   onClose: () => void;
-  onImport: (samples: Sample[], linked: LinkedProperty | null) => void;
+  onImport: (samples: Sample[], linked: LinkedProperty | null, fileName: string | null) => void;
 };
 
 /** Stateful part of the dialog: header and footer stay put, only the step body scrolls. */

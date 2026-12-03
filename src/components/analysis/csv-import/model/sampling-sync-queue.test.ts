@@ -1,0 +1,193 @@
+import { describe, expect, it, vi } from "vitest";
+import type { AccountResult } from "@/server/account";
+import type { SamplingEntry, SamplingPlacement } from "@/server/sampling/types";
+import { createSamplingSync, type SamplingSyncDeps } from "./sampling-sync-queue";
+
+type Deferred<T> = {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (error: unknown) => void;
+};
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+const entry = (fileName: string): SamplingEntry => ({
+  fileName,
+  propertyId: null,
+  samples: [],
+});
+const placement = (propertyId: string | null): SamplingPlacement => ({
+  propertyId,
+  locations: [],
+});
+const saved = (id: string): AccountResult<{ id: string }> => ({
+  ok: true,
+  data: { id },
+});
+const updated: AccountResult<void> = { ok: true, data: undefined };
+const failed = { ok: false, reason: "unavailable" } as const;
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** Fakes whose every call stays pending until the test settles it. */
+function setup() {
+  const saves: Deferred<AccountResult<{ id: string }>>[] = [];
+  const updates: Deferred<AccountResult<void>>[] = [];
+  const save = vi.fn<SamplingSyncDeps["save"]>(() => {
+    saves.push(deferred());
+    return saves.at(-1)!.promise;
+  });
+  const update = vi.fn<SamplingSyncDeps["update"]>(() => {
+    updates.push(deferred());
+    return updates.at(-1)!.promise;
+  });
+  const onFailure = vi.fn();
+  return {
+    sync: createSamplingSync({ save, update, onFailure }),
+    save,
+    update,
+    onFailure,
+    saves,
+    updates,
+  };
+}
+
+describe("createSamplingSync", () => {
+  it("CA01: start saves a new sampling and keeps its id", async () => {
+    const { sync, save, saves } = setup();
+    sync.start(entry("a.csv"));
+    expect(save).toHaveBeenCalledWith(entry("a.csv"));
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    expect(sync.currentId()).toBe("s1");
+  });
+
+  it("CA02: push after the save rewrites the same sampling", async () => {
+    const { sync, update, saves } = setup();
+    sync.start(entry("a.csv"));
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    sync.push(placement("p1"));
+    expect(update).toHaveBeenCalledWith("s1", placement("p1"));
+  });
+
+  it("CA02: push during the save waits for its id", async () => {
+    const { sync, update, saves } = setup();
+    sync.start(entry("a.csv"));
+    sync.push(placement("p1"));
+    expect(update).not.toHaveBeenCalled();
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    expect(update).toHaveBeenCalledWith("s1", placement("p1"));
+  });
+
+  it("coalesces pushes made while another update is in flight: only the last is sent", async () => {
+    const { sync, update, saves, updates } = setup();
+    sync.start(entry("a.csv"));
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    sync.push(placement("p1"));
+    sync.push(placement("p2"));
+    sync.push(placement("p3"));
+    updates[0]!.resolve(updated);
+    await flush();
+    expect(update.mock.calls.map(([, sent]) => sent)).toEqual([placement("p1"), placement("p3")]);
+  });
+
+  it("coalesces pushes made during the save", async () => {
+    const { sync, update, saves } = setup();
+    sync.start(entry("a.csv"));
+    sync.push(placement("p1"));
+    sync.push(placement("p2"));
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    expect(update.mock.calls).toEqual([["s1", placement("p2")]]);
+  });
+
+  it("a new start drops the old id and ignores a late result of the old save", async () => {
+    const { sync, update, saves } = setup();
+    sync.start(entry("a.csv"));
+    sync.start(entry("b.csv"));
+    saves[1]!.resolve(saved("s2"));
+    await flush();
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    expect(sync.currentId()).toBe("s2");
+    sync.push(placement("p1"));
+    expect(update).toHaveBeenCalledWith("s2", placement("p1"));
+  });
+
+  it("CA06: adopt rewrites the restored sampling without saving a new one", () => {
+    const { sync, save, update } = setup();
+    sync.adopt("restored");
+    sync.push(placement("p1"));
+    expect(save).not.toHaveBeenCalled();
+    expect(sync.currentId()).toBe("restored");
+    expect(update).toHaveBeenCalledWith("restored", placement("p1"));
+  });
+
+  it("reset ignores pending pushes and a late save result", async () => {
+    const { sync, update, saves } = setup();
+    sync.start(entry("a.csv"));
+    sync.push(placement("p1"));
+    sync.reset();
+    saves[0]!.resolve(saved("s1"));
+    await flush();
+    sync.push(placement("p2"));
+    expect(sync.currentId()).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("pushes without any sampling are ignored", () => {
+    const { sync, update } = setup();
+    sync.push(placement("p1"));
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("CA02: a failed save reports it and later pushes are ignored", async () => {
+    const { sync, update, onFailure, saves } = setup();
+    sync.start(entry("a.csv"));
+    sync.push(placement("p1"));
+    saves[0]!.resolve(failed);
+    await flush();
+    sync.push(placement("p2"));
+    expect(onFailure).toHaveBeenCalledWith("save");
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("CA02: a rejected save counts as a failure", async () => {
+    const { sync, onFailure, saves } = setup();
+    sync.start(entry("a.csv"));
+    saves[0]!.reject(new Error("offline"));
+    await flush();
+    expect(onFailure).toHaveBeenCalledWith("save");
+    expect(sync.currentId()).toBeNull();
+  });
+
+  it("CA02: a failed update reports it and the next pushes still go out", async () => {
+    const { sync, update, onFailure, updates } = setup();
+    sync.adopt("s1");
+    sync.push(placement("p1"));
+    updates[0]!.resolve(failed);
+    await flush();
+    sync.push(placement("p2"));
+    expect(onFailure).toHaveBeenCalledWith("update");
+    expect(update).toHaveBeenLastCalledWith("s1", placement("p2"));
+  });
+
+  it("CA02: a rejected update counts as a failure", async () => {
+    const { sync, onFailure, updates } = setup();
+    sync.adopt("s1");
+    sync.push(placement("p1"));
+    updates[0]!.reject(new Error("offline"));
+    await flush();
+    expect(onFailure).toHaveBeenCalledWith("update");
+  });
+});
