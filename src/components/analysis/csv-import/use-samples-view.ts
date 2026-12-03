@@ -30,9 +30,9 @@ export function useSamplesView(deps: SampleLoaderDeps & { updateLink: (linked: L
     afterPlacement({ prev, next, prevLinked: linkedProperty, nextLinked: linkedProperty });
   const confirmPlot = usePlotConfirm({ ...deps, state, setState: rest.setState, averageMode: rest.averageMode, onConfirmed });
   const panel = panelParts(state, notice, deps.values, rest.averageMode);
-  const { restore, syncNotice, openSamplingId, accountReady } = rest;
+  const { restore, syncNotice, retrySync, openSamplingId, accountReady } = rest;
   const reopening = { restore, openSamplingId, accountReady };
-  return { ...panel, ...imports, ...selection, ...average, discard, state, confirmPlot, linkedProperty, changeLink, syncNotice, reopening };
+  return { ...panel, ...imports, ...selection, ...average, discard, state, confirmPlot, linkedProperty, changeLink, syncNotice, retrySync, reopening };
 }
 
 export type SamplesView = ReturnType<typeof useSamplesView>;

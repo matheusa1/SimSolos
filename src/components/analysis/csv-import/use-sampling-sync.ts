@@ -16,7 +16,7 @@ function samplingSyncDeps(report: (event: SyncNoticeEvent) => void): SamplingSyn
   return {
     save: (entry) => saveSamplingAction(entry),
     update: (id, placement) => updateSamplingPlacementAction(id, placement),
-    onFailure: () => report("failed"),
+    onFailure: (kind) => report(kind === "too-large" ? "too-large" : "failed"),
     onSuccess: () => report("saved"),
   };
 }
@@ -66,9 +66,13 @@ export function useSamplingSync() {
     if (!registered) sync.reset();
     else if (next && needsSync(prev, next, prevLinked, nextLinked)) sync.push(toPlacement(next, nextLinked));
   };
+  const retrySync = () => {
+    if (registered) sync.retry();
+    else sync.reset();
+  };
   const afterDiscard = () => {
     report("reset");
     sync.reset();
   };
-  return { afterApply, afterPlacement, afterDiscard, syncNotice: notice, openSamplingId: sync.currentId, accountReady: account !== "loading" };
+  return { afterApply, afterPlacement, afterDiscard, retrySync, syncNotice: notice, openSamplingId: sync.currentId, accountReady: account !== "loading" };
 }

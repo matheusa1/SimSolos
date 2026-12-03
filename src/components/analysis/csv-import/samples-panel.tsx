@@ -46,7 +46,7 @@ function SamplesPanelHeader({ model }: { model: SamplesPanelModel }) {
 function SamplesPanelBody({ model, samples }: PanelProps) {
   return (
     <CardContent className="flex min-w-0 flex-col gap-4">
-      <SyncFailedNotice notice={samples.syncNotice} />
+      <SyncFailedNotice notice={samples.syncNotice} onRetry={samples.retrySync} />
       <SampleButtons
         options={model.options}
         selectedId={model.selectedId}
