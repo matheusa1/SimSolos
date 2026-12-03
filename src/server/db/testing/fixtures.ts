@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { analysis, analysisCorrection, csvTemplate, property, user } from "../schema";
+import { analysis, analysisCorrection, csvTemplate, property, sampling, user } from "../schema";
 
 type AnalysisInsert = typeof analysis.$inferInsert;
 type CorrectionInsert = typeof analysisCorrection.$inferInsert;
@@ -72,6 +72,23 @@ export async function insertProperty(db: Database, userId: string, fixture: Prop
   const [row] = await db.insert(property).values(propertyValues(userId, fixture)).returning();
   if (!row) throw new Error("property not inserted");
   return row;
+}
+
+export async function insertSampling(db: Database, userId: string, propertyId: string | null = null) {
+  const [row] = await db.insert(sampling).values({ userId, propertyId, fileName: "samples.csv" }).returning();
+  if (!row) throw new Error("sampling not inserted");
+  return row;
+}
+
+export function samplingSampleValues(samplingId: string, position: number) {
+  return {
+    samplingId,
+    position,
+    name: `Sample ${position}`,
+    status: "ok" as const,
+    values: { clayPercent: "35" },
+    calculated: [],
+  };
 }
 
 /** Postgres SQLSTATE of a rejected query (drizzle wraps the driver error in `cause`). */

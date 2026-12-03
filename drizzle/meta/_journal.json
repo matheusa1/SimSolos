@@ -29,6 +29,13 @@
       "when": 1796251882672,
       "tag": "0003_woozy_spiral",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796263767106,
+      "tag": "0004_living_stardust",
+      "breakpoints": true
     }
   ]
 }
