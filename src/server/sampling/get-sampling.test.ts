@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { insertProperty, insertSampling, insertUser, samplingSampleValues } from "@/server/db/testing/fixtures";
 import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from "@/server/db/testing/test-database";
 import { samplingSample } from "@/server/db/schema";
@@ -45,6 +45,15 @@ describe("getSampling", () => {
     const id = await seed(owner);
     expect(await getSampling(db(), other, id)).toBeNull();
     expect(await getSampling(db(), owner, "00000000-0000-4000-8000-000000000000")).toBeNull();
+  });
+
+  it("reads the sampling and its samples from one committed state", async () => {
+    const userId = await insertUser(db());
+    const id = await seed(userId);
+    const transaction = vi.spyOn(db(), "transaction");
+    await getSampling(db(), userId, id);
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: "repeatable read", accessMode: "read only" });
+    transaction.mockRestore();
   });
 
   it("CA07: after the property is deleted the link and the positions are hidden but the sampling stays", async () => {

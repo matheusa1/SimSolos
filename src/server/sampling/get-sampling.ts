@@ -59,17 +59,22 @@ function toSavedSampling({ row, propertyName }: FoundSampling, samples: SavedSam
   };
 }
 
-/**
- * The user's sampling with its samples in CSV order, or null when it does not exist, belongs to
- * someone else or the id is malformed: the same answer for all (CA08). Positions of a deleted
- * property stay stored but are not returned (CA07).
- */
-export async function getSampling(db: Database, userId: string, id: string): Promise<SavedSampling | null> {
-  if (!isAnalysisId(id)) return null;
+async function readSampling(db: Database, userId: string, id: string): Promise<SavedSampling | null> {
   const [found] = await db
     .select({ row: sampling, propertyName: property.name })
     .from(sampling)
     .leftJoin(property, and(eq(property.id, sampling.propertyId), eq(property.userId, sampling.userId)))
     .where(and(eq(sampling.id, id), eq(sampling.userId, userId)));
   return found ? toSavedSampling(found, await readSamples(db, id)) : null;
+}
+
+/**
+ * The user's sampling with its samples in CSV order, or null when it does not exist, belongs to
+ * someone else or the id is malformed: the same answer for all (CA08). Positions of a deleted
+ * property stay stored but are not returned (CA07). Both reads see one committed state, so a
+ * concurrent rewrite never mixes a link with other positions.
+ */
+export async function getSampling(db: Database, userId: string, id: string): Promise<SavedSampling | null> {
+  if (!isAnalysisId(id)) return null;
+  return db.transaction((tx) => readSampling(tx, userId, id), { isolationLevel: "repeatable read", accessMode: "read only" });
 }
