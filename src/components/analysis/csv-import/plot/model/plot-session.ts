@@ -49,7 +49,8 @@ export const selectPlot = (session: PlotSession, id: string): PlotSession =>
 
 // Outside points never touch the draft: the plot stays where it was. Without the ring nothing is placed.
 export function dropAt(session: PlotSession, id: string, point: Position): PlotSession {
-  if (session.geometry !== "ok") return session;
+  // A drop carries any dragged text, so only ids of this sampling's plots are accepted.
+  if (session.geometry !== "ok" || !Object.hasOwn(session.names, id)) return session;
   const outcome = placementOutcome(point, session.ring);
   if (!outcome.ok) return say(session, text().announce.outside, id, true);
   const draft = placeInDraft(session.draft, id, { lng: point[0], lat: point[1] });

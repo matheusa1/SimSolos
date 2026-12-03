@@ -135,6 +135,11 @@ describe("plot session", () => {
     expect(second.revision).toBeGreaterThan(first.revision);
   });
 
+  it.each(["some selected text", "constructor"])("ignores a drop whose id is not a plot: %s", (id) => {
+    const session = ready();
+    expect(dropAt(session, id, [1, 1])).toBe(session);
+  });
+
   it("counts the placed plots of the draft", () => {
     expect(placedCount(openSession(state))).toBe(1);
     expect(placedCount(dropAt(ready(), "a", [1, 1]))).toBe(2);
