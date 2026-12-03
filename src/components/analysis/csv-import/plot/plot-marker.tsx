@@ -21,16 +21,15 @@ type PlotMarkerProps = {
 function MarkerDot({ id, name, plot }: Pick<PlotMarkerProps, "id" | "name" | "plot">) {
   const handleKeyDown = useMarkerKeys(id, plot);
   return (
-    <span
+    <button
+      type="button"
       id={markerId(id)}
-      role="group"
-      tabIndex={0}
       aria-label={fillTemplate(texts.markerLabel, { name })}
       onKeyDown={handleKeyDown}
-      className="group flex size-6 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="group flex size-6 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <span className="block size-4 rounded-full border-2 border-background bg-primary shadow-lg" />
-    </span>
+    </button>
   );
 }
 
