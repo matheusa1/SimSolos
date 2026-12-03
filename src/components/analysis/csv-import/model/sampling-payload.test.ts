@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseSamplingEntry } from "@/server/sampling/entry";
 import { makeSample, makeState } from "./sampling-fixtures";
 import { toPlacement, toSamplingEntry } from "./sampling-payload";
 
@@ -29,6 +30,22 @@ describe("toSamplingEntry", () => {
     const entry = toSamplingEntry(state, null, null);
     expect(entry.propertyId).toBeNull();
     expect(entry.samples.map((s) => s.location)).toEqual([null, null]);
+  });
+});
+
+describe("toSamplingEntry with long cells", () => {
+  it("cuts a name and a value at the server limit, so the import is still saved", () => {
+    const long = "a".repeat(501);
+    const sample = makeSample(1, { name: long, values: { ...makeSample(1).values, phosphorus: long } });
+    const entry = toSamplingEntry(makeState([sample])!, null, null);
+    expect(entry.samples[0]?.name).toHaveLength(500);
+    expect(entry.samples[0]?.values.phosphorus).toHaveLength(500);
+    expect(parseSamplingEntry(entry)).not.toBeNull();
+  });
+
+  it("never leaves half of a surrogate pair at the cut", () => {
+    const sample = makeSample(1, { name: `${"a".repeat(499)}\u{1F331}` });
+    expect(toSamplingEntry(makeState([sample])!, null, null).samples[0]?.name).toBe("a".repeat(499));
   });
 });
 

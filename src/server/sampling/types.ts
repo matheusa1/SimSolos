@@ -1,5 +1,8 @@
 import type { Location } from "@/server/history/location";
 
+/** Longest sample name or value saved: the client cuts to it and the server refuses more. */
+export const MAX_SAMPLE_TEXT = 500;
+
 /** Situation of one CSV sample, as shown by the import wizard. */
 export type SamplingSampleStatus = "ok" | "incomplete" | "error";
 

@@ -1,21 +1,19 @@
 import { z } from "zod";
 import { parseLocation } from "@/server/history/location";
 import { linkedPropertyIdSchema } from "@/server/schemas/analysis";
-import type { SamplingEntry, SamplingSampleEntry } from "./types";
+import { MAX_SAMPLE_TEXT, type SamplingEntry, type SamplingSampleEntry } from "./types";
 
 /** Same as the CSV import cap (`MAX_DATA_ROWS`), so every import the screen accepts can be saved (CA01). */
 export const MAX_SAMPLES = 2000;
 const MAX_FIELDS = 30;
-/** Invalid values keep the raw CSV cell, so text is generous but still finite. */
-const MAX_TEXT = 500;
 
 const fieldValuesSchema = z
-  .record(z.string().max(64), z.string().max(MAX_TEXT))
+  .record(z.string().max(64), z.string().max(MAX_SAMPLE_TEXT))
   .refine((values) => Object.keys(values).length <= MAX_FIELDS);
 
 /** Values are free text on purpose: incomplete and invalid samples are saved as typed (CA01). */
 const sampleSchema = z.object({
-  name: z.string().trim().min(1).max(MAX_TEXT),
+  name: z.string().trim().min(1).max(MAX_SAMPLE_TEXT),
   status: z.enum(["ok", "incomplete", "error"]),
   values: fieldValuesSchema,
   calculated: z.array(z.string().max(64)).max(MAX_FIELDS),

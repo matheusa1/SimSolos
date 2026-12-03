@@ -1,4 +1,4 @@
-import type { SamplingEntry, SamplingPlacement, SamplingSampleEntry } from "@/server/sampling/types";
+import { MAX_SAMPLE_TEXT, type SamplingEntry, type SamplingPlacement, type SamplingSampleEntry } from "@/server/sampling/types";
 import type { LinkedProperty } from "./property-link";
 import type { Sample } from "./sample-types";
 import type { SamplesState } from "./samples-state";
@@ -8,11 +8,18 @@ function locationOf(sample: Sample, linked: LinkedProperty | null) {
   return linked ? sample.location : null;
 }
 
+/** Invalid values keep the raw CSV cell, which may be longer than what is saved. */
+function cut(text: string): string {
+  return text.slice(0, MAX_SAMPLE_TEXT).replace(/[\uD800-\uDBFF]$/, "");
+}
+
+const cutValues = (values: Sample["values"]) => Object.fromEntries(Object.entries(values).map(([key, value]) => [key, cut(value)]));
+
 function toSampleEntry(sample: Sample, linked: LinkedProperty | null): SamplingSampleEntry {
   return {
-    name: sample.name,
+    name: cut(sample.name),
     status: sample.status,
-    values: { ...sample.values },
+    values: cutValues(sample.values),
     calculated: [...sample.calculated],
     location: locationOf(sample, linked),
   };
