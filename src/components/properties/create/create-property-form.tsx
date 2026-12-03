@@ -14,11 +14,13 @@ type CreatePropertyFormProps = {
   onCreated?: (id: string) => void;
   /** Replaces the "Cancel" link with a button, disabled while saving. */
   onCancel?: () => void;
+  /** Tells the host when a save starts or ends, so it can keep itself open meanwhile. */
+  onPendingChange?: (isPending: boolean) => void;
 };
 
 /** Create-property form: fields and map side by side from md, stacked below (CA05, CA06). */
-export function CreatePropertyForm({ origin, onCreated, onCancel }: CreatePropertyFormProps) {
-  const form = useCreatePropertyForm(origin, onCreated);
+export function CreatePropertyForm({ origin, onCreated, onCancel, onPendingChange }: CreatePropertyFormProps) {
+  const form = useCreatePropertyForm(origin, onCreated, onPendingChange);
   const messages = outcomeMessages(form.outcome);
   if (form.outcome?.status === "created" && form.destination.kind === "message") {
     return <ImportReturn destination={form.destination} />;

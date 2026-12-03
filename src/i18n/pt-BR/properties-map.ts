@@ -2,6 +2,14 @@ export const propertiesMap = {
   title: "Propriedades",
   metadataTitle: "Propriedades — SimSolo",
   createAction: "Criar",
+  createLabel: "Criar propriedade",
+  announce: {
+    created: "Propriedade {name} cadastrada.",
+    selected: "Propriedade selecionada: {name}.",
+    point: "Ponto {name} exibido no mapa: longitude {x}, latitude {y}.",
+    oneResult: "1 propriedade encontrada.",
+    results: "{count} propriedades encontradas.",
+  },
   listLabel: "Lista de propriedades",
   mapLabel: "Mapa das propriedades",
   search: {
@@ -17,6 +25,7 @@ export const propertiesMap = {
     positionedPoints: "Pontos posicionados",
     hectaresPerPoint: "Hectares por ponto",
     notAvailable: "Não disponível",
+    close: "Fechar detalhes de {name}",
   },
   visitor: {
     title: "Entre para ver suas propriedades",
