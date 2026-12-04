@@ -8,7 +8,7 @@ Este documento registra as decisões de escopo tomadas após a proposta. Onde h�
 
 ## 1. Telas do sistema
 
-O sistema terá **4 telas**.
+O sistema terá **4 telas de uso** (1.1 a 1.4). A entrega de contas e histórico acrescenta telas de conta e a lista do histórico (num painel lateral), descritas na seção 1.5.
 
 ### 1.1 Tela inicial
 
@@ -55,8 +55,8 @@ Tela única, com resultados exibidos progressivamente após o envio dos dados. C
 
 - botão "Importar CSV" abre um assistente em passos: arquivo (selecionar ou arrastar; separador "," ou ";" detectado), mapeamento de colunas com unidade por coluna e conclusão
 - carbono é calculado a partir da matéria orgânica (MO ÷ 1,724) quando falta; Ca, Mg ou Ca + Mg ausente é calculado a partir dos outros dois
-- o mapeamento pode ser salvo com nome no navegador (localStorage) e reaplicado em outros CSVs, associando colunas pelo nome do cabeçalho
-- a amostragem importada fica em memória (não é persistida): a tela lista as amostras, permite alternar entre elas e usa a mesma configuração de correção para todas
+- o mapeamento (template) pode ser salvo com nome e reaplicado em outros CSVs, associando colunas pelo nome do cabeçalho. Sem conta, fica no navegador (localStorage); com conta, fica na conta e vale em qualquer dispositivo (seção 1.5)
+- a amostragem importada como conjunto fica em memória: a tela lista as amostras, permite alternar entre elas e usa a mesma configuração de correção para todas. Com conta, cada amostra interpretada vira uma análise independente no histórico (seção 1.5)
 - amostras com dados faltantes ou inválidos são importadas sinalizadas e corrigidas no formulário
 
 ### 1.3 Tela de simulações
@@ -72,6 +72,35 @@ Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
 - Regras agronômicas adotadas e a fonte de cada uma (RNF05).
 - Escopo excluído e limitações do resultado.
 
+### 1.5 Contas, histórico e telas de conta
+
+**Uso anônimo (padrão).** Todas as telas funcionam sem cadastro ou login. Nada do uso anônimo é gravado no servidor: o resultado não vai para o histórico, e templates e faixas personalizadas ficam no navegador (localStorage).
+
+**Conta.** Cadastro com nome, e-mail e senha (mínimo de 8 caracteres). A conta é criada não confirmada: o sistema envia um e-mail de confirmação e só permite entrar depois que o link for aberto. Login com e-mail e senha, com a sessão mantida entre visitas e o usuário indicado na barra superior. Sair volta ao modo anônimo. Recuperação de senha por link de redefinição; ao redefinir, as sessões abertas são encerradas. Respostas de cadastro e recuperação são iguais existindo ou não a conta.
+
+**Histórico (somente na tela de interpretação).**
+- Cada interpretação concluída com sucesso (formulário, amostra de CSV ou média de amostras) é salva automaticamente na conta, com os dados do laudo, a configuração de correção, as faixas personalizadas usadas e a identificação da amostra, quando houver.
+- Interpretação falhada na validação não é salva. Se o histórico não puder ser gravado, o resultado é exibido e o sistema avisa que a análise não foi salva.
+- Sem duplicatas: uma análise idêntica a outra já salva não cria novo item; o existente sobe para o topo da lista.
+- O histórico guarda os valores informados, não o resultado. Ao reabrir, a tela de análise é preenchida e o resultado é recalculado com as faixas salvas junto da análise, sem criar item nem mudar a ordem. Se as regras do sistema mudaram, o sistema avisa que o resultado pode diferir do original. Alterar e interpretar de novo usa as faixas atuais da conta e aplica as mesmas regras de salvamento.
+- A lista do histórico mostra somente as análises do próprio usuário, da mais recente para a mais antiga, paginada, com renomear e excluir (exclusão com confirmação).
+
+**Templates e faixas na conta.** Conectado, o usuário salva, aplica e remove templates de CSV e personaliza ou restaura faixas na conta, disponíveis em qualquer dispositivo. Ao entrar, se houver templates ou faixas no navegador que ainda não estão na conta, o sistema pergunta se deseja importá-los: a importação copia sem apagar nada do navegador e mantém a versão da conta em caso de conflito. "Não importar" não volta a ser perguntado para aquela conta naquele navegador.
+
+**Mapa e propriedades.** Tela única (`/properties`), aberta pelo item "Propriedades" do menu, visível a todos. Não há item "Mapa" separado nem mapa em modal. Para visitante, a tela tem o título "Mapa". Na tela de análise, o item abre em outra aba, para preservar o formulário e a amostragem importada. À esquerda fica o mapa e à direita a coluna da lista; em telas estreitas os blocos ficam empilhados. As propriedades são somente da conta: cada usuário vê apenas as próprias.
+- Visitante: vê o mapa e a busca por coordenadas, com um convite para entrar no lugar da lista e do cadastro, sem ser redirecionado.
+- Busca por coordenadas (qualquer usuário): nome do ponto, longitude e latitude; o mapa mostra o ponto e vai até ele. Valores inválidos mostram erro por campo.
+- Lista (conta): as propriedades do usuário, da mais recente para a mais antiga, com nome, município e área em hectares, e um campo de busca por nome ou município, sem diferenciar maiúsculas nem acentos. O mapa desenha o contorno de todas, enquadradas na visão inicial. Sem propriedades, destaca a criação da primeira; se a lista não puder ser carregada, o mapa continua utilizável e a coluna mostra o aviso com "Tentar novamente". Excluir pede confirmação; as análises salvas permanecem e apenas perdem o vínculo.
+- Seleção: pela lista ou pelo clique no contorno. O mapa aproxima a propriedade, destaca o contorno e o item e abre um popup com nome, município, observações (se houver), área, número de amostragens vinculadas, número de pontos posicionados (os da amostragem mais recentemente alterada entre as que têm ao menos um ponto) e hectares por ponto (área ÷ pontos; não disponível sem pontos).
+- Criação: pela ação "Criar", num modal; ao salvar, a propriedade entra na lista já selecionada. A rota `/properties/new` continua exigindo conta (visitante vai para `/login`) e é usada pela importação de CSV. Campos: nome (obrigatório, único por conta sem diferenciar maiúsculas de minúsculas), município e observações (opcionais) e o polígono desenhado no mapa (um anel simples, sem cruzamentos). O polígono é guardado com PostGIS e a área em hectares é calculada no banco. Desenho por mouse, toque ou teclado (adicionar vértice no centro do mapa, desfazer, limpar e fechar), com o resumo (vértices e área) anunciado a leitores de tela.
+- Vínculo na importação de CSV: na conclusão do assistente, o usuário conectado pode vincular a amostragem a uma propriedade (escolher, trocar ou remover; "Criar propriedade" abre outra aba sem perder a amostragem). A propriedade é indicada no painel de amostras e as análises salvas a partir de então ficam associadas a ela; o item do histórico mostra o nome. Remover o vínculo não altera análises já salvas e uma análise idêntica já salva mantém o vínculo existente. Visitante vê só um convite para entrar.
+- Posicionar talhões: com a amostragem vinculada a uma propriedade, o usuário conectado vê no painel de amostras o botão "Posicionar talhões", que abre um mapa com o polígono da propriedade e, embaixo, uma bandeja com os talhões. Cada talhão é arrastado da bandeja para dentro da propriedade; o ponto pode ser movido ou removido. Alternativa sem arrastar (teclado e toque): selecionar o talhão e "Posicionar no centro do mapa", mover o ponto com as setas e remover com Delete. Um ponto fora do polígono não é aceito e o usuário é avisado. As posições só valem para a propriedade vinculada (trocar ou remover o vínculo, ou descartar a amostragem, as descarta) e ficam na amostragem até Confirmar; Cancelar as descarta. A posição é guardada na análise (ponto PostGIS) quando o talhão é interpretado: o servidor confere que o ponto está dentro da propriedade do próprio usuário e não salva nada se estiver fora. A posição não faz parte da identidade da análise: interpretar de novo o mesmo talhão com outra posição atualiza o ponto, e sem posição mantém o ponto salvo, desde que a propriedade seja a mesma. A média das amostras e a entrada manual nunca levam posição. Um talhão posicionado e nunca interpretado não é guardado no banco.
+- Ver interpolação: com as mesmas condições do posicionamento e ao menos um talhão posicionado, o painel de amostras mostra o botão "Ver interpolação". Ele abre um mapa com uma superfície do nível estimado de um elemento em toda a propriedade, com os marcadores das amostras por cima (o popup mostra o nome e o valor do laudo, com a unidade). O seletor lista os elementos que têm escala (argila, fósforo, carbono, pH, alumínio, H+Al, cálcio, magnésio e potássio) e ao menos um valor entre as amostras posicionadas; trocar de elemento atualiza a mesma camada. A estimativa é por IDW (peso 1/d², células de 1/40 da largura da propriedade, menores em propriedade estreita para caber ao menos 5 no lado menor, com piso de 5 m e no máximo 2500, só as de centroide dentro do polígono), calculada no navegador. Valor fora do intervalo aceito pelo campo na análise (pH acima de 14, por exemplo) fica sem valor só para aquele elemento. A cor é por classe, com a escala fixa por elemento tirada das regras padrão de interpretação (as faixas personalizadas da conta não valem aqui); o fósforo usa a faixa de argila da média das amostras posicionadas e o potássio é convertido para cmolc/dm³. Com menos de 3 amostras com valor, o mapa mostra um aviso no lugar da superfície; com valores iguais, um único nível. O algoritmo fica atrás da interface `Interpolator` e a validação cruzada leave-one-out (RMSE e MAE por elemento) existe como função pura, sem tela, para comparar com krigagem no TCC.
+- Amostragens no histórico: com conta conectada, cada amostragem importada de CSV é gravada automaticamente ao concluir a importação, com todas as amostras (inclusive as incompletas ou com valor inválido, como digitadas), os nomes, a propriedade vinculada e as posições dos talhões, e é regravada na mesma amostragem a cada mudança de vínculo ou de posição confirmada. Visitante não grava nada. Importar o mesmo CSV outra vez cria outra amostragem, mas tentar de novo uma gravação que falhou não duplica a mesma importação. Na lista do histórico a amostragem é um item próprio ao lado das análises, com o nome do arquivo (ou "Amostragem sem nome"), a propriedade, o número de amostras e de posicionadas e a data da última alteração; pode ser aberta e excluída (com confirmação), e excluir não apaga as análises individuais já salvas. Abrir leva a `/analysis?sampling=<id>` e restaura a tela como depois da importação: lista de amostras com a primeira selecionada, vínculo e posições, com "Posicionar talhões" e "Ver interpolação" disponíveis; com outra amostragem na tela, pede confirmação para substituir. Excluída a propriedade, a amostragem permanece sem vínculo e sem posições visíveis. Falha ao gravar não bloqueia a tela e é avisada, com "Tentar novamente"; uma amostragem grande demais para o envio fica só na tela, com aviso próprio. A média das amostras não é gravada. Id de outro usuário, inexistente ou banco fora do ar mostram aviso de indisponível.
+- Fora desta entrega: editar propriedade, interpolação de elementos derivados (V%, CTC), da página da propriedade ou das análises salvas, coordenadas lidas do CSV, exibir os pontos salvos no histórico ou na análise reaberta (o dado já é carregado), polígonos com furos ou múltiplos, importação de KML/shapefile/GeoJSON, compartilhamento.
+
+**Telas de conta.** Entrar (`/login`), criar conta (`/register`), esqueci a senha (`/forgot-password`), redefinir a senha (`/reset-password`), confirmar o e-mail (`/confirm-email`) e o histórico, que não é uma tela própria: abre num painel lateral (drawer) a partir do menu superior e dos atalhos da tela de interpretação. A análise reaberta do histórico usa a tela de interpretação (`/analysis`).
+
 ---
 
 ## 2. Produtos
@@ -80,7 +109,7 @@ Rota única com **4 abas**: fósforo, potássio, calcário, gesso (RF08).
 - Organizados por tipo: calcário, gesso, fontes de fósforo, fontes de potássio.
 - Cada simulação tem um **select de produto**, que preenche PRNT, concentração, eficiência e composição conforme o tipo.
 - Os campos preenchidos são **editáveis** pelo usuário.
-- A edição vale **somente para o cálculo atual**. Não há persistência, cadastro nem catálogo.
+- A edição vale **somente para o cálculo atual**. Não há cadastro nem catálogo de produtos. Quando a análise é guardada no histórico, grava os parâmetros usados nela, sem criar um cadastro.
 - Os valores editados são **validados no servidor** antes do cálculo.
 
 ---
@@ -95,7 +124,18 @@ Removido em relação à proposta:
 - **preço de produto, custo estimado por área e comparação por custo** (RF11)
 - equivalência kg/ha e kg/alqueire e gráfico de dose × custo
 - entrada de área pelo usuário — dose sempre por hectare
-- histórico de análises persistido e comparação lado a lado entre múltiplas amostras (a importação de CSV permite alternar entre as amostras de uma amostragem, em memória)
+- comparação lado a lado entre múltiplas análises, do histórico ou de uma amostragem CSV (a importação permite alternar entre as amostras de uma amostragem, em memória; no histórico, cada análise é aberta separadamente)
+- renomear uma amostragem do histórico e editar os valores das amostras depois de importadas (a amostragem é gravada como importada; só o vínculo e as posições mudam)
+
+Excluídos da entrega de contas e histórico:
+
+- histórico das simulações (fósforo, potássio, calcário, gesso)
+- login social
+- papéis, permissões e compartilhamento de análises entre usuários
+- busca e filtros no histórico
+- edição de perfil, troca de e-mail e exclusão de conta
+- limpeza periódica de registros de usuários anônimos
+- hospedagem e provisionamento do Postgres de produção
 
 Já estava fora pela proposta e continua fora:
 
@@ -103,7 +143,7 @@ Já estava fora pela proposta e continua fora:
 - emissão de receituário agronômico
 - integração automática com laboratórios e leitura de laudos em formatos externos (exceto a importação manual de CSV de amostragem descrita na seção 1.2; PDF, xlsx e outros formatos seguem fora)
 - compra de insumos e controle da aplicação no campo
-- múltiplos papéis de usuário, níveis de permissão e fluxo de aprovação
+- múltiplos papéis de usuário, níveis de permissão e fluxo de aprovação (cada conta é de um único usuário, sem papéis)
 
 ---
 
@@ -147,7 +187,10 @@ Regras gerais:
 
 ## 6. Arquitetura
 
-- Aplicação **Next.js única**. Sem backend nem API independente.
+- Aplicação **Next.js única**. Sem backend nem API independente: a API de autenticação (Better Auth) roda como rota do próprio Next.js (`/api/auth/[...all]`).
+- **Banco de dados:** PostgreSQL com a extensão PostGIS (propriedades guardadas como `geography`), acessado com Drizzle ORM (driver `pg`). Migrações SQL versionadas na pasta `drizzle/`; a primeira migração de propriedades cria a extensão.
+- **Autenticação:** Better Auth, com sessão em cookie e sessão anônima criada no cliente. Tabelas de usuário, sessão, conta e verificação seguem o formato gerado pela biblioteca.
+- **E-mail:** SMTP (nodemailer), para confirmação e redefinição de senha.
 - Componentes React para formulários, navegação, tabelas, gráficos e mensagens.
 - Validações e cálculos executados no servidor por funções da própria aplicação.
 
@@ -159,6 +202,7 @@ Módulos (seção 3.12 da proposta):
 | funções de servidor | recebimento, validação e coordenação do processamento |
 | módulos agronômicos | fórmulas, conversões, classificações e simulações |
 | dados de referência | tabelas de interpretação, parâmetros das regras e lista fixa de produtos |
+| conta e histórico | autenticação, histórico de análises, templates e faixas da conta, repositórios no PostgreSQL |
 
 - Módulos agronômicos implementados como funções que recebem dados e devolvem resultados, sem acessar a interface.
 - Nenhuma fórmula dentro de componente visual ou de função que recebe formulário.
@@ -191,6 +235,7 @@ Pontos do `proposta.pdf` que ficaram divergentes desta decisão e precisam ser r
 - **Seção 3.9** — cita geração de relatório em PDF.
 - **Tabela 1 (requisitos funcionais)** — remover RF09, RF11 e RF13; reescrever RF10 como "editar os parâmetros do produto selecionado para a simulação atual".
 - **Seção 3.12** — remover o módulo de relatórios.
+- **Autenticação e histórico** — a proposta precisa refletir que há contas (e-mail e senha, com confirmação e recuperação) e uso anônimo; que as análises interpretadas, os templates de CSV e as faixas personalizadas são salvos na conta; e que o banco é PostgreSQL com Drizzle e a autenticação é feita com Better Auth. O resumo, os objetivos, os requisitos funcionais e a arquitetura precisam citar esses pontos, e a seção 3.12 deve descrever o módulo de conta e persistência.
 
 Inconsistências pré-existentes, não relacionadas a estas decisões:
 

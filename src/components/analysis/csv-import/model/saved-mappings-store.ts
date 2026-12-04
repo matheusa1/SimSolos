@@ -1,10 +1,11 @@
 import type { ColumnMapping } from "./mapping-types";
-import { sameName, sanitizeSavedMappings, type SavedMapping } from "./saved-mappings";
+import { sanitizeSavedMappings, type SavedMapping } from "./saved-mappings";
+import { planSave, withoutMapping, type SaveResult } from "./saved-mappings-plan";
 import { readSavedMappings, writeSavedMappings, type StorageLike } from "./saved-mappings-persistence";
 
 export { SAVED_MAPPINGS_STORAGE_KEY, type StorageLike } from "./saved-mappings-persistence";
 
-export type SaveResult = "saved" | "exists" | "empty-name";
+export type { SaveResult } from "./saved-mappings-plan";
 
 export type SavedMappingsStore = {
   subscribe: (listener: () => void) => () => void;
@@ -14,18 +15,6 @@ export type SavedMappingsStore = {
   /** Re-reads storage (e.g. after another tab changed it). */
   reload: () => void;
 };
-
-type SavePlan = { result: SaveResult; next?: readonly SavedMapping[] };
-
-function planSave(list: readonly SavedMapping[], name: string, mapping: ColumnMapping, replace: boolean): SavePlan {
-  const trimmed = name.trim();
-  if (trimmed === "") return { result: "empty-name" };
-  const entry: SavedMapping = { name: trimmed, mapping };
-  const exists = list.some((saved) => sameName(saved.name, trimmed));
-  if (!exists) return { result: "saved", next: [...list, entry] };
-  if (!replace) return { result: "exists" };
-  return { result: "saved", next: list.map((saved) => (sameName(saved.name, trimmed) ? entry : saved)) };
-}
 
 type SnapshotHolder = Pick<SavedMappingsStore, "subscribe" | "getSnapshot" | "reload"> & {
   commit: (next: readonly SavedMapping[]) => void;
@@ -64,8 +53,8 @@ export function createSavedMappingsStore(getStorage: () => StorageLike | null): 
   };
   const remove = (name: string) => {
     const list = holder.getSnapshot();
-    const next = list.filter((saved) => !sameName(saved.name, name));
-    if (next.length !== list.length) commit(next);
+    const next = withoutMapping(list, name);
+    if (next !== list) commit(next);
   };
   return { ...holder, save, remove };
 }

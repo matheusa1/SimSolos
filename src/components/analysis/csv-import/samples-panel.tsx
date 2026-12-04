@@ -9,8 +9,12 @@ import { cn } from "@/lib/utils";
 import { AverageBadge } from "./average-state";
 import { AverageToggle } from "./average-toggle";
 import type { SamplesPanelModel } from "./model/samples-panel-model";
+import { InterpolationButton } from "./interpolation/interpolation-button";
+import { PlotPositioning } from "./plot-positioning";
 import { SampleButtons } from "./sample-buttons";
+import { SamplesPropertyLink } from "./samples-property-link";
 import { SamplesNavButton } from "./samples-nav-button";
+import { SyncFailedNotice } from "./sync-failed-notice";
 import type { SamplesView } from "./use-samples-view";
 
 const texts = ptBR.csvImport;
@@ -42,6 +46,7 @@ function SamplesPanelHeader({ model }: { model: SamplesPanelModel }) {
 function SamplesPanelBody({ model, samples }: PanelProps) {
   return (
     <CardContent className="flex min-w-0 flex-col gap-4">
+      <SyncFailedNotice notice={samples.syncNotice} onRetry={samples.retrySync} />
       <SampleButtons
         options={model.options}
         selectedId={model.selectedId}
@@ -50,6 +55,9 @@ function SamplesPanelBody({ model, samples }: PanelProps) {
       />
       <Separator />
       <AverageToggle average={model.average} onToggle={samples.toggleAverage} />
+      <SamplesPropertyLink samples={samples} />
+      <PlotPositioning samples={samples} />
+      <InterpolationButton samples={samples} />
       <SamplesActions model={model} samples={samples} />
     </CardContent>
   );

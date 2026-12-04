@@ -1,0 +1,24 @@
+# Local development database only (Postgres + PostGIS). Credentials are intentionally weak
+# and must never be used in production.
+# Start with: docker compose up -d db
+services:
+  db:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: simsolo
+      POSTGRES_USER: simsolo
+      POSTGRES_PASSWORD: simsolo
+    ports:
+      # Host port 5434 avoids 5433, which is already in use on the dev machine.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - simsolo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U simsolo -d simsolo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  simsolo-db-data:

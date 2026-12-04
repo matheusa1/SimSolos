@@ -1,0 +1,2 @@
+ALTER TABLE "sampling" ADD COLUMN "client_key" uuid DEFAULT gen_random_uuid() NOT NULL;--> statement-breakpoint
+ALTER TABLE "sampling" ADD CONSTRAINT "sampling_user_client_key_unique" UNIQUE("user_id","client_key");

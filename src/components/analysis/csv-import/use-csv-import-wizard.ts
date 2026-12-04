@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import type { CsvDelimiter } from "./model/csv-delimiter";
 import { readCsvFile } from "./model/csv-index";
 import type { MappingElement, MappingUnit } from "./model/mapping-types";
+import type { LinkedProperty } from "./model/property-link";
 import type { Sample } from "./model/sample-types";
 import type { SavedMapping } from "./model/saved-mappings";
 import {
@@ -17,6 +18,7 @@ import {
 } from "./model/wizard-state";
 import { canGoNext, goBack, goNext } from "./model/wizard-state-nav";
 import { canImport } from "./model/wizard-state-derived";
+import { usePropertyLink } from "./use-property-link";
 import { useSavedMappings } from "./use-saved-mappings";
 
 type SetState = Dispatch<SetStateAction<WizardState>>;
@@ -59,22 +61,26 @@ function useFileReader(setState: SetState) {
   return { reading, chooseFile };
 }
 
-type Options = { onImport: (samples: Sample[]) => void; onClose: () => void };
+type Options = {
+  onImport: (samples: Sample[], linked: LinkedProperty | null, fileName: string | null) => void;
+  onClose: () => void;
+};
 
 /** Glue only: keeps the wizard state, reads the file and delegates every rule to the pure model. */
 export function useCsvImportWizard({ onImport, onClose }: Options) {
   const [state, setState] = useState(initialWizardState);
   const saved = useSavedMappings();
+  const propertyLink = usePropertyLink();
   const actions = useMemo(() => stateActions(setState), []);
   const { reading, chooseFile } = useFileReader(setState);
 
   /** Closing on the final step delivers the samples exactly once; elsewhere it only cancels. */
   const close = useCallback(() => {
-    if (canImport(state)) onImport(state.samples);
+    if (canImport(state)) onImport(state.samples, propertyLink.link.state.linked, state.file?.name ?? null);
     onClose();
-  }, [state, onImport, onClose]);
+  }, [state, propertyLink.link.state.linked, onImport, onClose]);
 
-  return { ...actions, state, saved, canNext: !reading && canGoNext(state), chooseFile, close };
+  return { ...actions, state, saved, propertyLink, canNext: !reading && canGoNext(state), chooseFile, close };
 }
 
 export type CsvImportWizard = ReturnType<typeof useCsvImportWizard>;

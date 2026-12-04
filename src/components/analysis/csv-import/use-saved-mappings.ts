@@ -1,40 +1,23 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { SAVED_MAPPINGS_STORAGE_KEY, createSavedMappingsStore, type StorageLike } from "./model/saved-mappings-store";
-import type { SavedMapping } from "./model/saved-mappings";
+import { followingStorage, useActiveSource } from "@/components/account-data/use-active-source";
+import { SAVED_MAPPINGS_STORAGE_KEY } from "./model/saved-mappings-store";
+import type { TemplatesView } from "./model/templates-source";
+import { templatesSource } from "./templates-source-instance";
 
-function browserStorage(): StorageLike | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
+const subscribe = followingStorage(templatesSource, SAVED_MAPPINGS_STORAGE_KEY);
 
-const store = createSavedMappingsStore(browserStorage);
+/** The server renders "no saved mapping"; the client catches up with the active source. */
+const SERVER_VIEW: TemplatesView = { savedMappings: [], availability: "loading", saving: false };
 
-/** The server never sees browser storage: it renders "no saved mapping" and the client catches up. */
-const SERVER_SNAPSHOT: readonly SavedMapping[] = [];
-const serverSnapshot = () => SERVER_SNAPSHOT;
-
-/** Also follows changes made in another tab. */
-function subscribe(listener: () => void): () => void {
-  const unsubscribe = store.subscribe(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === SAVED_MAPPINGS_STORAGE_KEY) store.reload();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    unsubscribe();
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-/** Column mappings saved in this browser, with the actions that change them. */
+/**
+ * Column mappings of the active source (this browser for visitors, the account for registered
+ * users), with the actions that change them. Mounted with the import dialog, so each opening
+ * reloads the account templates (CA19).
+ */
 export function useSavedMappings() {
-  const savedMappings = useSyncExternalStore(subscribe, store.getSnapshot, serverSnapshot);
-  return { savedMappings, save: store.save, remove: store.remove };
+  const view = useActiveSource(templatesSource, subscribe, SERVER_VIEW);
+  return { ...view, save: templatesSource.save, remove: templatesSource.remove };
 }
 
 export type SavedMappingsState = ReturnType<typeof useSavedMappings>;

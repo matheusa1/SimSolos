@@ -17,6 +17,7 @@ import {
   filterClassificationRows,
   hasNonClassifiable,
   type ClassificationRowView,
+  type ResultOrigin,
 } from "./results-view-model";
 
 const texts = ptBR.analysis.results.classification;
@@ -27,9 +28,10 @@ export type ClassificationTableProps = {
   classifications: Classification[];
   clayBand: ClayBandKey;
   customizedAttributes: AttributeKey[];
+  origin: ResultOrigin;
 };
 
-export function ClassificationTable({ classifications, clayBand, customizedAttributes }: ClassificationTableProps) {
+export function ClassificationTable({ classifications, clayBand, customizedAttributes, origin }: ClassificationTableProps) {
   const [query, setQuery] = useState("");
   const rows = useMemo(() => classificationRows(classifications), [classifications]);
   const visibleRows = filterClassificationRows(rows, query);
@@ -51,7 +53,7 @@ export function ClassificationTable({ classifications, clayBand, customizedAttri
           <ClassificationRows rows={visibleRows} />
         </Table>
         <p className="text-sm text-muted-foreground">{clayBandText(clayBand)}</p>
-        <CustomizedRulesNotice attributes={customizedAttributes} />
+        <CustomizedRulesNotice attributes={customizedAttributes} origin={origin} />
         <NonClassifiableNotice show={hasNonClassifiable(classifications)} />
       </CardContent>
     </Card>

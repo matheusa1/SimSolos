@@ -1,0 +1,37 @@
+export const propertiesMap = {
+  title: "Propriedades",
+  visitorTitle: "Mapa",
+  metadataTitle: "Propriedades — SimSolo",
+  createAction: "Criar",
+  createLabel: "Criar propriedade",
+  announce: {
+    created: "Propriedade {name} cadastrada.",
+    selected: "Propriedade selecionada: {name}.",
+    point: "Ponto {name} exibido no mapa: longitude {x}, latitude {y}.",
+    oneResult: "1 propriedade encontrada.",
+    results: "{count} propriedades encontradas.",
+  },
+  listLabel: "Lista de propriedades",
+  mapLabel: "Mapa das propriedades",
+  search: {
+    label: "Buscar propriedade",
+    placeholder: "Nome ou município",
+    noResults: "Nenhuma propriedade encontrada.",
+  },
+  popup: {
+    municipality: "Município",
+    notes: "Observações",
+    area: "Área",
+    samplingCount: "Amostragens",
+    positionedPoints: "Pontos posicionados",
+    hectaresPerPoint: "Hectares por ponto",
+    notAvailable: "Não disponível",
+    close: "Fechar detalhes de {name}",
+  },
+  visitor: {
+    title: "Entre para ver suas propriedades",
+    description: "Com uma conta você cadastra propriedades e acompanha cada uma no mapa.",
+    signIn: "Entrar",
+  },
+  retry: "Tentar novamente",
+} as const;

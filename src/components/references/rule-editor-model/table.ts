@@ -64,6 +64,11 @@ export function submitTableDraft(draft: TableDraft): TableDraftOutcome {
   return Object.keys(errors).length > 0 ? { kind: "invalid", errors } : { kind: "apply", changes };
 }
 
+/** "Restaurar padrão" of the dialog: every band of the table goes back to the default. */
+export function restoreTableChanges(draft: TableDraft): RuleChange[] {
+  return draft.rules.map((rule) => ({ ruleId: rule.ruleId, kind: "restore" }));
+}
+
 function groupTitle(rule: InterpretationRule): string | null {
   const band = rule.conditions.clayBand;
   return band === undefined ? null : `${references.editor.clayBandGroup} ${common.clayBands[band]}`;
