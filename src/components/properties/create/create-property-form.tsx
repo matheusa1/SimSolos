@@ -8,9 +8,19 @@ import { PolygonField } from "./polygon-field";
 import { TextFields } from "./text-fields";
 import { useCreatePropertyForm } from "./use-create-property";
 
+type CreatePropertyFormProps = {
+  origin?: Origin;
+  /** Takes over after a save, with no navigation; the form stays locked, so the host must close it. */
+  onCreated?: (id: string) => void;
+  /** Replaces the "Cancel" link with a button, disabled while saving. */
+  onCancel?: () => void;
+  /** Tells the host when a save starts or ends, so it can keep itself open meanwhile. */
+  onPendingChange?: (isPending: boolean) => void;
+};
+
 /** Create-property form: fields and map side by side from md, stacked below (CA05, CA06). */
-export function CreatePropertyForm({ origin }: { origin?: Origin }) {
-  const form = useCreatePropertyForm(origin);
+export function CreatePropertyForm({ origin, onCreated, onCancel, onPendingChange }: CreatePropertyFormProps) {
+  const form = useCreatePropertyForm(origin, onCreated, onPendingChange);
   const messages = outcomeMessages(form.outcome);
   if (form.outcome?.status === "created" && form.destination.kind === "message") {
     return <ImportReturn destination={form.destination} />;
@@ -24,7 +34,7 @@ export function CreatePropertyForm({ origin }: { origin?: Origin }) {
         <PolygonField value={form.draw} onChange={form.changeDraw} error={messages.polygon} disabled={form.isPending} />
       </div>
       <SaveFailure outcome={form.outcome} />
-      <FormActions isPending={form.isPending} />
+      <FormActions isPending={form.isPending} onCancel={onCancel} />
     </form>
   );
 }

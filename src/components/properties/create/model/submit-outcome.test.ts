@@ -8,9 +8,9 @@ const { errors, sessionEnded } = ptBR.properties.form;
 const created = { ok: true, data: { status: "created", property: { id: "1" } } } as never;
 
 describe("submitProperty", () => {
-  it("CA06: a created property is created", async () => {
+  it("CA09: a created property is created with its id", async () => {
     const send = vi.fn().mockResolvedValue(created);
-    expect(await submitProperty(VALID_VALUES, CLOSED_SQUARE, send)).toEqual({ status: "created" });
+    expect(await submitProperty(VALID_VALUES, CLOSED_SQUARE, send)).toEqual({ status: "created", id: "1" });
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ name: "Sítio Boa Vista" }));
   });
 

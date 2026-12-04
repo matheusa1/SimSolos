@@ -16,6 +16,14 @@ describe("parseOrigin", () => {
 });
 
 describe("postCreateDestination", () => {
+  it("CA09: with a completion callback, hands over to it without navigating", () => {
+    expect(postCreateDestination(undefined, true)).toEqual({ kind: "callback" });
+  });
+
+  it("CA09: the callback wins over the import origin", () => {
+    expect(postCreateDestination("import", true)).toEqual({ kind: "callback" });
+  });
+
   it("CA06: without an origin, goes to the list", () => {
     expect(postCreateDestination(undefined)).toEqual({ kind: "navigate", href: PROPERTIES_ROUTES.list });
   });

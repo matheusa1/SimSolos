@@ -13,6 +13,7 @@ import { reopen } from "./reopen";
 import { accountData } from "./account-data";
 import { accountImport } from "./account-import";
 import { properties } from "./properties";
+import { propertiesMap } from "./properties-map";
 import { interpolation } from "./interpolation";
 
 export const ptBR = {
@@ -31,5 +32,6 @@ export const ptBR = {
   accountData,
   accountImport,
   properties,
+  propertiesMap,
   interpolation,
 } as const;

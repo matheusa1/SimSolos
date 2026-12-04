@@ -11,7 +11,7 @@ import { useRetry } from "./use-retry";
 const texts = ptBR.properties.list;
 
 /** The list could not be loaded: nothing is lost, and the user can try again (CA17). */
-export function PropertiesLoadFailure() {
+export function PropertiesLoadFailure({ retryLabel }: { retryLabel: string }) {
   const { isPending, retry } = useRetry();
   return (
     <Alert variant="destructive" role="alert">
@@ -19,7 +19,7 @@ export function PropertiesLoadFailure() {
       <AlertDescription className="flex flex-col items-start gap-3">
         {texts.unavailable}
         <Button type="button" variant="outline" onClick={retry} disabled={isPending} focusableWhenDisabled className="h-10 md:h-8">
-          <PendingLabel isPending={isPending} label={texts.retry} pendingLabel={texts.loading} />
+          <PendingLabel isPending={isPending} label={retryLabel} pendingLabel={texts.loading} />
         </Button>
         <PendingStatus isPending={isPending} message={texts.loading} />
       </AlertDescription>
