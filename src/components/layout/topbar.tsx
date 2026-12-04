@@ -8,9 +8,6 @@ import { HistoryNavButton } from "@/components/history/drawer/history-nav-button
 
 const { common } = ptBR;
 
-// The analysis page keeps an imported sampling only in memory.
-const PRESERVED_PAGES = ["/analysis"] as const;
-
 /** Brand links back to the home page; below `lg` the menu and the account area stack under it. */
 export function Topbar() {
   return (
@@ -44,9 +41,7 @@ function MainNav() {
       <NavLink href="/analysis">{common.nav.analysis}</NavLink>
       <NavLink href="/simulations">{common.nav.simulations}</NavLink>
       <NavLink href="/references">{common.nav.references}</NavLink>
-      <NavLink href={PROPERTIES_ROUTES.list} newTabFrom={PRESERVED_PAGES}>
-        {common.nav.properties}
-      </NavLink>
+      <NavLink href={PROPERTIES_ROUTES.list}>{common.nav.properties}</NavLink>
       <HistoryNavButton>{common.nav.history}</HistoryNavButton>
     </nav>
   );
