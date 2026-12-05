@@ -15,9 +15,11 @@ function restoreValues(saved: Record<string, string>): AnalysisFormValues {
   return values;
 }
 
-function restoreSample(samplingId: string, saved: SavedSample): Sample {
+/** The origin is not stored: only a sampling imported from a file has a file name. */
+function restoreSample({ id, fileName }: SavedSampling, saved: SavedSample): Sample {
   return {
-    id: `${samplingId}-${saved.position}`,
+    id: `${id}-${saved.position}`,
+    origin: fileName ? "csv" : "manual",
     name: saved.name,
     values: restoreValues(saved.values),
     calculated: saved.calculated.filter(isField),
@@ -27,7 +29,7 @@ function restoreSample(samplingId: string, saved: SavedSample): Sample {
 }
 
 export function restoreSampling(saved: SavedSampling): { state: SamplesState | null; linked: LinkedProperty | null } {
-  const samples = saved.samples.map((sample) => restoreSample(saved.id, sample));
+  const samples = saved.samples.map((sample) => restoreSample(saved, sample));
   const linked = saved.propertyId ? { id: saved.propertyId, name: saved.propertyName ?? "" } : null;
   return { state: createSamplesState(samples), linked };
 }

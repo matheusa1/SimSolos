@@ -9,7 +9,7 @@ const POINT = { lng: -47.1, lat: -22.9 };
 const OTHER = { lng: -47.2, lat: -22.8 };
 
 function sample(id: string): Sample {
-  return { id, name: id, values: initialAnalysisValues(), calculated: [], status: "ok", location: null };
+  return { id, name: id, values: initialAnalysisValues(), origin: "csv", calculated: [], status: "ok", location: null };
 }
 
 function stateOf(): SamplesState {

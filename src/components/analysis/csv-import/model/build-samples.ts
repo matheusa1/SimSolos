@@ -56,6 +56,7 @@ function buildSample(table: CsvTable, mapping: ColumnMapping, row: string[], pos
   const calcium = deriveCalciumMagnesium(carbon.values);
   return {
     id: `sample-${position}`,
+    origin: "csv",
     name: cellOf(table, mapping, row, "identification") || fillTemplate(ptBR.csvImport.samples.defaultName, { n: position }),
     values: calcium.values,
     calculated: [...carbon.calculated, ...calcium.calculated],
