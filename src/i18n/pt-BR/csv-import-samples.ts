@@ -1,6 +1,7 @@
 export const samples = {
   title: "Amostras",
   defaultName: "Amostra {n}",
+  defaultSamplingName: "Amostragem",
   status: { incomplete: "Incompleta", error: "Com erro" },
   calculated: "calculado",
   calculatedHint: "Valor calculado a partir de outros campos",

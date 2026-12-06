@@ -6,6 +6,8 @@ import {
   insertSampling,
   insertUser,
   pgErrorCode,
+  PG_INVALID_TEXT_REPRESENTATION,
+  PG_NOT_NULL_VIOLATION,
   PG_UNIQUE_VIOLATION,
   samplingSampleValues,
 } from "../testing/fixtures";
@@ -81,6 +83,46 @@ describe("sampling constraints", () => {
     expect(row?.formatVersion).toBe(1);
   });
 
+  it("requires a name for the sampling", async () => {
+    const userId = await insertUser(db());
+    const code = await pgErrorCode(db().insert(sampling).values({ userId } as typeof sampling.$inferInsert));
+    expect(code).toBe(PG_NOT_NULL_VIOLATION);
+  });
+
+  it("allows two samplings with the same name for the same user", async () => {
+    const userId = await insertUser(db());
+    await db().insert(sampling).values({ userId, name: "Talhão 1" });
+    await expect(db().insert(sampling).values({ userId, name: "Talhão 1" })).resolves.toBeDefined();
+  });
+
+  it("rejects two samples with the same client id in a sampling", async () => {
+    const { id } = await insertSampling(db(), await insertUser(db()));
+    await db().insert(samplingSample).values({ ...samplingSampleValues(id, 0), clientId: "a1" });
+    const duplicate = db().insert(samplingSample).values({ ...samplingSampleValues(id, 1), clientId: "a1" });
+    expect(await pgErrorCode(duplicate)).toBe(PG_UNIQUE_VIOLATION);
+  });
+
+  it("allows the same client id in different samplings", async () => {
+    const userId = await insertUser(db());
+    const [first, second] = [await insertSampling(db(), userId), await insertSampling(db(), userId)];
+    await db().insert(samplingSample).values({ ...samplingSampleValues(first.id, 0), clientId: "shared" });
+    const insert = db().insert(samplingSample).values({ ...samplingSampleValues(second.id, 0), clientId: "shared" });
+    await expect(insert).resolves.toBeDefined();
+  });
+
+  it("stores the origin of a manually added sample", async () => {
+    const { id } = await insertSampling(db(), await insertUser(db()));
+    await db().insert(samplingSample).values({ ...samplingSampleValues(id, 0), origin: "manual" });
+    const [row] = await samplesOf(id);
+    expect(row?.origin).toBe("manual");
+  });
+
+  it("rejects an unknown sample origin", async () => {
+    const { id } = await insertSampling(db(), await insertUser(db()));
+    const sample = { ...samplingSampleValues(id, 0), origin: "pdf" as "csv" };
+    expect(await pgErrorCode(db().insert(samplingSample).values(sample))).toBe(PG_INVALID_TEXT_REPRESENTATION);
+  });
+
   it("indexes the samplings by user and most recent update", async () => {
     const result = await db().execute<{ indexdef: string }>(
       sql`select indexdef from pg_indexes where tablename in ('sampling', 'sampling_sample') order by indexname`,
@@ -88,5 +130,6 @@ describe("sampling constraints", () => {
     const definitions = result.rows.map((row) => row.indexdef).join("\n");
     expect(definitions).toContain("(user_id, updated_at DESC, id)");
     expect(definitions).toContain("USING gist (location)");
+    expect(definitions).toContain("sampling_property_idx ON public.sampling USING btree (property_id)");
   });
 });

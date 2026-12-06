@@ -16,8 +16,10 @@ const OUTSIDE = { lng: 0.02, lat: 0.02 };
 const gridPoint = (i: number) => ({ lng: ((i % 90) + 1) / 10001, lat: (Math.floor(i / 90) + 1) / 10001 });
 
 const sample = (name: string, overrides: Partial<SamplingSampleEntry> = {}): SamplingSampleEntry => ({
+  clientId: `id-${name}`,
   name,
   status: "ok",
+  origin: "csv",
   values: { clayPercent: "35" },
   calculated: [],
   location: null,
@@ -26,6 +28,7 @@ const sample = (name: string, overrides: Partial<SamplingSampleEntry> = {}): Sam
 
 const entry = (overrides: Partial<SamplingEntry> = {}): SamplingEntry => ({
   clientKey: crypto.randomUUID(),
+  name: "amostras.csv",
   fileName: "amostras.csv",
   propertyId: null,
   samples: [sample("A1")],
@@ -48,6 +51,8 @@ describe("saveSampling", () => {
     db()
       .select({
         position: samplingSample.position,
+        clientId: samplingSample.clientId,
+        origin: samplingSample.origin,
         name: samplingSample.name,
         status: samplingSample.status,
         values: samplingSample.values,
@@ -81,7 +86,7 @@ describe("saveSampling", () => {
     ];
     const saved = await saveSampling(db(), userId, entry({ propertyId, samples }));
     const [row] = await samplingsOf(userId);
-    expect(row).toMatchObject({ id: saved.id, fileName: "amostras.csv", propertyId });
+    expect(row).toMatchObject({ id: saved.id, name: "amostras.csv", fileName: "amostras.csv", propertyId });
     const rows = await samplesOf(saved.id);
     expect(rows.map((r) => [r.position, r.name, r.status, r.values, r.calculated])).toEqual([
       [0, "A1", "ok", { clayPercent: "35" }, ["sumOfBases"]],
@@ -94,11 +99,12 @@ describe("saveSampling", () => {
     expect(rows.every((r) => r.formatVersion === SAMPLING_SAMPLE_FORMAT_VERSION)).toBe(true);
   });
 
-  it("CA01: saves a sampling without property, file name or positions", async () => {
+  it("CA07: saves a manual sampling with its name, no file, incomplete samples and their client ids", async () => {
     const userId = await insertUser(db());
-    const saved = await saveSampling(db(), userId, entry({ fileName: null }));
-    expect(await samplingsOf(userId)).toMatchObject([{ id: saved.id, propertyId: null, fileName: null }]);
-    expect(await samplesOf(saved.id)).toMatchObject([{ name: "A1", lng: null }]);
+    const samples = [sample("A1", { clientId: "manual-1", origin: "manual", status: "incomplete", values: {} })];
+    const saved = await saveSampling(db(), userId, entry({ name: "Amostragem", fileName: null, samples }));
+    expect(await samplingsOf(userId)).toMatchObject([{ id: saved.id, name: "Amostragem", propertyId: null, fileName: null }]);
+    expect(await samplesOf(saved.id)).toMatchObject([{ clientId: "manual-1", origin: "manual", status: "incomplete", lng: null }]);
   });
 
   it("CA01: importing the same file twice creates two samplings", async () => {
@@ -162,16 +168,16 @@ describe("saveSampling", () => {
     expect(rows.at(-1)).toMatchObject({ position: MAX_SAMPLES - 1, name: `A${MAX_SAMPLES - 1}` });
   }, TEST_DATABASE_TIMEOUT_MS);
 
-  it("a retry with the same key returns the same sampling and applies the positions sent now", async () => {
+  it("CA07: a retry with the same key returns the same sampling and applies the whole document sent now", async () => {
     const { userId, propertyId } = await ownerWithProperty();
     const first = entry();
     const { id } = await saveSampling(db(), userId, first);
-    const retried = { ...first, propertyId, samples: [sample("A1", { location: INSIDE })] };
+    const retried = { ...first, name: "Renamed", propertyId, samples: [sample("B1", { location: INSIDE }), sample("A1")] };
 
     expect(await saveSampling(db(), userId, retried)).toEqual({ id });
 
-    expect(await samplingsOf(userId)).toMatchObject([{ id, propertyId }]);
-    expect(await samplesOf(id)).toMatchObject([{ position: 0, ...INSIDE }]);
+    expect(await samplingsOf(userId)).toMatchObject([{ id, name: "Renamed", propertyId }]);
+    expect(await samplesOf(id)).toMatchObject([{ position: 0, name: "B1", ...INSIDE }, { position: 1, name: "A1", lng: null }]);
   });
 
   it("the key is unique per user only, and a new import gets its own sampling", async () => {

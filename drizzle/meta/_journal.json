@@ -43,6 +43,13 @@
       "when": 1796318717427,
       "tag": "0005_normal_magik",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796514375841,
+      "tag": "0006_cynical_demogoblin",
+      "breakpoints": true
     }
   ]
 }

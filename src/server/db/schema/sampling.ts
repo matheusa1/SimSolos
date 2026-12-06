@@ -3,7 +3,7 @@ import { user } from "./auth";
 import { timestampTz } from "./columns";
 import { property } from "./property";
 
-/** One CSV import saved as a whole (file name, linked property); its samples live in `sampling_sample`. */
+/** A named set of samples saved as a whole (optionally linked to a property); its samples live in `sampling_sample`. */
 export const sampling = pgTable(
   "sampling",
   {
@@ -11,8 +11,11 @@ export const sampling = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    // Shown in the history; not unique.
+    name: text("name").notNull(),
     // Optional link to a property; the sampling outlives it (CA07).
     propertyId: uuid("property_id").references(() => property.id, { onDelete: "set null" }),
+    // Name of the CSV it was imported from; null when built by hand.
     fileName: text("file_name"),
     // Key of the import that created it: a retried save finds the row instead of inserting another.
     clientKey: uuid("client_key").notNull().defaultRandom(),

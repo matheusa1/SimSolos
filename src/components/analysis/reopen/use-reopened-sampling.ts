@@ -8,7 +8,7 @@ import { handledSamplingId, samplingRequestStep, shownConfirmation } from "./sam
 type Deps = Pick<SamplesView, "reopening" | "state">;
 
 const restoreWith = ({ restore }: SamplesView["reopening"]) => (sampling: RestorableSampling) =>
-  restore(sampling.samples, sampling.linked, sampling.id);
+  restore(sampling.samples, sampling.linked, { id: sampling.id, name: sampling.name });
 
 /**
  * Restores the sampling the address asks for once, as an import would (CA05); with another one on

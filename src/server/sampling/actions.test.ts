@@ -12,14 +12,11 @@ vi.mock("@/server/db/client", async () => {
   return { getDb: () => state.db };
 });
 
-const { deleteSamplingAction, getSamplingAction, saveSamplingAction, updateSamplingPlacementAction } = actions;
+const { deleteSamplingAction, getSamplingAction, saveSamplingAction, updateSamplingAction } = actions;
 
-const rawEntry = () => ({
-  clientKey: crypto.randomUUID(),
-  fileName: "amostras.csv",
-  propertyId: null,
-  samples: [{ name: "A1", status: "ok", values: { clayPercent: "35" }, calculated: [], location: null }],
-});
+const rawSample = (clientId: string, name: string) => ({ clientId, name, status: "ok", origin: "csv", values: { clayPercent: "35" }, calculated: [], location: null });
+const rawDocument = (name = "amostras.csv") => ({ name, propertyId: null, samples: [rawSample("sample-0", "A1")] });
+const rawEntry = () => ({ clientKey: crypto.randomUUID(), fileName: "amostras.csv", ...rawDocument() });
 const notFound = { ok: false, reason: "notFound" };
 
 describe("sampling server actions", () => {
@@ -43,59 +40,72 @@ describe("sampling server actions", () => {
       "deleteSamplingAction",
       "getSamplingAction",
       "saveSamplingAction",
-      "updateSamplingPlacementAction",
+      "updateSamplingAction",
     ]);
   });
 
-  it("CA01: saves for the signed-in user and reads it back (CA05)", async () => {
+  it("CA07: saves for the signed-in user and reads it back (CA05)", async () => {
     const userId = await insertUser(db());
     signIn(userId);
     const saved = await saveSamplingAction(rawEntry());
     if (!saved.ok) throw new Error("save failed");
     const read = await getSamplingAction(saved.data.id);
-    expect(read).toMatchObject({ ok: true, data: { fileName: "amostras.csv", samples: [{ name: "A1", position: 0 }] } });
+    expect(read).toMatchObject({ ok: true, data: { name: "amostras.csv", fileName: "amostras.csv", samples: [{ clientId: "sample-0", name: "A1", origin: "csv", position: 0 }] } });
   });
 
-  it("CA01: refuses a visitor and saves nothing", async () => {
+  it("CA07: refuses a visitor and saves nothing", async () => {
     const before = await countOf();
     expect(await saveSamplingAction(rawEntry())).toEqual({ ok: false, reason: "unauthenticated" });
     expect(await countOf()).toBe(before);
   });
 
-  it.each([undefined, {}, { ...rawEntry(), samples: [] }])("CA01: rejects the invalid entry %j", async (raw) => {
+  it.each([undefined, {}, { ...rawEntry(), samples: [] }])("CA07: rejects the invalid entry %j", async (raw) => {
     signIn(await insertUser(db()));
     const before = await countOf();
     expect(await saveSamplingAction(raw)).toEqual({ ok: false, reason: "invalid" });
     expect(await countOf()).toBe(before);
   });
 
-  it("CA02: updates the placement of the user's sampling", async () => {
+  it("CA07: rewrites the user's sampling in place and reads the new document back (CA09)", async () => {
     const userId = await insertUser(db());
     signIn(userId);
     const { id } = await insertSampling(db(), userId, null);
-    expect(await updateSamplingPlacementAction(id, { propertyId: null, locations: [] })).toEqual({ ok: true, data: undefined });
+    const document = { ...rawDocument("Talhão norte"), samples: [rawSample("manual-1", "B1"), rawSample("sample-0", "A1")] };
+    expect(await updateSamplingAction(id, document)).toEqual({ ok: true, data: undefined });
+    const read = await getSamplingAction(id);
+    expect(read).toMatchObject({ ok: true, data: { id, name: "Talhão norte", samples: [{ clientId: "manual-1" }, { clientId: "sample-0" }] } });
+    expect(await countOf()).toBeGreaterThan(0);
   });
 
-  it("CA02: rejects an invalid placement", async () => {
+  it.each(["x", { ...rawDocument(), name: "  " }, { ...rawDocument(), samples: [] }])("CA08: rejects the invalid document %j, keeping the saved one", async (raw) => {
     const userId = await insertUser(db());
     signIn(userId);
     const { id } = await insertSampling(db(), userId, null);
-    expect(await updateSamplingPlacementAction(id, "x")).toEqual({ ok: false, reason: "invalid" });
+    expect(await updateSamplingAction(id, raw)).toEqual({ ok: false, reason: "invalid" });
+    expect(await getSamplingAction(id)).toMatchObject({ ok: true, data: { name: "Samples" } });
   });
 
-  it("CA08: answers someone else's, missing and malformed ids the same way", async () => {
+  it("CA11: rewriting a deleted sampling answers notFound and does not recreate it", async () => {
+    const userId = await insertUser(db());
+    signIn(userId);
+    const { id } = await insertSampling(db(), userId, null);
+    await deleteSamplingAction(id);
+    expect(await updateSamplingAction(id, rawDocument())).toEqual(notFound);
+    expect(await db().select().from(sampling).where(eq(sampling.id, id))).toHaveLength(0);
+  });
+
+  it("answers someone else's, missing and malformed ids the same way", async () => {
     const { id } = await insertSampling(db(), await insertUser(db()), null);
     signIn(await insertUser(db()));
-    const placement = { propertyId: null, locations: [] };
     for (const target of [id, crypto.randomUUID(), "x' or '1'='1", 7, undefined]) {
       expect(await getSamplingAction(target)).toEqual(notFound);
-      expect(await updateSamplingPlacementAction(target, placement)).toEqual(notFound);
+      expect(await updateSamplingAction(target, rawDocument())).toEqual(notFound);
       expect(await deleteSamplingAction(target)).toEqual(notFound);
     }
     expect(await db().select().from(sampling).where(eq(sampling.id, id))).toHaveLength(1);
   });
 
-  it("CA07: deletes the sampling, then get answers notFound", async () => {
+  it("CA11: deletes the sampling, then get answers notFound", async () => {
     const userId = await insertUser(db());
     signIn(userId);
     const { id } = await insertSampling(db(), userId, null);
@@ -103,11 +113,11 @@ describe("sampling server actions", () => {
     expect(await getSamplingAction(id)).toEqual(notFound);
   });
 
-  it("CA08: refuses visitors on every action", async () => {
+  it("refuses visitors on every action", async () => {
     const { id } = await insertSampling(db(), await insertUser(db()), null);
     const refused = { ok: false, reason: "unauthenticated" };
     expect(await getSamplingAction(id)).toEqual(refused);
-    expect(await updateSamplingPlacementAction(id, { propertyId: null, locations: [] })).toEqual(refused);
+    expect(await updateSamplingAction(id, rawDocument())).toEqual(refused);
     expect(await deleteSamplingAction(id)).toEqual(refused);
     expect(await db().select().from(sampling).where(eq(sampling.id, id))).toHaveLength(1);
   });

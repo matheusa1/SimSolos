@@ -6,8 +6,8 @@ import { propertyText, type HistoryItemView } from "./item-view";
 const texts = ptBR.history.sampling;
 
 /** The date of the last change is not part of the title: it shows on the "Alterada em" line, in the user's time zone. */
-function title({ fileName }: SamplingListItem): string {
-  return fileName || texts.untitled;
+function title({ name }: SamplingListItem): string {
+  return name || texts.untitled;
 }
 
 function countText(count: number, one: string, many: string): string {

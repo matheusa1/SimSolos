@@ -11,9 +11,12 @@ type Deps = SampleLoaderDeps & { updateLink: (linked: LinkedProperty | null) => 
 
 type ApplyFrom = (samples: Sample[], linked: LinkedProperty | null, origin: ApplyOrigin) => void;
 
+/** The saved sampling being reopened: rewrites keep its id and its name (CA09). */
+type RestoredRef = { id: string; name: string };
+
 /** The screen changes by itself on a restore, so it is announced (an import follows the user's own action). */
-const restoreFrom = (sampling: ReturnType<typeof useSamplingState>, applyFrom: ApplyFrom) => (samples: Sample[], linked: LinkedProperty | null, restoredId: string) => {
-  applyFrom(samples, linked, { restoredId });
+const restoreFrom = (sampling: ReturnType<typeof useSamplingState>, applyFrom: ApplyFrom) => (samples: Sample[], linked: LinkedProperty | null, restored: RestoredRef) => {
+  applyFrom(samples, linked, { restoredId: restored.id, name: restored.name });
   sampling.setNotice(ptBR.csvImport.samples.restored);
 };
 

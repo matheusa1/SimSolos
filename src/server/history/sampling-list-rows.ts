@@ -13,7 +13,7 @@ export async function selectSamplingListItems(db: Database, userId: string, ids:
   const rows = await db
     .select({
       id: sampling.id,
-      fileName: sampling.fileName,
+      name: sampling.name,
       propertyName: property.name,
       sampleCount: count(samplingSample.id),
       placedCount,

@@ -1,6 +1,6 @@
 import type { AccountResult } from "@/server/account";
-import type { SamplingEntry, SamplingPlacement } from "@/server/sampling/types";
-import { isTooLarge, MAX_SAVE_BYTES, withPlacement } from "./sampling-save-entry";
+import type { SamplingDocument, SamplingEntry } from "@/server/sampling/types";
+import { isTooLarge, MAX_SAVE_BYTES, withDocument } from "./sampling-save-entry";
 
 export type SamplingSyncFailure = "save" | "update" | "too-large";
 
@@ -8,7 +8,7 @@ export { MAX_SAVE_BYTES };
 
 export type SamplingSyncDeps = {
   save: (entry: SamplingEntry) => Promise<AccountResult<{ id: string }>>;
-  update: (id: string, placement: SamplingPlacement) => Promise<AccountResult<void>>;
+  update: (id: string, document: SamplingDocument) => Promise<AccountResult<void>>;
   onFailure: (kind: SamplingSyncFailure) => void;
   /** The latest save or rewrite went through, so an earlier failure no longer holds. */
   onSuccess: () => void;
@@ -20,13 +20,13 @@ type Queue = {
   id: string | null;
   saving: boolean;
   updating: boolean;
-  pending: SamplingPlacement | null;
+  pending: SamplingDocument | null;
   /** A sampling whose save failed or is held, kept to be sent later. */
   unsaved: SamplingEntry | null;
   /** `unsaved` was never sent: it waits for the account to be known. */
   held: boolean;
   /** A rewrite that failed with nothing newer to replace it, kept for a retry. */
-  unsent: SamplingPlacement | null;
+  unsent: SamplingDocument | null;
 };
 
 const asFailure = () => ({ ok: false }) as const;
@@ -78,7 +78,7 @@ function save(queue: Queue, deps: SamplingSyncDeps, entry: SamplingEntry): void 
     queue.saving = false;
     if (result.ok) queue.id = result.data.id;
     else {
-      queue.unsaved = queue.pending ? withPlacement(entry, queue.pending) : entry;
+      queue.unsaved = queue.pending ? withDocument(entry, queue.pending) : entry;
       queue.pending = null;
     }
     report(deps, result.ok, "save");
@@ -105,13 +105,13 @@ function release(queue: Queue, deps: SamplingSyncDeps): void {
   retry(queue, deps);
 }
 
-/** A newer placement replaces a failed one; without an id it waits for the save or its retry. */
-function push(queue: Queue, deps: SamplingSyncDeps, placement: SamplingPlacement): void {
+/** A newer document replaces a failed one; without an id it waits for the save or its retry. */
+function push(queue: Queue, deps: SamplingSyncDeps, document: SamplingDocument): void {
   if (queue.unsaved) {
-    queue.unsaved = withPlacement(queue.unsaved, placement);
+    queue.unsaved = withDocument(queue.unsaved, document);
     return;
   }
-  Object.assign(queue, { pending: placement, unsent: null });
+  Object.assign(queue, { pending: document, unsent: null });
   send(queue, deps);
 }
 
@@ -125,7 +125,7 @@ function retry(queue: Queue, deps: SamplingSyncDeps): void {
 }
 
 /**
- * Keeps the screen's sampling saved: one save per import, then link and position rewrites on its id.
+ * Keeps the screen's sampling saved: one save per sampling, then whole-document rewrites on its id.
  * Rewrites never overlap; those asked meanwhile collapse into the latest one. Without a sampling
  * (none yet or discarded) pushes are ignored. What failed is kept for `retry`.
  */
@@ -136,7 +136,7 @@ export function createSamplingSync(deps: SamplingSyncDeps) {
     start: (entry: SamplingEntry) => start(queue, deps, entry),
     /** A restored sampling: later pushes rewrite it instead of creating another (CA06). */
     adopt: (id: string) => renew(queue, id, false),
-    push: (placement: SamplingPlacement) => push(queue, deps, placement),
+    push: (document: SamplingDocument) => push(queue, deps, document),
     retry: () => retry(queue, deps),
     hold: (entry: SamplingEntry) => hold(queue, entry),
     release: () => release(queue, deps),

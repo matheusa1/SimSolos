@@ -5,7 +5,7 @@ import { samplingItemView } from "./sampling-item-view";
 const item: SamplingListItem = {
   kind: "sampling",
   id: "3f2b8c1a-0000-4000-8000-0000000000aa",
-  fileName: "talhao-norte.csv",
+  name: "Talhão norte",
   propertyName: null,
   sampleCount: 12,
   placedCount: 9,
@@ -13,13 +13,12 @@ const item: SamplingListItem = {
 };
 
 describe("sampling history item view", () => {
-  it("CA04: uses the file name as title and marks the item as a sampling", () => {
-    expect(samplingItemView(item)).toMatchObject({ kind: "sampling", id: item.id, title: "talhao-norte.csv" });
+  it("CA08: uses the sampling name as title and marks the item as a sampling", () => {
+    expect(samplingItemView(item)).toMatchObject({ kind: "sampling", id: item.id, title: "Talhão norte" });
   });
 
-  it("CA04: uses a fixed label when there is no file name, the date stays on its own line", () => {
-    expect(samplingItemView({ ...item, fileName: null }).title).toBe("Amostragem sem nome");
-    expect(samplingItemView({ ...item, fileName: "" }).title).toBe("Amostragem sem nome");
+  it("CA04: uses a fixed label when the name is empty, the date stays on its own line", () => {
+    expect(samplingItemView({ ...item, name: "" }).title).toBe("Amostragem sem nome");
   });
 
   it("CA04: counts the samples and how many are placed", () => {
