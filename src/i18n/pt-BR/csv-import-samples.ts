@@ -21,6 +21,10 @@ export const samples = {
   restored: "Amostragem restaurada do histórico",
   syncFailed: "Não foi possível salvar a amostragem no histórico. Ela continua disponível nesta tela.",
   syncTooLarge: "Esta amostragem é grande demais para ser salva no histórico. Ela continua disponível nesta tela.",
+  syncDeleted: "Esta amostragem foi excluída do histórico e as mudanças não são mais salvas. Ela continua disponível nesta tela.",
+  syncPropertyMissing: "A propriedade vinculada não está mais disponível. Troque ou remova o vínculo para voltar a salvar a amostragem.",
+  syncDetached: "A sessão foi encerrada e esta amostragem deixou de ser salva no histórico. Reabra-a pelo histórico para continuar salvando.",
+  syncPreviousFailed: "Não foi possível salvar as últimas mudanças da amostragem anterior.",
   syncRetry: "Tentar novamente",
   plot: {
     open: "Posicionar talhões",

@@ -1,22 +1,40 @@
 import { ptBR } from "@/i18n/pt-BR";
 
 /** The latest outcome of saving the sampling: a failure, a success, or another sampling took over. */
-export type SyncNoticeEvent = "failed" | "too-large" | "saved" | "reset";
+export type SyncNoticeEvent =
+  | "failed"
+  | "too-large"
+  | "not-found"
+  | "property"
+  | "detached"
+  | "previous-failed"
+  | "saved"
+  | "reset";
 
 /** The visible notice about saving; null when there is nothing to say. */
 export type SyncNotice = { message: string; retryable: boolean } | null;
 
 export const NO_SYNC_NOTICE: SyncNotice = null;
 
-const FAILED: SyncNotice = { message: ptBR.csvImport.samples.syncFailed, retryable: true };
-const TOO_LARGE: SyncNotice = { message: ptBR.csvImport.samples.syncTooLarge, retryable: false };
+const texts = ptBR.csvImport.samples;
+const FAILED: SyncNotice = { message: texts.syncFailed, retryable: true };
+const FINAL: Record<Exclude<SyncNoticeEvent, "failed" | "saved" | "reset">, SyncNotice> = {
+  "too-large": { message: texts.syncTooLarge, retryable: false },
+  "not-found": { message: texts.syncDeleted, retryable: false },
+  property: { message: texts.syncPropertyMissing, retryable: false },
+  detached: { message: texts.syncDetached, retryable: false },
+  "previous-failed": { message: texts.syncPreviousFailed, retryable: false },
+};
 
 /**
  * The failure notice holds while the failure is the latest outcome: only a later successful save or
- * rewrite, or applying or discarding a sampling, takes it away (CA02). Moving between samples is no
- * outcome, so it never hides it. A sampling too large to save offers no retry.
+ * rewrite, or applying or discarding a sampling, takes it away (CA14). Moving between samples is no
+ * outcome, so it never hides it. Only a plain failure offers a retry; the one about the previous
+ * sampling is not undone by a save of the current one.
  */
 export function syncNoticeAfter(current: SyncNotice, event: SyncNoticeEvent): SyncNotice {
-  if (event === "failed") return current ?? FAILED;
-  return event === "too-large" ? TOO_LARGE : NO_SYNC_NOTICE;
+  if (event === "reset") return NO_SYNC_NOTICE;
+  if (event === "saved") return current === FINAL["previous-failed"] ? current : NO_SYNC_NOTICE;
+  if (event === "failed") return current?.retryable ? current : FAILED;
+  return FINAL[event];
 }

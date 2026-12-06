@@ -52,8 +52,8 @@ function announcementOf(state: SamplesState, pending: number, average: AverageIn
  * current values (on a copy, nothing is saved), so its status, the pending count and the average
  * counts follow the user's corrections live. With the average on the form is not a sample, so it is ignored.
  */
-export function samplesPanelModel(state: SamplesState, formValues: AnalysisFormValues, averageMode: boolean): SamplesPanelModel {
-  const live = persistEdits(state, formValues, averageMode);
+export function samplesPanelModel(state: SamplesState, formValues: AnalysisFormValues, averageMode: boolean, formDetached = false): SamplesPanelModel {
+  const live = persistEdits(state, formValues, averageMode || formDetached);
   const { pending } = sampleCounts(live);
   const average = averageInfoOf(live, formValues.targetBaseSaturation, averageMode);
   return {

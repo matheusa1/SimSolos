@@ -1,3 +1,4 @@
+import type { AccountResult } from "@/server/account/with-account";
 import type { Location } from "@/server/history/location";
 
 /** Longest sample name or value saved: the client cuts to it and the server refuses more. */
@@ -40,3 +41,6 @@ export type SamplingEntry = SamplingDocument & {
 };
 
 export type SaveSamplingResult = { id: string };
+
+/** What a save or rewrite answers; "propertyNotFound" is about the linked property, not the sampling. */
+export type SamplingWriteResult<T> = AccountResult<T> | { ok: false; reason: "propertyNotFound" };

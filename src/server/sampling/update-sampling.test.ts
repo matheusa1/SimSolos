@@ -7,6 +7,7 @@ import { createTestDatabase, TEST_DATABASE_TIMEOUT_MS, type TestDatabase } from 
 import { deleteSampling } from "./delete-sampling";
 import { MAX_SAMPLES } from "./document";
 import type { SamplingDocument, SamplingSampleEntry } from "./types";
+import { MissingPropertyError } from "./write-samples";
 import { updateSampling } from "./update-sampling";
 
 const INSIDE = { lng: 0.004, lat: 0.005 };
@@ -136,8 +137,10 @@ describe("updateSampling", () => {
   it("CA03: refuses another user's property", async () => {
     const { userId, samplingId } = await savedSampling();
     const foreign = await insertProperty(db(), await insertUser(db()));
+    const before = await stateOf(samplingId);
     const call = updateSampling(db(), userId, samplingId, document({ propertyId: foreign.id }));
-    await expectRejectedUnchanged(samplingId, call, "notFound");
+    await expect(call).rejects.toBeInstanceOf(MissingPropertyError);
+    expect(await stateOf(samplingId)).toEqual(before);
   });
 
   it("answers another user's sampling as missing and leaves it untouched", async () => {

@@ -24,4 +24,23 @@ describe("syncNoticeAfter", () => {
     expect(NO_SYNC_NOTICE).toBeNull();
     expect(syncNoticeAfter(NO_SYNC_NOTICE, "saved")).toBeNull();
   });
+
+  it("CA11: a deleted sampling has its own notice, with no retry", () => {
+    expect(syncNoticeAfter(NO_SYNC_NOTICE, "not-found")).toEqual({ message: ptBR.csvImport.samples.syncDeleted, retryable: false });
+  });
+
+  it("CA14: a failure after a notice with no retry offers the retry again", () => {
+    const tooLarge = syncNoticeAfter(NO_SYNC_NOTICE, "too-large");
+    expect(syncNoticeAfter(tooLarge, "failed")?.retryable).toBe(true);
+  });
+
+  it.each(["property", "detached", "previous-failed"] as const)("explains %s with no retry", (event) => {
+    expect(syncNoticeAfter(NO_SYNC_NOTICE, event)?.retryable).toBe(false);
+  });
+
+  it("keeps the previous sampling's failure when the current one is saved", () => {
+    const shown = syncNoticeAfter(NO_SYNC_NOTICE, "previous-failed");
+    expect(syncNoticeAfter(shown, "saved")).toBe(shown);
+    expect(syncNoticeAfter(shown, "reset")).toBeNull();
+  });
 });

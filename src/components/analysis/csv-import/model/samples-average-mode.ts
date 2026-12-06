@@ -13,8 +13,8 @@ export function persistEdits(state: SamplesState, values: AnalysisFormValues, av
 }
 
 /** Saves the form edits into the selected sample, then averages; null when no sample can be averaged. */
-export function enterAverage(state: SamplesState, formValues: AnalysisFormValues): EnteredAverage | null {
-  const saved = updateSelectedValues(state, formValues);
+export function enterAverage(state: SamplesState, formValues: AnalysisFormValues, formDetached = false): EnteredAverage | null {
+  const saved = persistEdits(state, formValues, formDetached);
   const average = averageSamples(saved.samples, formValues.targetBaseSaturation);
   return average.available ? { state: saved, average } : null;
 }

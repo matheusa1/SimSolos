@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import { ptBR } from "@/i18n/pt-BR";
 import type { LinkedProperty } from "./model/property-link";
+import type { SamplingSnapshot } from "./model/sampling-sync-snapshot";
 import type { Sample } from "./model/sample-types";
 import type { SampleLoaderDeps } from "./use-sample-loader";
 import { useSamplingState } from "./use-sampling-state";
@@ -20,26 +22,30 @@ const restoreFrom = (sampling: ReturnType<typeof useSamplingState>, applyFrom: A
   sampling.setNotice(ptBR.csvImport.samples.restored);
 };
 
+/** Reports every change on screen, form edits included; the saving decides whether it matters (CA07). */
+function useTrackedSampling(track: (snapshot: SamplingSnapshot) => void, { state, linked, values, averageMode, detached }: SamplingSnapshot): void {
+  useEffect(() => track({ state, linked, values, averageMode, detached }), [track, state, linked, values, averageMode, detached]);
+}
+
 /**
  * The sampling state plus its saving: importing creates a sampling, restoring adopts it, discarding
- * forgets it and changing the link rewrites it. The average mode and the selection are never saved.
+ * closes it and any later change rewrites it.
  */
 export function useSyncedSampling(deps: Deps) {
   const sampling = useSamplingState(deps);
-  const { afterApply, afterDiscard, ...synced } = useSamplingSync();
-  const { state, linkedProperty } = sampling;
+  const { openSampling, trackSampling, ...synced } = useSamplingSync();
+  const { state, linkedProperty: linked, averageMode } = sampling;
+  useTrackedSampling(trackSampling, { state, linked, values: deps.values, averageMode, detached: sampling.formDetached });
 
   const applyFrom = (samples: Sample[], linked: LinkedProperty | null, origin: ApplyOrigin) =>
-    afterApply(sampling.apply(samples, linked), linked, origin);
+    openSampling(sampling.apply(samples, linked), linked, origin);
   const apply = (samples: Sample[], linked: LinkedProperty | null, fileName: string | null = null) =>
     applyFrom(samples, linked, { fileName });
-  /** A sampling reopened from the history: rewritten in place, never saved again (CA06). */
+  /** A sampling reopened from the history: rewritten in place, never saved again (CA07). */
   const restore = restoreFrom(sampling, applyFrom);
   const discard = () => {
+    synced.closeSampling();
     sampling.discard();
-    afterDiscard();
   };
-  const changeLink = (linked: LinkedProperty | null) =>
-    synced.afterPlacement({ prev: state, next: sampling.changeLink(linked), prevLinked: linkedProperty, nextLinked: linked });
-  return { ...sampling, ...synced, apply, restore, discard, changeLink };
+  return { ...sampling, ...synced, trackSampling, apply, restore, discard };
 }

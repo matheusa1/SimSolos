@@ -6,7 +6,8 @@ import { linkChangeEffects } from "./model/plot-positioning";
 import { createSamplesState, discardSamples, type SamplesState } from "./model/samples-state";
 import type { LinkedProperty } from "./model/property-link";
 import type { Sample } from "./model/sample-types";
-import { useSampleLoader, type SampleLoaderDeps } from "./use-sample-loader";
+import type { SampleLoaderDeps } from "./use-sample-loader";
+import { useFormAttachment } from "./use-form-attachment";
 import { useSamplingLink } from "./use-sampling-link";
 
 /**
@@ -20,11 +21,11 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
   const [averageMode, setAverageMode] = useState(false);
   const { linkedProperty, changeLink: setLink, resetLink } = useSamplingLink(deps.updateLink);
   const importButtonRef = useRef<HTMLButtonElement>(null);
-  const load = useSampleLoader(deps);
+  const { formDetached, setFormDetached, load } = useFormAttachment(deps);
 
   // Plot positions belong to one property: choosing another or removing it clears them and reloads the form source (CA08).
   const changeLink = (linked: LinkedProperty | null) => {
-    const effects = linkChangeEffects(state, linkedProperty, linked, averageMode);
+    const effects = linkChangeEffects(state, linkedProperty, linked, averageMode || formDetached);
     setState(effects.state);
     if (effects.source) deps.updateSource(effects.source);
     setLink(linked);
@@ -49,5 +50,5 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
     importButtonRef.current?.focus();
   };
 
-  return { state, setState, linkedProperty, changeLink, notice, setNotice, averageMode, setAverageMode, importButtonRef, load, apply, discard };
+  return { formDetached, setFormDetached, state, setState, linkedProperty, changeLink, notice, setNotice, averageMode, setAverageMode, importButtonRef, load, apply, discard };
 }

@@ -94,6 +94,16 @@ describe("sampling server actions", () => {
     expect(await db().select().from(sampling).where(eq(sampling.id, id))).toHaveLength(0);
   });
 
+  it("answers a missing or foreign property apart from a missing sampling", async () => {
+    const userId = await insertUser(db());
+    signIn(userId);
+    const { id } = await insertSampling(db(), userId, null);
+    const propertyId = crypto.randomUUID();
+    const missing = { ok: false, reason: "propertyNotFound" };
+    expect(await updateSamplingAction(id, { ...rawDocument(), propertyId })).toEqual(missing);
+    expect(await saveSamplingAction({ ...rawEntry(), propertyId })).toEqual(missing);
+  });
+
   it("answers someone else's, missing and malformed ids the same way", async () => {
     const { id } = await insertSampling(db(), await insertUser(db()), null);
     signIn(await insertUser(db()));
