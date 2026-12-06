@@ -169,6 +169,49 @@ describe("restoring a saved sampling", () => {
   });
 });
 
+describe("deleting the sampling still open on screen", () => {
+  it("CA11: warns it was deleted and sends nothing else", async () => {
+    const { registry, save, update, screen } = setup();
+    const current = screen();
+    openAndType(current);
+    await wait();
+    update.mockClear();
+    forgetSampling(registry, "r1");
+    expect(current.onNotice).toHaveBeenLastCalledWith("not-found");
+    current.session.rename("Renamed");
+    current.session.retry();
+    await wait();
+    expect(update).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+    expect(current.session.hasUnsaved()).toBe(false);
+  });
+
+  it("CA11: a send in flight when it is deleted does not undo the warning", async () => {
+    const { registry, update, screen } = setup();
+    const first = deferred();
+    update.mockImplementationOnce(first.call);
+    const current = screen();
+    openAndType(current);
+    current.session.rename("Renamed");
+    forgetSampling(registry, "r1");
+    first.finish();
+    await wait();
+    expect(current.onNotice).toHaveBeenLastCalledWith("not-found");
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("CA11: says nothing when the deleted one is not on screen", async () => {
+    const { registry, screen } = setup();
+    const current = screen();
+    openAndType(current);
+    await wait();
+    current.session.close();
+    current.onNotice.mockClear();
+    forgetSampling(registry, "r1");
+    expect(current.onNotice).not.toHaveBeenCalled();
+  });
+});
+
 describe("queues nobody can reach", () => {
   it("CA11: a sampling deleted from the history is forgotten", async () => {
     const { registry, update, screen } = setup();

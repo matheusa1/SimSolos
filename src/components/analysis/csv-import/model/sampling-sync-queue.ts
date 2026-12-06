@@ -38,6 +38,12 @@ function pushUnsaved(queue: Queue, deps: SamplingSyncDeps, entry: SamplingEntry)
   if (relinked) save(queue, deps, entry);
 }
 
+/** The saved sampling no longer exists: what is waiting or in flight is dropped, later pushes ignored. */
+function markGone(queue: Queue): void {
+  renew(queue, queue.id, false);
+  queue.gone = true;
+}
+
 /** Something is still to be sent, being sent or failed. */
 function hasUnsaved({ saving, updating, pending, unsaved, unsent, oversized }: Queue): boolean {
   return saving || updating || Boolean(pending ?? unsaved ?? unsent ?? oversized);
@@ -83,6 +89,7 @@ export function createSamplingSync(deps: SamplingSyncDeps) {
     hold: (entry: SamplingEntry) => hold(queue, entry),
     release: () => release(queue, deps),
     reset: () => renew(queue, null, false),
+    markGone: () => markGone(queue),
     currentId: () => queue.id,
     hasUnsaved: () => hasUnsaved(queue),
     isSending: () => isSending(queue),

@@ -42,9 +42,16 @@ export function forgetRecord(registry: QueueRegistry, record: QueueRecord): void
   registry.delete(record);
 }
 
+/** The screen still showing a deleted sampling is told, and its queue refuses what comes next. */
+function dropDeleted(registry: QueueRegistry, record: QueueRecord): void {
+  record.queue.markGone();
+  registry.delete(record);
+  if (record.owner.current() === record) record.owner.onNotice("not-found");
+}
+
 /** For a sampling that no longer exists (CA11). */
 export function forgetSampling(registry: QueueRegistry, id: string): void {
-  recordsOf(registry, id).forEach((record) => forgetRecord(registry, record));
+  recordsOf(registry, id).forEach((record) => dropDeleted(registry, record));
 }
 
 /** Resolves once nothing of this sampling is being sent. */
