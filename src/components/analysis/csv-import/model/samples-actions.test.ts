@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ptBR } from "@/i18n/pt-BR";
 import { initialAnalysisValues } from "../../analysis-form-model";
-import { addedSample, emptyFormValues, liveSourceSample, removedSample, renamedSample, replaceDescription } from "./samples-actions";
+import { addedSample, emptyFormValues, liveSourceSample, newSamplingMessage, removedSample, renamedSample, replaceDescription } from "./samples-actions";
 import { shouldInterpret } from "./samples-load";
 import { selectedSample, selectSample } from "./samples-state";
 import { makeSample, makeState } from "./sampling-fixtures";
@@ -135,5 +135,15 @@ describe("replaceDescription", () => {
     expect(replaceDescription(true)).toBe(texts.savedDescription);
     expect(texts.savedDescription).not.toContain("não pode ser desfeita");
     expect(replaceDescription(false)).toBe(texts.description);
+  });
+});
+
+describe("newSamplingMessage", () => {
+  const texts = ptBR.csvImport.samples;
+
+  it('says "still saved" only when the previous sampling really is', () => {
+    expect(newSamplingMessage(true)).toBe(texts.newSamplingStartedSaved);
+    expect(newSamplingMessage(false)).toBe(texts.newSamplingStarted);
+    expect(texts.newSamplingStarted).not.toBe(texts.newSamplingStartedSaved);
   });
 });

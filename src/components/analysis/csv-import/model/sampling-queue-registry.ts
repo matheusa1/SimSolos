@@ -1,4 +1,5 @@
 import type { LinkedProperty } from "./property-link";
+import type { SentWrites } from "./sampling-sent-writes";
 import type { SyncNoticeEvent } from "./sampling-sync-notice";
 import type { SamplingSync } from "./sampling-sync-queue";
 import type { SamplesState } from "./samples-state";
@@ -18,6 +19,7 @@ export type QueueRecord = {
   /** The send in flight, if any; never rejects. */
   inFlight: Promise<unknown>;
   retried: boolean;
+  sent: SentWrites;
 };
 
 /** Shared by every analysis screen of the tab, so leaving one does not lose track of its sending. */

@@ -1,5 +1,6 @@
 import type { SamplingDocument, SamplingEntry, SamplingWriteResult } from "@/server/sampling/types";
 import { forgetRecord, type QueueRecord, type QueueRegistry, type SamplingCopy } from "./sampling-queue-registry";
+import { trackWrite } from "./sampling-sent-writes";
 import type { SyncNoticeEvent } from "./sampling-sync-notice";
 import { createSamplingSync, type SamplingSyncFailure } from "./sampling-sync-queue";
 
@@ -58,11 +59,11 @@ type Content = { userId: string | null; copy: SamplingCopy; base: Date | null };
 export function createRecord(slot: Slot, deps: SamplingLinkDeps, content: Content): QueueRecord {
   const queue = createSamplingSync({
     save: (entry) => watch(record, deps.save(entry, record.userId)),
-    update: (id, document) => watch(record, deps.update(id, document, record.userId)),
+    update: (id, document) => watch(record, trackWrite(record.sent, document, deps.update(id, document, record.userId))),
     onFailure: (kind) => report(slot, record, asEvent(kind)),
     onSuccess: () => report(slot, record, "saved"),
   });
-  const record: QueueRecord = { ...content, queue, owner: ownerOf(slot, deps), inFlight: Promise.resolve(), retried: false };
+  const record: QueueRecord = { ...content, queue, owner: ownerOf(slot, deps), inFlight: Promise.resolve(), retried: false, sent: [] };
   slot.records.add(record);
   return record;
 }
