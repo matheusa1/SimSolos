@@ -16,8 +16,8 @@ async function reuseSaved(db: Database, userId: string, entry: SamplingEntry): P
     .where(and(eq(sampling.userId, userId), eq(sampling.clientKey, entry.clientKey)))
     .for("update");
   if (!saved) throw new Error("sampling insert returned no row");
-  await rewriteSampling(db, saved.id, entry);
-  return { id: saved.id };
+  const { updatedAt } = await rewriteSampling(db, saved.id, entry);
+  return { id: saved.id, updatedAt };
 }
 
 /**
@@ -33,9 +33,9 @@ export async function saveSampling(db: Database, userId: string, entry: Sampling
       .insert(sampling)
       .values({ userId, name, propertyId, fileName, clientKey })
       .onConflictDoNothing({ target: [sampling.userId, sampling.clientKey] })
-      .returning({ id: sampling.id });
+      .returning({ id: sampling.id, updatedAt: sampling.updatedAt });
     if (!row) return reuseSaved(tx, userId, entry);
     await insertSamples(tx, row.id, entry.samples);
-    return { id: row.id };
+    return row;
   });
 }

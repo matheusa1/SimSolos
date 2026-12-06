@@ -1,6 +1,6 @@
 "use server";
 
-import { AccountError, withAccount, type AccountResult } from "@/server/account";
+import { AccountError, assertExpectedUser, withAccount, type AccountResult } from "@/server/account";
 import { requireAnalysisId } from "@/server/history/client-arguments";
 import { deleteSampling } from "./delete-sampling";
 import { parseSamplingDocument } from "./document";
@@ -8,16 +8,18 @@ import { parseSamplingEntry } from "./entry";
 import type { SavedSampling } from "./get-sampling";
 import { loadSavedSampling } from "./queries";
 import { saveSampling } from "./save-sampling";
-import type { SamplingWriteResult } from "./types";
+import type { SamplingWriteResult, SaveSamplingResult, UpdateSamplingResult } from "./types";
 import { updateSampling } from "./update-sampling";
 import { withSamplingWrite } from "./write-result";
 
 // Every export here is a public endpoint: identity comes only from the session, and no function
-// takes a user id or a database. Invalid input and foreign ids are expected failures, never thrown.
+// takes a database. `expectedUserId` can only cause a rejection: a change made for one account never
+// lands in another's session. Invalid input and foreign ids are expected failures, never thrown.
 
 /** Server Action: saves a whole sampling, CSV or manual, as a new sampling of the signed-in user (CA07). */
-export async function saveSamplingAction(raw: unknown): Promise<SamplingWriteResult<{ id: string }>> {
+export async function saveSamplingAction(raw: unknown, expectedUserId: unknown): Promise<SamplingWriteResult<SaveSamplingResult>> {
   return withSamplingWrite(async ({ userId, db }) => {
+    assertExpectedUser(expectedUserId, userId);
     const entry = parseSamplingEntry(raw);
     if (!entry) throw new AccountError("invalid");
     return saveSampling(db, userId, entry);
@@ -28,12 +30,13 @@ export async function saveSamplingAction(raw: unknown): Promise<SamplingWriteRes
  * Server Action: rewrites the user's sampling with the whole document (name, link, samples and
  * positions) in one go (CA07, CA08); a deleted or foreign one is "notFound" and never recreated (CA11).
  */
-export async function updateSamplingAction(id: unknown, raw: unknown): Promise<SamplingWriteResult<void>> {
+export async function updateSamplingAction(id: unknown, raw: unknown, expectedUserId: unknown): Promise<SamplingWriteResult<UpdateSamplingResult>> {
   return withSamplingWrite(async ({ userId, db }) => {
+    assertExpectedUser(expectedUserId, userId);
     const samplingId = requireAnalysisId(id);
     const document = parseSamplingDocument(raw);
     if (!document) throw new AccountError("invalid");
-    await updateSampling(db, userId, samplingId, document);
+    return updateSampling(db, userId, samplingId, document);
   });
 }
 

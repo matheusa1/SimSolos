@@ -3,7 +3,7 @@ import { AccountError } from "@/server/account/with-account";
 import type { Database } from "@/server/db/database";
 import { sampling } from "@/server/db/schema";
 import { isAnalysisId } from "@/server/history/fields";
-import type { SamplingDocument } from "./types";
+import type { SamplingDocument, UpdateSamplingResult } from "./types";
 import { assertSavableDocument, replaceSamples } from "./write-samples";
 
 /**
@@ -21,20 +21,26 @@ async function lockOwnedSampling(db: Database, userId: string, samplingId: strin
 }
 
 /** Writes an already checked document over the sampling; the caller holds the transaction. */
-export async function rewriteSampling(db: Database, samplingId: string, document: SamplingDocument): Promise<void> {
+export async function rewriteSampling(db: Database, samplingId: string, document: SamplingDocument): Promise<UpdateSamplingResult> {
   const { name, propertyId } = document;
-  await db.update(sampling).set({ name, propertyId, updatedAt: sql`now()` }).where(eq(sampling.id, samplingId));
+  const [row] = await db
+    .update(sampling)
+    .set({ name, propertyId, updatedAt: sql`now()` })
+    .where(eq(sampling.id, samplingId))
+    .returning({ updatedAt: sampling.updatedAt });
+  if (!row) throw new Error("sampling update returned no row");
   await replaceSamples(db, samplingId, document.samples);
+  return row;
 }
 
 /**
  * Rewrites the user's saved sampling with the whole document sent (name, link, samples and
  * positions), never creating another (CA07). Any refusal saves nothing (CA03).
  */
-export async function updateSampling(db: Database, userId: string, samplingId: string, document: SamplingDocument): Promise<void> {
-  await db.transaction(async (tx) => {
+export async function updateSampling(db: Database, userId: string, samplingId: string, document: SamplingDocument): Promise<UpdateSamplingResult> {
+  return db.transaction(async (tx) => {
     await lockOwnedSampling(tx, userId, samplingId);
     await assertSavableDocument(tx, userId, document);
-    await rewriteSampling(tx, samplingId, document);
+    return rewriteSampling(tx, samplingId, document);
   });
 }

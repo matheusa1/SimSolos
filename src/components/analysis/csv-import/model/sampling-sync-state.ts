@@ -4,7 +4,7 @@ export type SamplingSyncFailure = "save" | "update" | "too-large" | "not-found" 
 
 export type SamplingSyncDeps = {
   save: (entry: SamplingEntry) => Promise<SamplingWriteResult<{ id: string }>>;
-  update: (id: string, document: SamplingDocument) => Promise<SamplingWriteResult<void>>;
+  update: (id: string, document: SamplingDocument) => Promise<SamplingWriteResult<unknown>>;
   onFailure: (kind: SamplingSyncFailure) => void;
   /** The latest save or rewrite went through, so an earlier failure no longer holds. */
   onSuccess: () => void;

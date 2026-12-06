@@ -13,6 +13,8 @@ export const samples = {
     title: "Substituir a amostragem atual?",
     description:
       "A amostragem atual será substituída pelas amostras do novo arquivo. Esta ação não pode ser desfeita.",
+    savedDescription:
+      "A amostragem atual será substituída pelas amostras do novo arquivo. Ela continua salva no histórico.",
     replace: "Substituir",
     cancel: "Cancelar",
   },
@@ -25,6 +27,9 @@ export const samples = {
   syncPropertyMissing: "A propriedade vinculada não está mais disponível. Troque ou remova o vínculo para voltar a salvar a amostragem.",
   syncDetached: "A sessão foi encerrada e esta amostragem deixou de ser salva no histórico. Reabra-a pelo histórico para continuar salvando.",
   syncPreviousFailed: "Não foi possível salvar as últimas mudanças da amostragem anterior.",
+  syncLost: "Não foi possível salvar uma amostragem anterior e ela não está no histórico.",
+  syncOutdated:
+    "A amostragem foi atualizada em outro lugar. Esta é a versão salva no histórico; as mudanças não salvas desta aba não foram aplicadas.",
   syncRetry: "Tentar novamente",
   plot: {
     open: "Posicionar talhões",

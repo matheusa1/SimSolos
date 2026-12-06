@@ -8,6 +8,8 @@ export type SyncNoticeEvent =
   | "property"
   | "detached"
   | "previous-failed"
+  | "lost"
+  | "outdated"
   | "saved"
   | "reset";
 
@@ -24,6 +26,8 @@ const FINAL: Record<Exclude<SyncNoticeEvent, "failed" | "saved" | "reset">, Sync
   property: { message: texts.syncPropertyMissing, retryable: false },
   detached: { message: texts.syncDetached, retryable: false },
   "previous-failed": { message: texts.syncPreviousFailed, retryable: false },
+  lost: { message: texts.syncLost, retryable: false },
+  outdated: { message: texts.syncOutdated, retryable: false },
 };
 
 /**
@@ -33,8 +37,9 @@ const FINAL: Record<Exclude<SyncNoticeEvent, "failed" | "saved" | "reset">, Sync
  * sampling is not undone by a save of the current one.
  */
 export function syncNoticeAfter(current: SyncNotice, event: SyncNoticeEvent): SyncNotice {
-  if (event === "reset") return NO_SYNC_NOTICE;
-  if (event === "saved") return current === FINAL["previous-failed"] ? current : NO_SYNC_NOTICE;
+  // A lost sampling is said once: another one taking the screen must not hide it.
+  if (event === "reset") return current === FINAL.lost ? current : NO_SYNC_NOTICE;
+  if (event === "saved") return current === FINAL["previous-failed"] || current === FINAL.lost ? current : NO_SYNC_NOTICE;
   if (event === "failed") return current?.retryable ? current : FAILED;
   return FINAL[event];
 }

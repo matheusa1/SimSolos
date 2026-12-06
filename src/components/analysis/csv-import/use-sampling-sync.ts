@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useAccountState } from "@/components/auth/session/use-account-state";
-import { saveSamplingAction, updateSamplingAction } from "@/server/sampling/actions";
+import { getSamplingAction, saveSamplingAction, updateSamplingAction } from "@/server/sampling/actions";
+import { tabRegistry } from "./model/sampling-queue-registry";
 import { NO_SYNC_NOTICE, syncNoticeAfter, type SyncNoticeEvent } from "./model/sampling-sync-notice";
 import { createSamplingSession } from "./model/sampling-sync-session";
 
@@ -45,14 +46,24 @@ function useSamplingSession() {
   const [samplingName, setSamplingName] = useState<string | null>(null);
   const [session] = useState(() =>
     createSamplingSession({
-      save: (entry) => saveSamplingAction(entry),
-      update: (id, saved) => updateSamplingAction(id, saved),
+      save: (entry, userId) => saveSamplingAction(entry, userId),
+      update: (id, saved, userId) => updateSamplingAction(id, saved, userId),
       // A failure only shows a notice and never blocks the screen (CA14).
       onNotice: (event: SyncNoticeEvent) => setNotice((current) => syncNoticeAfter(current, event)),
       onName: setSamplingName,
+      registry: tabRegistry,
     }),
   );
   return { session, syncNotice: notice, samplingName };
+}
+
+/** Tells the session who is connected, so nothing is sent as someone else. */
+function useBoundAccount(session: Session) {
+  const state = useAccountState();
+  const account = state.status;
+  const userId = state.status === "registered" ? state.userId : null;
+  useEffect(() => session.setAccount(account, userId), [session, account, userId]);
+  return account;
 }
 
 /**
@@ -61,8 +72,7 @@ function useSamplingSession() {
  */
 export function useSamplingSync() {
   const { session, syncNotice, samplingName } = useSamplingSession();
-  const account = useAccountState().status;
-  useEffect(() => session.setAccount(account), [session, account]);
+  const account = useBoundAccount(session);
   useFlushOnLeave(session);
   useWarnUnsaved(session);
   return {
@@ -73,6 +83,7 @@ export function useSamplingSync() {
     closeSampling: session.close,
     retrySync: session.retry,
     openSamplingId: session.currentId,
+    reloadSampling: (id: string) => session.reload(id, getSamplingAction),
     samplingName,
     syncNotice,
     accountReady: account !== "loading",

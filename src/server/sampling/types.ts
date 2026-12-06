@@ -40,7 +40,10 @@ export type SamplingEntry = SamplingDocument & {
   fileName: string | null;
 };
 
-export type SaveSamplingResult = { id: string };
+/** `updatedAt` is when the write happened, as reading the sampling back reports it. */
+export type UpdateSamplingResult = { updatedAt: Date };
+
+export type SaveSamplingResult = UpdateSamplingResult & { id: string };
 
 /** What a save or rewrite answers; "propertyNotFound" is about the linked property, not the sampling. */
 export type SamplingWriteResult<T> = AccountResult<T> | { ok: false; reason: "propertyNotFound" };

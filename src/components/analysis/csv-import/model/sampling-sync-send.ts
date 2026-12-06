@@ -17,7 +17,7 @@ function settle<T>(call: Promise<SamplingWriteResult<T>>): Promise<Settled<T>> {
 }
 
 /** A deleted sampling is never recreated; any other failure keeps the document for a retry. */
-function afterUpdate(queue: Queue, deps: SamplingSyncDeps, sent: SamplingDocument, result: Settled<void>): void {
+function afterUpdate(queue: Queue, deps: SamplingSyncDeps, sent: SamplingDocument, result: Settled<unknown>): void {
   queue.updating = false;
   if (!result.ok && result.reason === "notFound") {
     Object.assign(queue, { gone: true, pending: null });

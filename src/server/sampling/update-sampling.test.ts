@@ -115,7 +115,7 @@ describe("updateSampling", () => {
   });
 
   /** The call fails with the given reason and leaves the sampling exactly as it was. */
-  async function expectRejectedUnchanged(samplingId: string, call: Promise<void>, reason: "notFound" | "invalid") {
+  async function expectRejectedUnchanged(samplingId: string, call: Promise<unknown>, reason: "notFound" | "invalid") {
     const before = await stateOf(samplingId);
     await expect(call).rejects.toEqual(new AccountError(reason));
     expect(await stateOf(samplingId)).toEqual(before);

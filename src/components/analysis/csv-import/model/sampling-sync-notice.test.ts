@@ -44,3 +44,13 @@ describe("syncNoticeAfter", () => {
     expect(syncNoticeAfter(shown, "reset")).toBeNull();
   });
 });
+
+describe("a lost sampling", () => {
+  it("stays said after another sampling takes the screen, until a new failure", () => {
+    const lost = syncNoticeAfter(NO_SYNC_NOTICE, "lost");
+    expect(lost).toEqual({ message: ptBR.csvImport.samples.syncLost, retryable: false });
+    expect(syncNoticeAfter(lost, "reset")).toBe(lost);
+    expect(syncNoticeAfter(lost, "saved")).toBe(lost);
+    expect(syncNoticeAfter(lost, "failed")?.retryable).toBe(true);
+  });
+});

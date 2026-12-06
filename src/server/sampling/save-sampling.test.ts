@@ -174,7 +174,7 @@ describe("saveSampling", () => {
     const { id } = await saveSampling(db(), userId, first);
     const retried = { ...first, name: "Renamed", propertyId, samples: [sample("B1", { location: INSIDE }), sample("A1")] };
 
-    expect(await saveSampling(db(), userId, retried)).toEqual({ id });
+    expect(await saveSampling(db(), userId, retried)).toEqual({ id, updatedAt: expect.any(Date) });
 
     expect(await samplingsOf(userId)).toMatchObject([{ id, name: "Renamed", propertyId }]);
     expect(await samplesOf(id)).toMatchObject([{ position: 0, name: "B1", ...INSIDE }, { position: 1, name: "A1", lng: null }]);

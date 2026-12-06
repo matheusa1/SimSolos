@@ -41,12 +41,12 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
     if (next) load(next);
     return next;
   };
-  const discard = () => {
+  const discard = (message: string = ptBR.csvImport.samples.discarded) => {
     setState(discardSamples());
     resetLink({ type: "discarded" });
     deps.updateSource({ type: "samplingDiscarded" });
     setAverageMode(false);
-    setNotice(ptBR.csvImport.samples.discarded);
+    setNotice(message);
     importButtonRef.current?.focus();
   };
 

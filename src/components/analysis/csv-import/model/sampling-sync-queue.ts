@@ -43,6 +43,11 @@ function hasUnsaved({ saving, updating, pending, unsaved, unsent, oversized }: Q
   return saving || updating || Boolean(pending ?? unsaved ?? unsent ?? oversized);
 }
 
+/** A rewrite that failed and is not being tried again right now. */
+const hasFailed = ({ saving, updating, unsent }: Queue): boolean => !saving && !updating && unsent !== null;
+
+const isSending = ({ saving, updating }: Queue): boolean => saving || updating;
+
 /** A newer document replaces a failed one; without an id it waits for the save or its retry. */
 function push(queue: Queue, deps: SamplingSyncDeps, document: SamplingDocument): void {
   if (queue.gone) return;
@@ -80,6 +85,8 @@ export function createSamplingSync(deps: SamplingSyncDeps) {
     reset: () => renew(queue, null, false),
     currentId: () => queue.id,
     hasUnsaved: () => hasUnsaved(queue),
+    isSending: () => isSending(queue),
+    hasFailed: () => hasFailed(queue),
   };
 }
 

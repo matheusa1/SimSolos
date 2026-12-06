@@ -7,8 +7,20 @@ import { handledSamplingId, samplingRequestStep, shownConfirmation } from "./sam
 
 type Deps = Pick<SamplesView, "reopening" | "state">;
 
-const restoreWith = ({ restore }: SamplesView["reopening"]) => (sampling: RestorableSampling) =>
-  restore(sampling.samples, sampling.linked, { id: sampling.id, name: sampling.name });
+/** `failed`: the sampling asked last could not be read. */
+function useRestoreRequest({ restore }: SamplesView["reopening"]) {
+  const [failed, setFailed] = useState(false);
+  const request = (sampling: RestorableSampling) => {
+    setFailed(false);
+    void restore(sampling.id).then((done) => setFailed(!done));
+  };
+  return { failed, request };
+}
+
+const confirmWith = (shown: RestorableSampling | null, restore: (sampling: RestorableSampling) => void, close: () => void) => () => {
+  if (shown) restore(shown);
+  close();
+};
 
 /**
  * Restores the sampling the address asks for once, as an import would (CA05); with another one on
@@ -17,7 +29,7 @@ const restoreWith = ({ restore }: SamplesView["reopening"]) => (sampling: Restor
 export function useReopenedSampling(request: SamplingPageState, { reopening, state }: Deps) {
   const [pending, setPending] = useState<RestorableSampling | null>(null);
   const handledId = useRef<string | null>(null);
-  const restore = restoreWith(reopening);
+  const { failed, request: restore } = useRestoreRequest(reopening);
 
   const onRequest = useEffectEvent(() => {
     const screen = { handledId: handledId.current, openId: reopening.openSamplingId(), hasSamples: state !== null };
@@ -29,11 +41,8 @@ export function useReopenedSampling(request: SamplingPageState, { reopening, sta
   });
   useEffect(() => onRequest(), [request, reopening.accountReady]);
   const shown = shownConfirmation(pending, request);
-  const confirm = () => {
-    if (shown) restore(shown);
-    setPending(null);
-  };
-  return { isOpen: shown !== null, confirm, cancel: () => setPending(null) };
+  const cancel = () => setPending(null);
+  return { isOpen: shown !== null, confirm: confirmWith(shown, restore, cancel), cancel, failed };
 }
 
 export type ReopenedSamplingDialog = ReturnType<typeof useReopenedSampling>;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { forgetSampling, tabRegistry } from "@/components/analysis/csv-import/model/sampling-queue-registry";
 import { deleteAnalysisAction } from "@/server/history/actions";
 import { deleteSamplingAction } from "@/server/sampling/actions";
 import { deleteOutcome, runHistoryAction, type HistoryActionOutcome } from "../model/action-outcome";
@@ -17,7 +18,10 @@ type DeleteOptions = { id: string; kind: HistoryItemView["kind"]; page: number; 
 async function requestDeletion({ id, kind, page, itemCount, board }: DeleteOptions): Promise<HistoryActionOutcome | null> {
   board.startAction(id);
   const outcome = deleteOutcome(await runHistoryAction(() => DELETE_ACTIONS[kind](id)), kind);
-  return settleDelete(outcome, id, board, pageBeforeDelete(page, itemCount)) ? null : outcome;
+  if (!settleDelete(outcome, id, board, pageBeforeDelete(page, itemCount))) return outcome;
+  // Nothing the analysis screen left pending can be sent anymore (CA11).
+  if (kind === "sampling") forgetSampling(tabRegistry, id);
+  return null;
 }
 
 /** Confirmation dialog of one deletion; cancelling changes nothing (CA17). */
