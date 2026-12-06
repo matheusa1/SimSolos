@@ -8,12 +8,12 @@ import { ptBR } from "@/i18n/pt-BR";
 import type { DefaultCorrectionConfig } from "@/server/analysis/defaults";
 import { CorrectionConfigDialog } from "./config/correction-config-dialog";
 import { ImportDialogs } from "./csv-import/import-dialogs";
-import { SamplesStatus } from "./csv-import/samples-status";
-import { SamplesPanel } from "./csv-import/samples-panel";
+import { SamplingArea } from "./csv-import/sampling-area";
 import { AnalysisForm } from "./form/analysis-form";
 import { ReopenedNotice } from "./reopen/reopened-notice";
 import { ReopenedSamplingConfirm } from "./reopen/reopened-sampling-dialog";
 import type { SamplingPageState } from "./reopen/sampling-page-state";
+import { SamplingUnavailableNotice } from "./reopen/unavailable-notice";
 import { useReopenedSampling } from "./reopen/use-reopened-sampling";
 import type { AnalysisViewInitial } from "./reopen/view-state";
 import { ResultsSlot } from "./results";
@@ -41,9 +41,9 @@ export function AnalysisView({ defaults, initial, sampling, loadNotice, onCloseS
     <div className="flex flex-col gap-6 md:gap-8">
       <PageHeader title={texts.title} description={texts.description} actions={<HeaderActions view={view} />} />
       {loadNotice}
+      <SamplingUnavailableNotice shown={sampling.kind === "unavailable" || samplingReplace.failed} />
       <ReopenedNotice notice={view.reopened} />
-      <SamplesStatus announcement={view.samples.announcement} />
-      <SamplesPanel model={view.samples.model} samples={view.samples} />
+      <SamplingArea samples={view.samples} />
       <AnalysisForm view={view} inputSummaryRef={inputSummaryRef} configSummaryRef={configSummaryRef} />
       <CorrectionConfigDialog dialog={view.configDialog} fieldErrors={view.fieldErrors} />
       <ResultsSlot view={view} />

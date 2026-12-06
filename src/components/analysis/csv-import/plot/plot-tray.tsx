@@ -90,6 +90,8 @@ function CenterButton({ plot, mapRef }: PlotTrayProps) {
 /** Scrollable list of the sampling's plots plus the touch/keyboard alternative to dragging. */
 export function PlotTray({ plot, mapRef }: PlotTrayProps) {
   const { selectedId } = plot.session;
+  // The dialog description already says why.
+  if (plot.tray.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-muted-foreground">{texts.trayHint}</p>

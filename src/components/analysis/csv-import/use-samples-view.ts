@@ -1,5 +1,7 @@
 "use client";
 
+import { ptBR } from "@/i18n/pt-BR";
+import { fillTemplate } from "@/lib/format";
 import type { AnalysisFormValues } from "../analysis-form-model";
 import type { LinkedProperty } from "./model/property-link";
 import { composeAnnouncement } from "./model/samples-announcement";
@@ -27,11 +29,16 @@ type Deps = SampleLoaderDeps & { updateLink: (linked: LinkedProperty | null) => 
 type Synced = ReturnType<typeof useSyncedSampling>;
 
 /** Adding, renaming and removing samples, the sampling's name and starting over (CA02–CA10). */
-function useEditing(deps: Deps, synced: Synced) {
+function useEditing(deps: Deps, synced: Synced, currentStaysSaved: () => boolean) {
   const { state, values, averageMode, formDetached } = { ...synced, values: deps.values };
   useFormSourceSync({ state, values, averageMode, formDetached }, deps.updateSource);
-  const edit = useSamplesEdit({ ...deps, ...synced });
-  return { ...edit, samplingName: synced.samplingName, renameSampling: synced.renameSampling };
+  const edit = useSamplesEdit({ ...deps, ...synced, currentStaysSaved });
+  const renameSampling = (name: string) => {
+    const renamed = synced.renameSampling(name);
+    if (renamed) synced.setNotice(fillTemplate(ptBR.csvImport.samples.samplingRenamed, { name: name.trim() }));
+    return renamed;
+  };
+  return { ...edit, samplingKey: synced.samplingKey, samplingName: synced.samplingName, renameSampling };
 }
 
 /** Composes the sampling state, the import flow, the selection and the average, plus what the panel shows. */
@@ -46,7 +53,7 @@ export function useSamplesView(deps: Deps) {
   const panel = panelParts(state, notice, deps.values, rest.averageMode, rest.formDetached);
   const { restore, syncNotice, retrySync, openSamplingId, accountReady } = rest;
   const reopening = { restore, openSamplingId, accountReady };
-  const editing = useEditing(deps, synced);
+  const editing = useEditing(deps, synced, currentStaysSaved);
   return { ...panel, ...imports, ...selection, ...average, ...editing, discard, state, confirmPlot, linkedProperty, changeLink, syncNotice, retrySync, reopening };
 }
 

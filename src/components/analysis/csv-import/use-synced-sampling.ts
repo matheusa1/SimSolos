@@ -24,10 +24,8 @@ async function restoreInto(latest: { current: Restoring }, id: string): Promise<
   const result = await latest.current.reload(id);
   if (!result) return true;
   const { applyFrom, setNotice } = latest.current;
-  if (result.kind === "unavailable") {
-    setNotice(ptBR.reopen.samplingUnavailable.title);
-    return false;
-  }
+  // The visible notice announces itself.
+  if (result.kind === "unavailable") return false;
   const { content, updatedAt, outdated } = result;
   applyFrom([...content.samples], content.linked, { restoredId: id, name: content.name, updatedAt, outdated });
   setNotice(ptBR.csvImport.samples.restored);

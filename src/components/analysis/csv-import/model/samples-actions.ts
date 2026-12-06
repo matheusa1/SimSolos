@@ -63,3 +63,9 @@ export function replaceDescription(currentStaysSaved: boolean): string {
   const texts = ptBR.csvImport.samples.replaceConfirm;
   return currentStaysSaved ? texts.savedDescription : texts.description;
 }
+
+/** Announced when another sampling is started: "still saved" only when that is true. */
+export function newSamplingMessage(previousStaysSaved: boolean): string {
+  const texts = ptBR.csvImport.samples;
+  return previousStaysSaved ? texts.newSamplingStartedSaved : texts.newSamplingStarted;
+}

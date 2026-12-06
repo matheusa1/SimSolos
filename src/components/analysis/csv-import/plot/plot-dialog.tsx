@@ -28,6 +28,12 @@ function PlotFooter({ plot }: { plot: PlotApi }) {
   );
 }
 
+/** Without an eligible sample there is nothing to drag. */
+function descriptionOf(plot: PlotApi, property: string): string {
+  if (plot.tray.length === 0) return texts.noneEligible;
+  return fillTemplate(texts.description, { property });
+}
+
 type PlotDialogProps = {
   state: SamplesState;
   linked: LinkedProperty;
@@ -48,7 +54,7 @@ export function PlotDialog({ state, linked, onConfirm, onClose, finalFocusRef }:
       <DialogContent finalFocus={finalFocusRef} className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{texts.title}</DialogTitle>
-          <DialogDescription className="break-words">{fillTemplate(texts.description, { property: linked.name })}</DialogDescription>
+          <DialogDescription className="break-words">{descriptionOf(plot, linked.name)}</DialogDescription>
         </DialogHeader>
         <PlotBody propertyName={linked.name} plot={plot} mapRef={mapRef} />
         <PlotFooter plot={plot} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { addedSample, emptyFormValues, removedSample, renamedSample, type SamplesScreen } from "./model/samples-actions";
+import { addedSample, emptyFormValues, newSamplingMessage, removedSample, renamedSample, type SamplesScreen } from "./model/samples-actions";
 import { canDeleteSample } from "./model/samples-edit";
 import { editedState } from "./model/sampling-sync-snapshot";
 import type { LinkedProperty } from "./model/property-link";
@@ -15,6 +15,8 @@ export type SamplesEditDeps = SampleLoaderDeps &
     setNotice: (notice: string) => void;
     load: (state: SamplesState) => void;
     linkedProperty: LinkedProperty | null;
+    /** Whether closing the current sampling loses nothing: it is saved in the history. */
+    currentStaysSaved: () => boolean;
     createManualSampling: (state: SamplesState, linked: LinkedProperty | null) => void;
     closeSampling: () => void;
     /** Takes the sampling off the screen, announcing the message. */
@@ -53,8 +55,10 @@ function rename(deps: SamplesEditDeps, id: string, name: string): boolean {
 
 /** Closes the sampling, which stays saved, and goes back to an empty report (CA10). */
 function startOver(deps: SamplesEditDeps) {
+  // Read before closing: afterwards there is no open sampling to ask about.
+  const message = newSamplingMessage(deps.currentStaysSaved());
   deps.closeSampling();
-  deps.clearSampling("");
+  deps.clearSampling(message);
   deps.setAverageMode(false);
   deps.setFormDetached(false);
   deps.setValues(emptyFormValues(deps.values.targetBaseSaturation));

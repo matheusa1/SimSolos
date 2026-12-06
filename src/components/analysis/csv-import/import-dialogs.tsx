@@ -18,6 +18,7 @@ export function ImportDialogs({ samples }: { samples: SamplesView }) {
         onConfirm={replaceDialog.confirm}
         onCancel={replaceDialog.cancel}
         finalFocusRef={replaceDialog.finalFocusRef}
+        description={replaceDialog.description}
       />
     </>
   );

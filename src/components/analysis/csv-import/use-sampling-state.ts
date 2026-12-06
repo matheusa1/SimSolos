@@ -18,6 +18,8 @@ import { useSamplingLink } from "./use-sampling-link";
 export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked: LinkedProperty | null) => void }) {
   const [state, setState] = useState<SamplesState | null>(null);
   const [notice, setNotice] = useState("");
+  /** Changes with every sampling applied, so a draft typed for one never reaches another. */
+  const [samplingKey, setSamplingKey] = useState(0);
   const [averageMode, setAverageMode] = useState(false);
   const { linkedProperty, changeLink: setLink, resetLink } = useSamplingLink(deps.updateLink);
   const importButtonRef = useRef<HTMLButtonElement>(null);
@@ -35,6 +37,7 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
   const apply = (samples: Sample[], linked: LinkedProperty | null) => {
     const next = createSamplesState(samples);
     setState(next);
+    setSamplingKey((key) => key + 1);
     resetLink({ type: "applied", state: next, linked });
     setAverageMode(false);
     setNotice("");
@@ -50,5 +53,5 @@ export function useSamplingState(deps: SampleLoaderDeps & { updateLink: (linked:
     importButtonRef.current?.focus();
   };
 
-  return { formDetached, setFormDetached, state, setState, linkedProperty, changeLink, notice, setNotice, averageMode, setAverageMode, importButtonRef, load, apply, discard };
+  return { samplingKey, formDetached, setFormDetached, state, setState, linkedProperty, changeLink, notice, setNotice, averageMode, setAverageMode, importButtonRef, load, apply, discard };
 }
