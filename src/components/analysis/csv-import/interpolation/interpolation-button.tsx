@@ -50,7 +50,7 @@ function OpenButton({ target, buttonRef, onOpen }: OpenButtonProps) {
   );
 }
 
-/** "Ver interpolação": only with an account and a linked sampling; enabled once a plot has a position (CA01). */
+/** "Ver interpolação": only with an account and a linked sampling; enabled once enough plots have a position. */
 export function InterpolationButton({ samples }: { samples: SamplesView }) {
   const { target, open, openDialog, close, buttonRef } = useInterpolationButton(samples);
   if (!target) return null;

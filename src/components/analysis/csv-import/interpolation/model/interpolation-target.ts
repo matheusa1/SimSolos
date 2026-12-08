@@ -1,4 +1,6 @@
 import { ptBR } from "@/i18n/pt-BR";
+import { MIN_SAMPLES } from "@/interpolation/types";
+import { fillTemplate } from "@/lib/format";
 import type { LinkedProperty } from "../../model/property-link";
 import type { Sample } from "../../model/sample-types";
 import type { SamplesState } from "../../model/samples-state";
@@ -13,7 +15,7 @@ export type InterpolationTarget = {
   disabledReason: string | null;
 };
 
-/** Interpolation needs a signed-in user and a sampling linked to a property; it opens only with a positioned sample (CA01). */
+/** Interpolation needs a signed-in user and a sampling linked to a property; it opens only with enough positioned samples. */
 export function interpolationTarget(
   authenticated: boolean,
   linked: LinkedProperty | null,
@@ -21,6 +23,7 @@ export function interpolationTarget(
 ): InterpolationTarget | null {
   if (!authenticated || !linked || !state) return null;
   const positioned = state.samples.filter((sample) => sample.location !== null);
-  const enabled = positioned.length > 0;
-  return { linked, state, positioned, enabled, disabledReason: enabled ? null : ptBR.interpolation.openDisabledNoPosition };
+  const enabled = positioned.length >= MIN_SAMPLES;
+  const reason = fillTemplate(ptBR.interpolation.openDisabledFewPositions, { min: MIN_SAMPLES });
+  return { linked, state, positioned, enabled, disabledReason: enabled ? null : reason };
 }

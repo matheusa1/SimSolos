@@ -6,7 +6,7 @@ import type { Sample } from "./sample-types";
 import { createSamplesState, selectSample } from "./samples-state";
 
 const sample = (id: string, extra: Partial<Sample> = {}): Sample => ({
-  id, name: `Talhão ${id}`, values: initialAnalysisValues(), calculated: [], status: "ok", location: null, ...extra,
+  id, name: `Talhão ${id}`, values: initialAnalysisValues(), origin: "csv", calculated: [], status: "ok", location: null, ...extra,
 });
 const PROPERTY: LinkedProperty = { id: "p1", name: "Fazenda Boa Vista" };
 const state = createSamplesState([sample("a"), sample("b")])!;

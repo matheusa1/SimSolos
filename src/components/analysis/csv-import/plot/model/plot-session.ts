@@ -1,5 +1,6 @@
 import { fillTemplate } from "@/lib/format";
 import { ptBR } from "@/i18n/pt-BR";
+import { isPlottable } from "../../model/plot-eligibility";
 import { openPlotDraft, placeInDraft, removeFromDraft, type PlotDraft } from "../../model/plot-draft";
 import type { SamplesState } from "../../model/samples-state";
 import type { NudgeDirection, Position } from "./plot-geometry-types";
@@ -27,7 +28,7 @@ export type PlotSession = {
 const text = () => ptBR.csvImport.samples.plot;
 
 export function openSession(state: SamplesState): PlotSession {
-  const names = Object.fromEntries(state.samples.map((sample) => [sample.id, sample.name]));
+  const names = Object.fromEntries(state.samples.filter(isPlottable).map((sample) => [sample.id, sample.name]));
   return { draft: openPlotDraft(state), selectedId: null, geometry: "loading", ring: [], status: "", revision: 0, warning: false, names };
 }
 
@@ -68,7 +69,8 @@ export const removePlot = (session: PlotSession, id: string): PlotSession =>
   say({ ...session, draft: removeFromDraft(session.draft, id) }, text().announce.removed, id);
 
 export function trayItems(state: SamplesState, session: PlotSession) {
-  return state.samples.map((sample) => ({ id: sample.id, name: sample.name, placed: Boolean(session.draft[sample.id]) }));
+  const eligible = state.samples.filter(isPlottable);
+  return eligible.map((sample) => ({ id: sample.id, name: sample.name, placed: Boolean(session.draft[sample.id]) }));
 }
 
 export const placedCount = (session: PlotSession): number => Object.values(session.draft).filter(Boolean).length;

@@ -4,6 +4,7 @@ import { MapMarker, MarkerContent, MarkerPopup } from "@/components/ui/map";
 import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate } from "@/lib/format";
 import type { Sample } from "../model/sample-types";
+import { PointLabel } from "../point-label";
 import { popupLines } from "./model/popup-text";
 import { useMarkerRootLabel } from "./use-marker-root-label";
 
@@ -28,6 +29,7 @@ export function SampleMarker({ sample, element }: SampleMarkerProps) {
     <MapMarker longitude={sample.location.lng} latitude={sample.location.lat}>
       <MarkerContent>
         <MarkerDot name={sample.name} />
+        <PointLabel name={sample.name} />
       </MarkerContent>
       <MarkerPopup closeButton className="p-3 text-sm">
         <p className="font-medium">{lines.name}</p>

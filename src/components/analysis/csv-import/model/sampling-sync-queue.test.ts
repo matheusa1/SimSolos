@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AccountResult } from "@/server/account";
-import type { SamplingEntry, SamplingPlacement } from "@/server/sampling/types";
+import type { SamplingDocument, SamplingEntry } from "@/server/sampling/types";
 import { createSamplingSync, MAX_SAVE_BYTES, type SamplingSyncDeps } from "./sampling-sync-queue";
 
 type Deferred<T> = {
@@ -21,13 +21,15 @@ function deferred<T>(): Deferred<T> {
 
 const entry = (fileName: string): SamplingEntry => ({
   clientKey: "key",
+  name: fileName,
   fileName,
   propertyId: null,
   samples: [],
 });
-const placement = (propertyId: string | null): SamplingPlacement => ({
+const placement = (propertyId: string | null): SamplingDocument => ({
+  name: "S",
   propertyId,
-  locations: [],
+  samples: [],
 });
 const saved = (id: string): AccountResult<{ id: string }> => ({
   ok: true,
@@ -224,8 +226,8 @@ describe("createSamplingSync", () => {
   });
 });
 
-const sample = { name: "A", status: "ok", values: {}, calculated: [], location: null } as const;
-const withSample = (): SamplingEntry => ({ clientKey: "key", fileName: "a.csv", propertyId: null, samples: [{ ...sample, values: {}, calculated: [] }] });
+const sample = { clientId: "c1", name: "A", status: "ok", origin: "csv", values: {}, calculated: [], location: null } as const;
+const withSample = (): SamplingEntry => ({ clientKey: "key", name: "a.csv", fileName: "a.csv", propertyId: null, samples: [{ ...sample, values: {}, calculated: [] }] });
 const spot = { lng: -48, lat: -10 };
 
 describe("createSamplingSync retry", () => {
@@ -253,15 +255,16 @@ describe("createSamplingSync retry", () => {
     expect(update).toHaveBeenCalledTimes(2);
   });
 
-  it("saves again after a failed save, with the positions chosen meanwhile", async () => {
+  it("CA07: saves again after a failed save, with the whole document edited meanwhile", async () => {
     const { sync, save, saves } = setup();
     sync.start(withSample());
-    sync.push({ propertyId: "p1", locations: [null] });
+    sync.push({ name: "a.csv", propertyId: "p1", samples: [{ ...sample, values: {}, calculated: [] }] });
     saves[0]!.resolve(failed);
     await flush();
-    sync.push({ propertyId: "p2", locations: [spot] });
+    const latest = { name: "Renamed", propertyId: "p2", samples: [{ ...sample, values: {}, calculated: [], location: spot }] };
+    sync.push(latest);
     sync.retry();
-    expect(save).toHaveBeenLastCalledWith({ ...withSample(), propertyId: "p2", samples: [{ ...sample, values: {}, calculated: [], location: spot }] });
+    expect(save).toHaveBeenLastCalledWith({ clientKey: "key", fileName: "a.csv", ...latest });
     saves[1]!.resolve(saved("s1"));
     await flush();
     expect(sync.currentId()).toBe("s1");

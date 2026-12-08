@@ -56,6 +56,13 @@ describe("nextScreen", () => {
   });
 });
 
+describe("a saved analysis asked while the screen has a sampling", () => {
+  it("takes a new screen, so it is never written into the selected sample", () => {
+    const held = holdScreen({ address: null, state: { kind: "blank" } });
+    expect(nextScreen(held, { address: ID, state: reopened() }).generation).toBe(held.generation + 1);
+  });
+});
+
 describe("releaseAddress", () => {
   it("CA14: after the saved analysis is closed, the plain address keeps the same screen", () => {
     const state = reopened();

@@ -5,7 +5,7 @@ import type { Sample } from "./sample-types";
 
 function sample(overrides: Partial<Sample> = {}): Sample {
   const values = { ...initialAnalysisValues(), carbon: "12", clayPercent: "30" };
-  return { id: "a", name: "A", values, calculated: ["carbon"], status: "ok", location: null, ...overrides };
+  return { id: "a", name: "A", values, origin: "csv", calculated: ["carbon"], status: "ok", location: null, ...overrides };
 }
 
 describe("samples load", () => {

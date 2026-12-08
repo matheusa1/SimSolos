@@ -11,6 +11,7 @@ export function makeSample(
     id,
     name: `Plot ${id}`,
     values: { ...initialAnalysisValues(), ...fields },
+    origin: "csv",
     calculated: [],
     status: "ok",
     location,

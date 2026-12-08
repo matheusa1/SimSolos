@@ -1,6 +1,7 @@
 import { ANALYSIS_FIELDS, type AnalysisFieldName, type AnalysisFormValues } from "../../analysis-form-model";
 import { statusOf } from "./build-samples-status";
 import { parseCsvNumber } from "./csv-number";
+import { isPlottable } from "./plot-eligibility";
 import type { Sample } from "./sample-types";
 
 export type SamplesState = { samples: readonly Sample[]; selectedId: string };
@@ -58,12 +59,10 @@ function stillCalculated(sample: Sample, values: AnalysisFormValues): AnalysisFi
 }
 
 function applyEdit(sample: Sample, values: AnalysisFormValues): Sample {
-  return {
-    ...sample,
-    values,
-    calculated: stillCalculated(sample, values),
-    status: statusOf(values, hasNonNumericText(values)),
-  };
+  const status = statusOf(values, hasNonNumericText(values));
+  // A manual sample that stops being complete cannot stay on the map (CA12).
+  const location = isPlottable({ origin: sample.origin, status }) ? sample.location : null;
+  return { ...sample, values, calculated: stillCalculated(sample, values), status, location };
 }
 
 export function updateSelectedValues(state: SamplesState, values: AnalysisFormValues): SamplesState {

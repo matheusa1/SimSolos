@@ -5,7 +5,7 @@ import type { Sample } from "../csv-import/model/sample-types";
 import { restoreSampling } from "../csv-import/model/sampling-restore";
 
 /** The sampling asked by the address: none, one to restore, or a notice without any data (CA09). */
-export type RestorableSampling = { kind: "restorable"; id: string; samples: Sample[]; linked: LinkedProperty | null };
+export type RestorableSampling = { kind: "restorable"; id: string; name: string; samples: Sample[]; linked: LinkedProperty | null };
 
 export type SamplingPageState = { kind: "none" } | { kind: "unavailable" } | RestorableSampling;
 
@@ -24,6 +24,6 @@ export async function samplingPageState(
   if (sampling === undefined || analysis !== undefined) return { kind: "none" };
   const loaded = await load(sampling);
   if (!loaded.ok) return { kind: "unavailable" };
-  const { state, linked } = restoreSampling(loaded.data);
-  return { kind: "restorable", id: loaded.data.id, samples: state ? [...state.samples] : [], linked };
+  const { state, linked, name } = restoreSampling(loaded.data);
+  return { kind: "restorable", id: loaded.data.id, name, samples: state ? [...state.samples] : [], linked };
 }

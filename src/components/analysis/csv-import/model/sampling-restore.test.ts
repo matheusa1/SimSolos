@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { SavedSampling } from "@/server/sampling/get-sampling";
 import { parseCsvNumber } from "./csv-number";
-import type { Sample } from "./sample-types";
 import { makeSample, makeState } from "./sampling-fixtures";
 import { toSamplingEntry } from "./sampling-payload";
 import { restoreSampling } from "./sampling-restore";
 
 const linked = { id: "prop-1", name: "Farm" };
+const manual = { name: "Amostragem", fileName: null };
 
 function saved(entry: ReturnType<typeof toSamplingEntry>, propertyName: string | null = "Farm"): SavedSampling {
   const now = new Date();
   return {
-    id: "s1", fileName: entry.fileName, propertyId: entry.propertyId, propertyName, createdAt: now, updatedAt: now,
+    id: "s1", name: entry.name, fileName: entry.fileName, propertyId: entry.propertyId, propertyName, createdAt: now, updatedAt: now,
     samples: entry.samples.map((sample, position) => ({ ...sample, position })),
   };
 }
@@ -23,23 +23,28 @@ const original = makeState([
 ])!;
 
 describe("restoreSampling", () => {
-  it("CA02: round trip reproduces values, status, calculated, locations and order", () => {
-    const { state, linked: restored } = restoreSampling(saved(toSamplingEntry(original, linked, "a.csv")));
+  it("CA09: round trip reproduces ids, origin, values, status, calculated, locations and order", () => {
+    const { state, linked: restored } = restoreSampling(saved(toSamplingEntry(original, linked, { name: "a.csv", fileName: "a.csv" })));
     expect(restored).toEqual(linked);
-    const withoutId = (samples: readonly Sample[]) => samples.map((sample) => ({ ...sample, id: "" }));
-    expect(withoutId(state!.samples)).toEqual(withoutId(original.samples));
+    expect(state!.samples).toEqual(original.samples);
     expect(state!.selectedId).toBe(state!.samples[0]!.id);
   });
 
-  it("gives stable ids derived from the sampling id and position", () => {
-    const a = restoreSampling(saved(toSamplingEntry(original, linked, null))).state!;
-    const b = restoreSampling(saved(toSamplingEntry(original, linked, null))).state!;
-    expect(a.samples.map((s) => s.id)).toEqual(b.samples.map((s) => s.id));
-    expect(new Set(a.samples.map((s) => s.id)).size).toBe(3);
+  it("CA09: restores the sampling name", () => {
+    expect(restoreSampling(saved(toSamplingEntry(original, linked, { name: "Talhão norte", fileName: "a.csv" }))).name).toBe("Talhão norte");
+  });
+
+  it("CA09: keeps the saved origin of each sample, whatever the file name", () => {
+    const mixed = makeState([makeSample(1), makeSample(2, { id: "manual-2", origin: "manual" })])!;
+    const restored = restoreSampling(saved(toSamplingEntry(mixed, null, { name: "a.csv", fileName: "a.csv" }))).state!;
+    expect(restored.samples.map((s) => [s.id, s.origin])).toEqual([
+      ["sample-1", "csv"],
+      ["manual-2", "manual"],
+    ]);
   });
 
   it("ignores unknown value keys, fills missing fields and drops invalid calculated names", () => {
-    const data = saved(toSamplingEntry(original, linked, null));
+    const data = saved(toSamplingEntry(original, linked, manual));
     data.samples[0] = { ...data.samples[0]!, values: { clayPercent: "20", future: "x" }, calculated: ["carbon", "bogus"] };
     const first = restoreSampling(data).state!.samples[0]!;
     expect(first.values.clayPercent).toBe("20");
@@ -49,7 +54,7 @@ describe("restoreSampling", () => {
   });
 
   it("CA07: a deleted property gives no link and no positions", () => {
-    const data = saved(toSamplingEntry(original, linked, null), null);
+    const data = saved(toSamplingEntry(original, linked, manual), null);
     data.propertyId = null;
     data.samples = data.samples.map((s) => ({ ...s, location: null }));
     const result = restoreSampling(data);
@@ -58,7 +63,7 @@ describe("restoreSampling", () => {
   });
 
   it("returns a null state for an empty list", () => {
-    const data = saved(toSamplingEntry(original, null, null));
+    const data = saved(toSamplingEntry(original, null, manual));
     data.samples = [];
     expect(restoreSampling(data).state).toBeNull();
   });
@@ -69,7 +74,7 @@ describe("round trip of a cut cell", () => {
     const reading = `6,8${" ".repeat(497)}check reading`;
     const state = makeState([makeSample(1, { status: "error", values: { ...makeSample(1).values, phosphorus: reading } })])!;
     expect(parseCsvNumber(reading)).toBeNull();
-    const restored = restoreSampling(saved(toSamplingEntry(state, null, null))).state!;
+    const restored = restoreSampling(saved(toSamplingEntry(state, null, manual))).state!;
     expect(parseCsvNumber(restored.samples[0]!.values.phosphorus)).toBeNull();
   });
 });

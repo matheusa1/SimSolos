@@ -15,9 +15,11 @@ function restoreValues(saved: Record<string, string>): AnalysisFormValues {
   return values;
 }
 
-function restoreSample(samplingId: string, saved: SavedSample): Sample {
+/** The saved client id and origin come back as they were, so rewrites keep pointing at the same samples. */
+function restoreSample(saved: SavedSample): Sample {
   return {
-    id: `${samplingId}-${saved.position}`,
+    id: saved.clientId,
+    origin: saved.origin,
     name: saved.name,
     values: restoreValues(saved.values),
     calculated: saved.calculated.filter(isField),
@@ -26,8 +28,10 @@ function restoreSample(samplingId: string, saved: SavedSample): Sample {
   };
 }
 
-export function restoreSampling(saved: SavedSampling): { state: SamplesState | null; linked: LinkedProperty | null } {
-  const samples = saved.samples.map((sample) => restoreSample(saved.id, sample));
+export type RestoredSampling = { state: SamplesState | null; linked: LinkedProperty | null; name: string };
+
+/** A saved sampling back on the screen: its name, samples, link and positions (CA09). */
+export function restoreSampling(saved: SavedSampling): RestoredSampling {
   const linked = saved.propertyId ? { id: saved.propertyId, name: saved.propertyName ?? "" } : null;
-  return { state: createSamplesState(samples), linked };
+  return { state: createSamplesState(saved.samples.map(restoreSample)), linked, name: saved.name };
 }

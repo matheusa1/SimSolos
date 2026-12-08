@@ -8,14 +8,17 @@ const now = new Date("2026-12-01T10:00:00.000Z");
 function savedSampling(changes: Partial<SavedSampling> = {}): SavedSampling {
   const sample = (position: number, status: "ok" | "incomplete") => ({
     position,
+    clientId: `sample-${position}`,
     name: `A${position + 1}`,
     status,
+    origin: "csv" as const,
     values: { clayPercent: "35" },
     calculated: [],
     location: { lng: -47, lat: -22 },
   });
   return {
     id: ID,
+    name: "Talhão norte",
     fileName: "amostras.csv",
     propertyId: "prop-1",
     propertyName: "Fazenda",
@@ -41,10 +44,11 @@ describe("samplingPageState", () => {
     expect(load).not.toHaveBeenCalled();
   });
 
-  it("CA05: restores the samples as an import leaves them, with the link and the positions", async () => {
+  it("CA09: restores the name and the samples as saved, with the link and the positions", async () => {
     const state = await samplingPageState({ sampling: ID, analysis: undefined }, loading(savedSampling()));
     if (state.kind !== "restorable") throw new Error(`unexpected state ${state.kind}`);
     expect(state.id).toBe(ID);
+    expect(state.name).toBe("Talhão norte");
     expect(state.linked).toEqual({ id: "prop-1", name: "Fazenda" });
     expect(state.samples.map((sample) => [sample.name, sample.status, sample.location])).toEqual([
       ["A1", "ok", { lng: -47, lat: -22 }],

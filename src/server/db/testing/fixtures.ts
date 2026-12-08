@@ -75,7 +75,7 @@ export async function insertProperty(db: Database, userId: string, fixture: Prop
 }
 
 export async function insertSampling(db: Database, userId: string, propertyId: string | null = null) {
-  const [row] = await db.insert(sampling).values({ userId, propertyId, fileName: "samples.csv" }).returning();
+  const [row] = await db.insert(sampling).values({ userId, propertyId, name: "Samples", fileName: "samples.csv" }).returning();
   if (!row) throw new Error("sampling not inserted");
   return row;
 }
@@ -84,8 +84,10 @@ export function samplingSampleValues(samplingId: string, position: number) {
   return {
     samplingId,
     position,
+    clientId: `sample-${position}`,
     name: `Sample ${position}`,
     status: "ok" as const,
+    origin: "csv" as const,
     values: { clayPercent: "35" },
     calculated: [],
   };
@@ -103,6 +105,7 @@ export async function pgErrorCode(query: PromiseLike<unknown>): Promise<string |
 }
 
 export const PG_UNIQUE_VIOLATION = "23505";
+export const PG_NOT_NULL_VIOLATION = "23502";
 export const PG_FOREIGN_KEY_VIOLATION = "23503";
 export const PG_INVALID_TEXT_REPRESENTATION = "22P02";
 export const PG_INVALID_PARAMETER_VALUE = "22023";

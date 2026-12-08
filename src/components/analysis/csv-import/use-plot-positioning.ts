@@ -11,7 +11,12 @@ export function usePlotPositioning(samples: SamplesView) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const target = plotTarget(account.status === "registered", samples.linkedProperty, samples.state);
-  const plot = { target, open, openDialog: () => setOpen(true), close: () => setOpen(false), confirm: samples.confirmPlot };
+  // The dialog reads the samples themselves, so what is typed goes into the selected one first (CA12).
+  const openDialog = () => {
+    samples.persistForm();
+    setOpen(true);
+  };
+  const plot = { target, open, openDialog, close: () => setOpen(false), confirm: samples.confirmPlot };
   // The ref travels apart: React's lint rules forbid reading it while rendering.
   return { plot, buttonRef };
 }

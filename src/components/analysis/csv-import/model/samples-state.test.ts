@@ -22,7 +22,7 @@ const COMPLETE: Partial<AnalysisFormValues> = {
 };
 
 function sample(id: string, overrides: Partial<Sample> = {}, values: Partial<AnalysisFormValues> = COMPLETE): Sample {
-  return { id, name: `Name ${id}`, values: { ...initialAnalysisValues(), ...values }, calculated: [], status: "ok", location: null, ...overrides };
+  return { id, name: `Name ${id}`, values: { ...initialAnalysisValues(), ...values }, origin: "csv", calculated: [], status: "ok", location: null, ...overrides };
 }
 
 function stateOf(...samples: Sample[]) {

@@ -28,7 +28,19 @@ describe("getSampling", () => {
     return id;
   }
 
-  it("CA05: reads samples ordered by position with values as typed and the point as lng/lat", async () => {
+  it("CA09: reads the name and each sample's client id and origin", async () => {
+    const userId = await insertUser(db());
+    const { id } = await insertSampling(db(), userId);
+    await db().insert(samplingSample).values([samplingSampleValues(id, 0), { ...samplingSampleValues(id, 1), clientId: "manual-1", origin: "manual" }]);
+    const saved = await getSampling(db(), userId, id);
+    expect(saved?.name).toBe("Samples");
+    expect(saved?.samples.map((sample) => [sample.clientId, sample.origin])).toEqual([
+      ["sample-0", "csv"],
+      ["manual-1", "manual"],
+    ]);
+  });
+
+  it("CA09: reads samples ordered by position with values as typed and the point as lng/lat", async () => {
     const userId = await insertUser(db());
     const { id: propertyId } = await insertProperty(db(), userId, { name: "Fazenda Sol" });
     const saved = await getSampling(db(), userId, await seed(userId, propertyId));

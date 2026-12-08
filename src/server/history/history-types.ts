@@ -4,7 +4,8 @@ import type { AnalysisListItem } from "./types";
 export type SamplingListItem = {
   kind: "sampling";
   id: string;
-  fileName: string | null;
+  /** Name given to the sampling; the file name when it came from a CSV and was never renamed (CA08). */
+  name: string;
   /** Current name of the linked property of the same owner; null when none is linked or it was deleted (CA07). */
   propertyName: string | null;
   sampleCount: number;
