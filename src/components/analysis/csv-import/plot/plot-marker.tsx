@@ -1,9 +1,10 @@
 "use client";
 
-import { MapMarker, MarkerContent, MarkerLabel } from "@/components/ui/map";
+import { MapMarker, MarkerContent } from "@/components/ui/map";
 import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate } from "@/lib/format";
 import { markerId } from "@/components/analysis/csv-import/plot/model/plot-focus";
+import { PointLabel } from "../point-label";
 import type { PlotApi } from "./plot-api";
 import { useMarkerKeys } from "./use-marker-keys";
 import { useRemountOnDrag } from "./use-remount-on-drag";
@@ -43,7 +44,7 @@ export function PlotMarker({ id, name, lng, lat, plot }: PlotMarkerProps) {
     <MapMarker key={drags} longitude={lng} latitude={lat} draggable onDragEnd={onDragEnd}>
       <MarkerContent>
         <MarkerDot id={id} name={name} plot={plot} />
-        <MarkerLabel className="max-w-40 truncate rounded bg-background px-2 py-1 text-xs shadow-md">{name}</MarkerLabel>
+        <PointLabel name={name} />
       </MarkerContent>
     </MapMarker>
   );
