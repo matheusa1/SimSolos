@@ -1,6 +1,6 @@
 export const interpolation = {
   open: "Ver interpolação",
-  openDisabledNoPosition: "Posicione ao menos um talhão no mapa para ver a interpolação.",
+  openDisabledFewPositions: "Posicione ao menos {min} amostras no mapa para ver a interpolação.",
   title: "Interpolação das amostras",
   description: "Estimativa do nível de cada elemento na propriedade, a partir das amostras posicionadas.",
   elementLabel: "Elemento",
