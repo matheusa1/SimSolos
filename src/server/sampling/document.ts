@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { parseLocation } from "@/server/history/location";
 import { linkedPropertyIdSchema } from "@/server/schemas/analysis";
-import { MAX_SAMPLE_TEXT, MAX_SAMPLING_NAME, type SamplingDocument, type SamplingSampleEntry } from "./types";
+import { MAX_SAMPLE_TEXT, MAX_SAMPLES, MAX_SAMPLING_NAME, type SamplingDocument, type SamplingSampleEntry } from "./types";
 
-/** Same as the CSV import cap (`MAX_DATA_ROWS`), so every import the screen accepts can be saved (CA07). */
-export const MAX_SAMPLES = 2000;
+export { MAX_SAMPLES };
+
 const MAX_FIELDS = 30;
 /** Fits the manual ids (`manual-<uuid>`) and the migrated ones (a uuid). */
 const MAX_CLIENT_ID = 64;

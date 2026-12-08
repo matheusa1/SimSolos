@@ -31,6 +31,7 @@ function takeOver(slot: Slot, deps: SamplingLinkDeps, record: QueueRecord, copy:
   slot.current = record;
   // What failed stays kept: the screen shows it again, with the retry (CA14).
   if (record.queue.hasFailed()) deps.onNotice("failed");
+  if (record.queue.isHeldBack()) deps.onNotice("too-large");
 }
 
 /** Starts, holds or adopts the saving of a sampling; a visitor keeps nothing (CA07, CA13). */

@@ -7,6 +7,9 @@ export const MAX_SAMPLE_TEXT = 500;
 /** Longest sampling name: at least the file names saved before samplings had a name (CA08). */
 export const MAX_SAMPLING_NAME = 255;
 
+/** Most samples a sampling holds: the screen stops adding at it and the server refuses more. */
+export const MAX_SAMPLES = 2000;
+
 /** Situation of one sample, as shown by the samples panel. */
 export type SamplingSampleStatus = "ok" | "incomplete" | "error";
 

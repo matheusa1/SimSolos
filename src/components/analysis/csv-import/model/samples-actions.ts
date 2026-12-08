@@ -1,7 +1,9 @@
 import { ptBR } from "@/i18n/pt-BR";
+import { fillTemplate } from "@/lib/format";
+import { MAX_SAMPLES } from "@/server/sampling/types";
 import { initialAnalysisValues, type AnalysisFormValues } from "../../analysis-form-model";
 import type { Sample } from "./sample-types";
-import { addSample, canDeleteSample, deleteSample, renameSample } from "./samples-edit";
+import { addSample, canAddSample, canDeleteSample, deleteSample, renameSample } from "./samples-edit";
 import { editedState } from "./sampling-sync-snapshot";
 import { selectedSample, type SamplesState } from "./samples-state";
 
@@ -16,8 +18,14 @@ export type SamplesScreen = {
 
 const showsNoSample = ({ averageMode, formDetached }: SamplesScreen) => averageMode || formDetached;
 
-/** `born`: there was no sampling, so this one still has to be saved (CA02, CA03). */
-export function addedSample(screen: SamplesScreen): { state: SamplesState; born: boolean } {
+/** Why no sample can be added; null while there is room. */
+export function addBlockedReason(state: SamplesState | null): string | null {
+  return canAddSample(state) ? null : fillTemplate(ptBR.csvImport.samples.addLimit, { max: MAX_SAMPLES });
+}
+
+/** `born`: there was no sampling, so this one still has to be saved (CA02, CA03); null when it is full. */
+export function addedSample(screen: SamplesScreen): { state: SamplesState; born: boolean } | null {
+  if (!canAddSample(screen.state)) return null;
   return { state: addSample(screen.state, screen.values, showsNoSample(screen)), born: screen.state === null };
 }
 

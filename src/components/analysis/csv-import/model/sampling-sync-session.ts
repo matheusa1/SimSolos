@@ -60,6 +60,8 @@ function close(session: Session): void {
   if (!queue) return;
   open?.debounce.flush();
   queue.retry();
+  // Left with changes too large to be sent: the reset above must not leave that unsaid.
+  if (queue.isHeldBack()) session.deps.onNotice("previous-failed");
 }
 
 function open(session: Session, state: SamplesState | null, linked: LinkedProperty | null, origin: ApplyOrigin): void {

@@ -1,5 +1,6 @@
 import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate } from "@/lib/format";
+import { MAX_SAMPLES } from "@/server/sampling/types";
 import { initialAnalysisValues, type AnalysisFormValues } from "@/components/analysis/analysis-form-model";
 import { statusOf } from "./build-samples-status";
 import type { Sample } from "./sample-types";
@@ -35,12 +36,16 @@ function startSampling(values: AnalysisFormValues): SamplesState {
   return updateSelectedValues({ samples: [first], selectedId: first.id }, values);
 }
 
+/** Without a sampling there is always room for one. */
+export const canAddSample = (state: SamplesState | null): boolean => (state?.samples.length ?? 0) < MAX_SAMPLES;
+
 /**
  * Appends an empty sample and selects it, keeping the form edits (CA04). Without a sampling,
- * the form data becomes the first sample (CA02).
+ * the form data becomes the first sample (CA02). A full sampling only keeps the edits.
  */
 export function addSample(state: SamplesState | null, values: AnalysisFormValues, averageMode: boolean): SamplesState {
   const current = state ? persistEdits(state, values, averageMode) : startSampling(values);
+  if (!canAddSample(current)) return current;
   const added = emptySample(current.samples, values.targetBaseSaturation);
   return { samples: [...current.samples, added], selectedId: added.id };
 }

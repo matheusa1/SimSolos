@@ -58,7 +58,7 @@ Tela única, com resultados exibidos progressivamente após o envio dos dados. C
 - o mapeamento (template) pode ser salvo com nome e reaplicado em outros CSVs, associando colunas pelo nome do cabeçalho. Sem conta, fica no navegador (localStorage); com conta, fica na conta e vale em qualquer dispositivo (seção 1.5)
 - a amostragem importada como conjunto fica na tela (e, com conta, é gravada; seção 1.5): a tela lista as amostras, permite alternar entre elas e usa a mesma configuração de correção para todas. Com conta, cada amostra interpretada vira uma análise independente no histórico (seção 1.5)
 - amostras com dados faltantes ou inválidos são importadas sinalizadas e corrigidas no formulário
-- amostragem montada à mão: "Adicionar amostra" transforma o que está no formulário na primeira amostra e abre uma vazia; também acrescenta amostras a uma amostragem de CSV. As amostras podem ser alternadas, renomeadas e removidas (com confirmação; a última não). Com conta, a amostragem pode ser renomeada e "Nova amostragem" volta ao formulário vazio. Sem amostragem aberta, a interpretação individual não muda
+- amostragem montada à mão: "Adicionar amostra" transforma o que está no formulário na primeira amostra e abre uma vazia; também acrescenta amostras a uma amostragem de CSV. As amostras podem ser alternadas, renomeadas e removidas (com confirmação; a última não). Uma amostragem tem no máximo 2000 amostras; no limite, adicionar fica indisponível, com o motivo. Com conta, a amostragem pode ser renomeada e "Nova amostragem" volta ao formulário vazio. Sem amostragem aberta, a interpretação individual não muda
 
 ### 1.3 Tela de simulações
 

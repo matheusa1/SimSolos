@@ -32,9 +32,9 @@ function afterUpdate(queue: Queue, deps: SamplingSyncDeps, sent: SamplingDocumen
 export function send(queue: Queue, deps: SamplingSyncDeps): void {
   const { id, pending, generation } = queue;
   if (queue.saving || queue.updating || !id || !pending) return;
-  queue.pending = null;
-  // Sending it would only be refused, every time: nothing to keep for a retry.
+  // Sending it would only be refused: it stays pending, unsaved, until a later change fits.
   if (isTooLarge(pending)) return deps.onFailure("too-large");
+  queue.pending = null;
   queue.updating = true;
   void settle(deps.update(id, pending)).then((result) => {
     if (generation === queue.generation) afterUpdate(queue, deps, pending, result);

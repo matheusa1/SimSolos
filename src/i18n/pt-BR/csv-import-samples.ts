@@ -7,6 +7,7 @@ export const samples = {
   calculatedHint: "Valor calculado a partir de outros campos",
   groupLabel: "Amostras da amostragem",
   add: "Adicionar amostra",
+  addLimit: "A amostragem já tem o máximo de {max} amostras.",
   samplingName: "Amostragem: {name}",
   newSampling: "Nova amostragem",
   newSamplingStarted: "Nova amostragem iniciada.",

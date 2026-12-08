@@ -36,7 +36,7 @@ export function SampleActions({ model, samples }: { model: SamplesPanelModel; sa
   const selected = model.options.find((option) => option.value === selectedId);
   return (
     <div className="flex min-w-0 flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap">
-      <AddSampleButton ref={addRef} id={ADD_SAMPLE_ID} onClick={samples.addSample} />
+      <AddSampleButton ref={addRef} id={ADD_SAMPLE_ID} onClick={samples.addSample} blockedReason={samples.addBlockedReason} />
       <RenameSample samplingKey={samples.samplingKey} sample={selected} onRename={samples.renameSample} />
       <RemoveSample sample={selected} allowed={samples.canRemoveSample} onRemove={samples.removeSample} fallbackRef={addRef} />
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { addedSample, emptyFormValues, newSamplingMessage, removedSample, renamedSample, type SamplesScreen } from "./model/samples-actions";
+import { addBlockedReason, addedSample, emptyFormValues, newSamplingMessage, removedSample, renamedSample, type SamplesScreen } from "./model/samples-actions";
 import { canDeleteSample } from "./model/samples-edit";
 import { editedState } from "./model/sampling-sync-snapshot";
 import type { LinkedProperty } from "./model/property-link";
@@ -30,11 +30,12 @@ function show(deps: SamplesEditDeps, state: SamplesState) {
 }
 
 function add(deps: SamplesEditDeps) {
-  const { state, born } = addedSample(deps);
-  deps.setState(state);
+  const added = addedSample(deps);
+  if (!added) return;
+  deps.setState(added.state);
   deps.setNotice("");
-  if (born) deps.createManualSampling(state, deps.linkedProperty);
-  show(deps, state);
+  if (added.born) deps.createManualSampling(added.state, deps.linkedProperty);
+  show(deps, added.state);
 }
 
 function remove(deps: SamplesEditDeps, id: string) {
@@ -75,6 +76,7 @@ function persistForm({ state, values, averageMode, formDetached, setState }: Sam
 export function useSamplesEdit(deps: SamplesEditDeps) {
   return {
     addSample: () => add(deps),
+    addBlockedReason: addBlockedReason(deps.state),
     removeSample: (id: string) => remove(deps, id),
     /** False when the name is refused (blank). */
     renameSample: (id: string, name: string) => rename(deps, id, name),

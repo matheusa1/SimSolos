@@ -25,7 +25,7 @@ const manual = makeState([makeSample(1, { origin: "manual", values: complete, lo
 
 describe("addedSample", () => {
   it("CA02: without a sampling the form is the first sample, an empty second one is selected and it is born", () => {
-    const { state, born } = addedSample(screen({ state: null }));
+    const { state, born } = addedSample(screen({ state: null }))!;
     expect(born).toBe(true);
     expect(state.samples).toHaveLength(2);
     expect(state.samples[0]!.values.phosphorus).toBe("99");
@@ -34,7 +34,7 @@ describe("addedSample", () => {
   });
 
   it("CA03: appends an empty sample to the open sampling, keeping the form edits", () => {
-    const { state, born } = addedSample(screen());
+    const { state, born } = addedSample(screen())!;
     expect(born).toBe(false);
     expect(state.samples).toHaveLength(3);
     expect(state.samples[0]!.values.phosphorus).toBe("99");
@@ -42,7 +42,7 @@ describe("addedSample", () => {
   });
 
   it.each([{ averageMode: true }, { formDetached: true }])("never writes a form that shows no sample into one (%j)", (flags) => {
-    expect(addedSample(screen(flags)).state.samples[0]!.values.phosphorus).toBe("12");
+    expect(addedSample(screen(flags))!.state.samples[0]!.values.phosphorus).toBe("12");
   });
 });
 

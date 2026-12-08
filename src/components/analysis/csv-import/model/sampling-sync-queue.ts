@@ -54,6 +54,9 @@ const hasFailed = ({ saving, updating, unsent }: Queue): boolean => !saving && !
 
 const isSending = ({ saving, updating }: Queue): boolean => saving || updating;
 
+/** A saved sampling's rewrite only waits with nothing in flight when it is too large to be sent. */
+const isHeldBack = ({ id, saving, updating, pending }: Queue): boolean => !saving && !updating && id !== null && pending !== null;
+
 /** A newer document replaces a failed one; without an id it waits for the save or its retry. */
 function push(queue: Queue, deps: SamplingSyncDeps, document: SamplingDocument): void {
   if (queue.gone) return;
@@ -94,6 +97,7 @@ export function createSamplingSync(deps: SamplingSyncDeps) {
     hasUnsaved: () => hasUnsaved(queue),
     isSending: () => isSending(queue),
     hasFailed: () => hasFailed(queue),
+    isHeldBack: () => isHeldBack(queue),
   };
 }
 
