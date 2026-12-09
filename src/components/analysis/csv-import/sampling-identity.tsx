@@ -13,15 +13,20 @@ const texts = ptBR.csvImport.samples;
 
 function SamplingName({ name }: { name: string | null }) {
   if (name === null) return null;
-  return <p className="text-sm font-medium wrap-anywhere">{fillTemplate(texts.samplingName, { name })}</p>;
+  return (
+    <p className="text-sm font-medium wrap-anywhere">
+      {fillTemplate(texts.samplingName, { name })}
+    </p>
+  );
 }
 
 /** Only with an account: a visitor's sampling is not saved, so it has no name to keep nor a list (CA13). */
 function AccountActions({ samples }: { samples: SamplesView }) {
   const account = useAccountState();
-  if (account.status !== "registered" || samples.samplingName === null) return null;
+  if (account.status !== "registered" || samples.samplingName === null)
+    return null;
   return (
-    <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <NameEditor
         key={samples.samplingKey}
         id="sampling-name"
@@ -31,7 +36,12 @@ function AccountActions({ samples }: { samples: SamplesView }) {
         fieldLabel={texts.rename.samplingField}
         onRename={samples.renameSampling}
       />
-      <Button type="button" variant="outline" onClick={samples.newSampling} className="h-10 min-w-0 md:h-8">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={samples.newSampling}
+        className="h-8 min-w-0"
+      >
         <FilePlus2 aria-hidden="true" />
         {texts.newSampling}
       </Button>
@@ -42,7 +52,7 @@ function AccountActions({ samples }: { samples: SamplesView }) {
 /** The sampling's name and, with an account, renaming it and starting another (CA08, CA10). */
 export function SamplingIdentity({ samples }: { samples: SamplesView }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <SamplingName name={samples.samplingName} />
       <AccountActions samples={samples} />
     </div>

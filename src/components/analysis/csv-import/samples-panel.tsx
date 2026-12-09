@@ -14,7 +14,6 @@ import { PlotPositioning } from "./plot-positioning";
 import { SampleButtons } from "./sample-buttons";
 import { SamplesPropertyLink } from "./samples-property-link";
 import { SamplesNavButton } from "./samples-nav-button";
-import { SampleActions } from "./sample-actions";
 import { SamplingIdentity } from "./sampling-identity";
 import type { SamplesView } from "./use-samples-view";
 
@@ -37,7 +36,10 @@ function SamplesPanelHeader({ model }: { model: SamplesPanelModel }) {
         </CardTitle>
         <HeaderBadge active={model.average.active} />
       </div>
-      <p aria-hidden="true" className="min-w-0 text-sm break-words text-muted-foreground">
+      <p
+        aria-hidden="true"
+        className="min-w-0 text-sm break-words text-muted-foreground"
+      >
         {model.announcement}
       </p>
     </CardHeader>
@@ -53,8 +55,8 @@ function SamplesPanelBody({ model, samples }: PanelProps) {
         selectedId={model.selectedId}
         averageActive={model.average.active}
         onSelect={samples.select}
+        samples={samples}
       />
-      <SampleActions model={model} samples={samples} />
       <Separator />
       <AverageToggle average={model.average} onToggle={samples.toggleAverage} />
       <SamplesPropertyLink samples={samples} />
@@ -66,10 +68,18 @@ function SamplesPanelBody({ model, samples }: PanelProps) {
 }
 
 /** Visual sampling panel above the form; the announcements live in the separate, always-mounted status. */
-export function SamplesPanel({ model, samples }: { model: SamplesPanelModel | null; samples: SamplesView }) {
+export function SamplesPanel({
+  model,
+  samples,
+}: {
+  model: SamplesPanelModel | null;
+  samples: SamplesView;
+}) {
   if (!model) return null;
   return (
-    <Card className={cn(model.average.active && "bg-primary/5 ring-2 ring-primary")}>
+    <Card
+      className={cn(model.average.active && "bg-primary/5 ring-2 ring-primary")}
+    >
       <SamplesPanelHeader model={model} />
       <SamplesPanelBody model={model} samples={samples} />
     </Card>
@@ -79,7 +89,10 @@ export function SamplesPanel({ model, samples }: { model: SamplesPanelModel | nu
 function SamplesActions({ model, samples }: PanelProps) {
   return (
     <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
-      <SamplesNavButton enabled={model.canPrevious} onClick={samples.selectPrevious}>
+      <SamplesNavButton
+        enabled={model.canPrevious}
+        onClick={samples.selectPrevious}
+      >
         <ChevronLeft aria-hidden="true" />
         {texts.samples.previous}
       </SamplesNavButton>
@@ -87,7 +100,12 @@ function SamplesActions({ model, samples }: PanelProps) {
         {texts.samples.next}
         <ChevronRight aria-hidden="true" />
       </SamplesNavButton>
-      <Button type="button" variant="outline" onClick={samples.discard} className="h-10 min-w-0 md:ml-auto md:h-8">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={samples.discard}
+        className="h-10 min-w-0 md:ml-auto md:h-8"
+      >
         <Trash2 aria-hidden="true" />
         {texts.samples.discard}
       </Button>
