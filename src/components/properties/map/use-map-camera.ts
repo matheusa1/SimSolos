@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
-import type { MapPoint } from "@/components/map/map-point";
 import { useMap } from "@/components/ui/map";
 import type { PropertyMapItem } from "@/server/properties/property-map-repository";
 import { propertiesBounds, propertyBounds } from "./model/geometry";
 
 const PADDING = 48;
 const MAX_ZOOM = 15;
-const POINT_ZOOM = 13;
 
 /** Frames all properties the first time there are any, including after a retry (CA03). */
 export function useFrameProperties(items: PropertyMapItem[]) {
@@ -34,14 +32,4 @@ export function useFlyToSelected(selected: PropertyMapItem | null, visit: number
     map.fitBounds(propertyBounds(selected), { padding, maxZoom: MAX_ZOOM });
   });
   useEffect(() => fly(), [map, selected?.id, visit]);
-}
-
-/** Flies to each newly submitted coordinates point (CA13). */
-export function useFlyToPoint(point: MapPoint | null) {
-  const { map } = useMap();
-  useEffect(() => {
-    if (!map || !point) return;
-    map.getContainer().scrollIntoView({ block: "nearest" });
-    map.flyTo({ center: [point.x, point.y], zoom: POINT_ZOOM });
-  }, [map, point]);
 }
