@@ -7,7 +7,6 @@ export const propertiesMap = {
   announce: {
     created: "Propriedade {name} cadastrada.",
     selected: "Propriedade selecionada: {name}.",
-    point: "Ponto {name} exibido no mapa: longitude {x}, latitude {y}.",
     oneResult: "1 propriedade encontrada.",
     results: "{count} propriedades encontradas.",
   },

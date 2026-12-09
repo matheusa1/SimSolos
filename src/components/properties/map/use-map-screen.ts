@@ -1,9 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import type { MapPoint } from "@/components/map/map-point";
+import { useRef } from "react";
 import type { PropertyMapItem } from "@/server/properties/property-map-repository";
-import { pointMessage } from "./announcement-messages";
 import { useAnnouncer } from "./use-announcer";
 import { useCreateDialog } from "./use-create-dialog";
 import { usePropertySearch } from "./use-property-search";
@@ -21,11 +19,6 @@ export function useMapScreen(items: PropertyMapItem[]) {
     search.clear();
     selection.select(id);
   });
-  const [point, setPoint] = useState<MapPoint | null>(null);
-  const showPoint = (next: MapPoint) => {
-    setPoint(next);
-    announce(pointMessage(next));
-  };
   useSelectionEffects(selection, createdIdRef, announce);
-  return { selection, search, dialog, point, showPoint, message };
+  return { selection, search, dialog, message };
 }

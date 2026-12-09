@@ -1,4 +1,3 @@
-import type { MapPoint } from "@/components/map/map-point";
 import { ptBR } from "@/i18n/pt-BR";
 import { fillTemplate } from "@/lib/format";
 import type { PropertyMapItem } from "@/server/properties/property-map-repository";
@@ -19,10 +18,6 @@ export function selectedMessage(item: PropertyMapItem, wasCreated: boolean): str
     [labels.hectaresPerPoint, popup.hectaresPerPoint],
   ].filter(([, value]) => value !== undefined);
   return [lead, ...details.map(([label, value]) => `${label}: ${value}.`)].join(" ");
-}
-
-export function pointMessage({ name, x, y }: MapPoint): string {
-  return fillTemplate(texts.announce.point, { name, x: String(x), y: String(y) });
 }
 
 export function resultsMessage(count: number): string {
