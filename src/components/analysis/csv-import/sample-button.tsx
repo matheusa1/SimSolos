@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ptBR } from "@/i18n/pt-BR";
 import type { SampleOption } from "./model/samples-panel-model";
 import { SampleStatusMark } from "./sample-status-mark";
 
@@ -25,6 +26,15 @@ function CheckMark({ selected }: { selected: boolean }) {
 
 export function isTextTruncated(scrollWidth: number, clientWidth: number) {
   return scrollWidth > clientWidth;
+}
+
+export function sampleButtonAccessibleName(
+  name: string,
+  status: SampleOption["status"],
+) {
+  if (status === "ok") return name;
+  const statusName = ptBR.csvImport.samples.status[status];
+  return `${name}, ${statusName}`;
 }
 
 function SampleName({ name }: { name: string }) {
@@ -54,9 +64,7 @@ function SampleName({ name }: { name: string }) {
 
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={<span ref={nameRef} tabIndex={0} className={className} />}
-      >
+      <TooltipTrigger render={<span ref={nameRef} className={className} />}>
         {name}
       </TooltipTrigger>
       <TooltipContent>{name}</TooltipContent>
@@ -75,6 +83,7 @@ export function SampleButton({
       type="button"
       variant={selected ? "default" : "outline"}
       aria-pressed={selected}
+      aria-label={sampleButtonAccessibleName(option.name, option.status)}
       onClick={() => onSelect(option.value)}
       className={cn(
         "h-10 max-w-full min-w-0 gap-1.5 md:h-8",

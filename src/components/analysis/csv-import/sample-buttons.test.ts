@@ -2,7 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { SampleOption } from "./model/samples-panel-model";
-import { isTextTruncated } from "./sample-button";
+import {
+  isTextTruncated,
+  SampleButton,
+  sampleButtonAccessibleName,
+} from "./sample-button";
 import { SampleButtons } from "./sample-buttons";
 import type { SamplesView } from "./use-samples-view";
 
@@ -42,6 +46,45 @@ describe("sample menu actions", () => {
     expect(isTextTruncated(121, 120)).toBe(true);
   });
 
+  it("includes every sample status in the native button accessible name", () => {
+    expect(sampleButtonAccessibleName("Amostra 1", "ok")).toBe("Amostra 1");
+    expect(sampleButtonAccessibleName("Amostra 2", "incomplete")).toBe(
+      "Amostra 2, Incompleta",
+    );
+    expect(sampleButtonAccessibleName("Amostra 3", "error")).toBe(
+      "Amostra 3, Com erro",
+    );
+  });
+
+  it("keeps each sample to one native keyboard stop", () => {
+    const markup = renderMenu();
+    const sampleButtons =
+      markup.match(
+        /<button\b[^>]*aria-pressed="[^"]*"[^>]*>[\s\S]*?<\/button>/g,
+      ) ?? [];
+
+    expect(sampleButtons).toHaveLength(options.length);
+    for (const button of sampleButtons) {
+      expect(button).toContain('type="button"');
+      expect(button.match(/tabindex="0"/g)).toHaveLength(1);
+      const descendants = button.slice(button.indexOf(">") + 1);
+      expect(descendants).not.toContain('tabindex="0"');
+    }
+  });
+
+  it("routes native Enter/Space button activation to sample selection", () => {
+    const onSelect = vi.fn();
+    const element = SampleButton({
+      option: { value: "one", name: "Amostra um", status: "ok" },
+      selected: false,
+      onSelect,
+    });
+
+    expect(element.props.type).toBe("button");
+    element.props.onClick();
+    expect(onSelect).toHaveBeenCalledWith("one");
+  });
+
   it("keeps add beside the list and shows rename and removal only for the selected sample", () => {
     const markup = renderMenu();
 
@@ -56,11 +99,11 @@ describe("sample menu actions", () => {
     expect(markup).toContain("Amostra dois");
     expect(markup).not.toContain('title="Amostra dois"');
     expect(markup).not.toMatch(/>Incompleta</);
-    expect(markup).toContain('role="img" aria-label="Incompleta"');
+    expect(markup).toContain('aria-label="Amostra dois, Incompleta"');
     expect(markup).not.toContain('title="Incompleta"');
     expect(
       markup.match(
-        /<span[^>]*role="img"[^>]*aria-label="Incompleta"[^>]*data-base-ui-tooltip-trigger=""/g,
+        /<span[^>]*aria-hidden="true"[^>]*data-base-ui-tooltip-trigger=""/g,
       ),
     ).toHaveLength(1);
     expect(markup).toContain("Com erro");
@@ -71,12 +114,12 @@ describe("sample menu actions", () => {
     const markup = renderMenu(false, "two");
 
     expect(markup).not.toMatch(/>Incompleta</);
-    expect(markup).toContain('aria-label="Incompleta"');
+    expect(markup).toContain('aria-label="Amostra dois, Incompleta"');
     expect(markup).not.toContain('title="Incompleta"');
     expect(markup).toContain('aria-pressed="true"');
     expect(
       markup.match(
-        /<span[^>]*role="img"[^>]*aria-label="Incompleta"[^>]*data-base-ui-tooltip-trigger=""/g,
+        /<span[^>]*aria-hidden="true"[^>]*data-base-ui-tooltip-trigger=""/g,
       ),
     ).toHaveLength(1);
   });

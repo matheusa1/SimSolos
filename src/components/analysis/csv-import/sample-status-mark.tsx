@@ -43,12 +43,7 @@ export function SampleStatusMark({
         <Tooltip>
           <TooltipTrigger
             render={
-              <span
-                role="img"
-                aria-label={text}
-                tabIndex={0}
-                className="inline-flex shrink-0"
-              />
+              <span aria-hidden="true" className="inline-flex shrink-0" />
             }
           >
             <Icon aria-hidden="true" className="size-3.5" />
