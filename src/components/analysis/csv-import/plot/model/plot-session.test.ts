@@ -8,7 +8,7 @@ import { dropAt, finishLoad, nudge, openSession, placedCount, removePlot, select
 
 const RING: Position[] = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
 const sample = (id: string, location: Sample["location"] = null): Sample => ({
-  id, name: `Talhão ${id}`, values: initialAnalysisValues(), calculated: [], status: "ok", location,
+  id, name: `Talhão ${id}`, values: initialAnalysisValues(), origin: "csv", calculated: [], status: "ok", location,
 });
 const state = createSamplesState([sample("a"), sample("b", { lng: 5, lat: 5 })])!;
 // 1 screen pixel per 0.1 degree

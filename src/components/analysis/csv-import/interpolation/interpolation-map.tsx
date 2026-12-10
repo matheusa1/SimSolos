@@ -17,7 +17,8 @@ const texts = ptBR.interpolation.map;
 const OPEN_FREE_MAP_STYLE = "https://tiles.openfreemap.org/styles/bright";
 const MAP_STYLES = { light: OPEN_FREE_MAP_STYLE, dark: OPEN_FREE_MAP_STYLE };
 const PARANA_CENTER: [number, number] = [-51.5, -24.5];
-const FIT_PADDING = 32;
+/** Room for the point names, which are centred above each point, near the property border. */
+const FIT_PADDING = 56;
 
 // MapLibre paint cannot read CSS variables; these mirror the primary token, as in the plot map.
 const PROPERTY_FILL = { "fill-color": "#2563eb", "fill-opacity": 0.1 };

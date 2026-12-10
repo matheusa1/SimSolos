@@ -15,7 +15,8 @@ const texts = ptBR.csvImport.samples.plot;
 const OPEN_FREE_MAP_STYLE = "https://tiles.openfreemap.org/styles/bright";
 const MAP_STYLES = { light: OPEN_FREE_MAP_STYLE, dark: OPEN_FREE_MAP_STYLE };
 const PARANA_CENTER: [number, number] = [-51.5, -24.5];
-const FIT_PADDING = 32;
+/** Room for the point names, which are centred above each point, near the property border. */
+const FIT_PADDING = 56;
 
 /** Frames the property once, when its ring is available. */
 function FitToRing({ ring }: { ring: Position[] }) {

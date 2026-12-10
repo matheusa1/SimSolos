@@ -9,7 +9,7 @@ const BASE: Partial<AnalysisFormValues> = {
 };
 
 function sample(id: string, values: Partial<AnalysisFormValues> = {}, status: SampleStatus = "ok"): Sample {
-  return { id, name: id, values: { ...initialAnalysisValues(), ...BASE, ...values }, calculated: [], status, location: null };
+  return { id, name: id, values: { ...initialAnalysisValues(), ...BASE, ...values }, origin: "csv", calculated: [], status, location: null };
 }
 
 function field(name: keyof AnalysisFormValues, texts: string[]): Sample[] {

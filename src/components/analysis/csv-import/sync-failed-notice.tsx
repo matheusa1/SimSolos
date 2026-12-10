@@ -10,7 +10,7 @@ import type { SyncNotice } from "./model/sampling-sync-notice";
 type NoticeProps = { notice: SyncNotice; onRetry: () => void };
 
 /**
- * Always mounted with the panel, so a failure to save the sampling is announced politely and stays
+ * Always mounted with the screen, so a failure to save the sampling is announced politely and stays
  * visible while it is the latest outcome (CA02).
  */
 export function SyncFailedNotice({ notice, onRetry }: NoticeProps) {

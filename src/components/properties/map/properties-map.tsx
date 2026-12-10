@@ -1,14 +1,12 @@
 "use client";
 
-import type { MapPoint } from "@/components/map/map-point";
 import { ResizeMapAfterMount } from "@/components/map/resize-map-after-mount";
 import { Map } from "@/components/ui/map";
 import { ptBR } from "@/i18n/pt-BR";
 import type { PropertyMapItem } from "@/server/properties/property-map-repository";
-import { CoordinatePointMarker } from "./coordinate-point-marker";
 import { PropertyLayers } from "./property-layers";
 import { PropertyPopupCard } from "./property-popup-card";
-import { useFlyToPoint, useFlyToSelected, useFrameProperties } from "./use-map-camera";
+import { useFlyToSelected, useFrameProperties } from "./use-map-camera";
 import type { PropertySelection } from "./use-property-selection";
 
 const OPEN_FREE_MAP_STYLE = "https://tiles.openfreemap.org/styles/bright";
@@ -24,18 +22,16 @@ const MAP_LOCALE = {
   "CooperativeGesturesHandler.MobileHelpText": gestures.mobile,
 };
 
-export type PropertiesMapProps = { items: PropertyMapItem[]; selection: PropertySelection; point: MapPoint | null };
+export type PropertiesMapProps = { items: PropertyMapItem[]; selection: PropertySelection };
 
-function MapContents({ items, selection, point }: PropertiesMapProps) {
+function MapContents({ items, selection }: PropertiesMapProps) {
   useFrameProperties(items);
   useFlyToSelected(selection.selected, selection.visit);
-  useFlyToPoint(point);
   return (
     <>
       <ResizeMapAfterMount />
       <PropertyLayers items={items} selection={selection.selection} onSelect={selection.select} />
       <SelectedPopup selection={selection} />
-      <CoordinatePointMarker point={point} />
     </>
   );
 }

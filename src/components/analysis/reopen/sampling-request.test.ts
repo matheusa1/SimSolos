@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RestorableSampling, SamplingPageState } from "./sampling-page-state";
 import { handledSamplingId, samplingRequestStep, shownConfirmation, type SamplingScreen } from "./sampling-request";
 
-const restorable = (id: string): RestorableSampling => ({ kind: "restorable", id, samples: [], linked: null });
+const restorable = (id: string): RestorableSampling => ({ kind: "restorable", id, name: "S", samples: [], linked: null });
 const emptyScreen: SamplingScreen = { handledId: null, openId: null, hasSamples: false, accountReady: true };
 const stepType = (request: SamplingPageState, screen: SamplingScreen) => samplingRequestStep(request, screen).type;
 const screenWith = (changes: Partial<SamplingScreen>): SamplingScreen => ({ ...emptyScreen, ...changes });

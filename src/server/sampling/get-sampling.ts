@@ -3,12 +3,14 @@ import type { Database } from "@/server/db/database";
 import { property, sampling, samplingSample } from "@/server/db/schema";
 import { isAnalysisId } from "@/server/history/fields";
 import type { Location } from "@/server/history/location";
-import type { SamplingSampleStatus } from "./types";
+import type { SamplingSampleOrigin, SamplingSampleStatus } from "./types";
 
 export type SavedSample = {
   position: number;
+  clientId: string;
   name: string;
   status: SamplingSampleStatus;
+  origin: SamplingSampleOrigin;
   values: Record<string, string>;
   calculated: string[];
   location: Location | null;
@@ -16,6 +18,7 @@ export type SavedSample = {
 
 export type SavedSampling = {
   id: string;
+  name: string;
   fileName: string | null;
   propertyId: string | null;
   propertyName: string | null;
@@ -32,8 +35,10 @@ function readSamples(db: Database, samplingId: string) {
   return db
     .select({
       position: samplingSample.position,
+      clientId: samplingSample.clientId,
       name: samplingSample.name,
       status: samplingSample.status,
+      origin: samplingSample.origin,
       values: samplingSample.values,
       calculated: samplingSample.calculated,
       location: samplePoint,
@@ -50,6 +55,7 @@ function toSavedSampling({ row, propertyName }: FoundSampling, samples: SavedSam
   const linked = row.propertyId !== null && propertyName !== null;
   return {
     id: row.id,
+    name: row.name,
     fileName: row.fileName,
     propertyId: linked ? row.propertyId : null,
     propertyName: linked ? propertyName : null,
@@ -69,8 +75,8 @@ async function readSampling(db: Database, userId: string, id: string): Promise<S
 }
 
 /**
- * The user's sampling with its samples in CSV order, or null when it does not exist, belongs to
- * someone else or the id is malformed: the same answer for all (CA08). Positions of a deleted
+ * The user's sampling with its name and samples in their order, or null when it does not exist, belongs to
+ * someone else or the id is malformed: the same answer for all (CA09). Positions of a deleted
  * property stay stored but are not returned (CA07). Both reads see one committed state, so a
  * concurrent rewrite never mixes a link with other positions.
  */

@@ -64,7 +64,7 @@ describe("history item view", () => {
   });
 
   it("CA04: gives a sampling its own view", () => {
-    const sampling = { kind: "sampling", id: "s1", fileName: "a.csv", propertyName: null, sampleCount: 2, placedCount: 0, updatedAt: item.lastInterpretedAt } as const;
+    const sampling = { kind: "sampling", id: "s1", name: "a.csv", propertyName: null, sampleCount: 2, placedCount: 0, updatedAt: item.lastInterpretedAt } as const;
     expect(historyItemView(sampling)).toMatchObject({ kind: "sampling", title: "a.csv", openHref: "/analysis?sampling=s1" });
   });
 });

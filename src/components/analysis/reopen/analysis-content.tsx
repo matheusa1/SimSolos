@@ -6,7 +6,7 @@ import type { ScreenRender } from "./held-screen";
 import { AnalysisNotFound, ReopenInvite } from "./reopen-message";
 import type { AnalysisPageState } from "./page-state";
 import type { SamplingPageState } from "./sampling-page-state";
-import { SamplingUnavailableNotice, UnavailableNotice } from "./unavailable-notice";
+import { UnavailableNotice } from "./unavailable-notice";
 import { useHeldScreen } from "./use-held-screen";
 import { blankViewState } from "./view-state";
 
@@ -38,17 +38,8 @@ function Screen({ state, sampling, defaults, onCloseSaved }: ScreenProps) {
       defaults={defaults}
       initial={initial}
       sampling={sampling}
-      loadNotice={<LoadNotices state={state} sampling={sampling} />}
+      loadNotice={<UnavailableNotice shown={state.kind === "unavailable"} />}
       onCloseSaved={onCloseSaved}
     />
-  );
-}
-
-function LoadNotices({ state, sampling }: Pick<ScreenProps, "state" | "sampling">) {
-  return (
-    <>
-      <UnavailableNotice shown={state.kind === "unavailable"} />
-      <SamplingUnavailableNotice shown={sampling.kind === "unavailable"} />
-    </>
   );
 }

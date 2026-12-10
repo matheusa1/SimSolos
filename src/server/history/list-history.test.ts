@@ -60,13 +60,13 @@ describe("listHistory", () => {
     }
   });
 
-  it("CA04: lists only samplings, most recently changed first", async () => {
+  it("CA04: lists only samplings by name (CA08), most recently changed first", async () => {
     const userId = await insertUser(db());
     const [older, newer] = [await samplingAt(userId, 1), await samplingAt(userId, 2)];
     const page = await listHistory(db(), userId, 1);
     expect([page.page, page.totalPages]).toEqual([1, 1]);
     expect(page.items).toEqual([
-      { kind: "sampling", id: newer, fileName: "samples.csv", propertyName: null, sampleCount: 0, placedCount: 0, updatedAt: minutesAfterNoon(2) },
+      { kind: "sampling", id: newer, name: "Samples", propertyName: null, sampleCount: 0, placedCount: 0, updatedAt: minutesAfterNoon(2) },
       expect.objectContaining({ kind: "sampling", id: older }),
     ]);
   });

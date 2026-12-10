@@ -5,7 +5,7 @@ import { createSamplesState, replaceSamples, updateSelectedValues, type SamplesS
 import type { Sample } from "./sample-types";
 
 function sample(id: string): Sample {
-  return { id, name: id, values: initialAnalysisValues(), calculated: [], status: "ok", location: null };
+  return { id, name: id, values: initialAnalysisValues(), origin: "csv", calculated: [], status: "ok", location: null };
 }
 
 function stateOf(): SamplesState {

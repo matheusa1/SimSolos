@@ -8,12 +8,12 @@ describe("readAccountState", () => {
   });
 
   it("names the connected account", () => {
-    expect(readAccountState(sessions.registered)).toEqual({ status: "registered", name: "Ana" });
+    expect(readAccountState(sessions.registered)).toEqual({ status: "registered", name: "Ana", userId: "u1" });
   });
 
   it("treats a user without the anonymous flag as an account", () => {
-    const snapshot = { ...sessions.registered, data: { user: { name: "Bia" } } };
-    expect(readAccountState(snapshot)).toEqual({ status: "registered", name: "Bia" });
+    const snapshot = { ...sessions.registered, data: { user: { id: "u1", name: "Bia" } } };
+    expect(readAccountState(snapshot)).toEqual({ status: "registered", name: "Bia", userId: "u1" });
   });
 
   it.each([
@@ -46,7 +46,15 @@ describe("nextAccountState", () => {
   it("follows a new resolution", () => {
     const connected = nextAccountState(INITIAL_ACCOUNT_STATE, sessions.registered);
     expect(nextAccountState(connected, sessions.absent)).toEqual({ status: "anonymous" });
-    const renamed = { ...sessions.registered, data: { user: { name: "Bia" } } };
-    expect(nextAccountState(connected, renamed)).toEqual({ status: "registered", name: "Bia" });
+    const renamed = { ...sessions.registered, data: { user: { id: "u1", name: "Bia" } } };
+    expect(nextAccountState(connected, renamed)).toEqual({ status: "registered", name: "Bia", userId: "u1" });
+  });
+});
+
+describe("switching accounts", () => {
+  it("is a new state even with the same name", () => {
+    const first = nextAccountState(INITIAL_ACCOUNT_STATE, sessions.registered);
+    const other = { ...sessions.registered, data: { user: { id: "u2", name: "Ana", isAnonymous: false } } };
+    expect(nextAccountState(first, other)).toEqual({ status: "registered", name: "Ana", userId: "u2" });
   });
 });

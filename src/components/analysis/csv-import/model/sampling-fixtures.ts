@@ -7,6 +7,7 @@ export function makeSample(position: number, overrides: Partial<Sample> = {}): S
     id: `sample-${position}`,
     name: `Plot ${position}`,
     values: { ...initialAnalysisValues(), clayPercent: "30", phosphorus: "12" },
+    origin: "csv",
     calculated: [],
     status: "ok",
     location: null,

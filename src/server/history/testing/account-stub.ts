@@ -1,5 +1,5 @@
 import type { SessionUserResult } from "@/server/auth/session-user";
-import { AccountError, createAccountRunner } from "@/server/account/with-account";
+import { AccountError, assertExpectedUser, createAccountRunner } from "@/server/account/with-account";
 import type { Database } from "@/server/db/database";
 
 /** Mutable session and database behind the stubbed `@/server/account`. Test-only. */
@@ -15,6 +15,7 @@ export function signIn(userId: string): void {
 /** Replacement for `@/server/account` (`vi.mock`) that reads `accountState`. Test-only. */
 export const accountModuleStub = {
   AccountError,
+  assertExpectedUser,
   withAccount: createAccountRunner({
     getSessionUser: async () => accountState.session,
     getDb: () => {

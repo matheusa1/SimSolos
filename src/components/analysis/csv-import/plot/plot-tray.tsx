@@ -36,9 +36,9 @@ function TrayItemButton({ item, selected, plot }: TrayItemProps) {
       draggable
       onDragStart={handleDragStart}
       onClick={() => plot.select(item.id)}
-      className={`h-10 flex-1 justify-between gap-2 md:h-8 ${BUTTON_RING[`${selected}`]}`}
+      className={`h-10 min-w-0 flex-1 basis-full shrink justify-between gap-2 sm:basis-0 md:h-8 ${BUTTON_RING[`${selected}`]}`}
     >
-      <span className="truncate">{item.name}</span>
+      <span className="min-w-0 truncate">{item.name}</span>
       <PlacedBadge placed={item.placed} />
     </Button>
   );
@@ -65,7 +65,7 @@ function RemoveButton({ item, plot }: { item: Item; plot: PlotApi }) {
 
 function TrayItem(props: TrayItemProps) {
   return (
-    <li className="flex items-center gap-2">
+    <li className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:flex-nowrap">
       <TrayItemButton {...props} />
       <RemoveButton item={props.item} plot={props.plot} />
     </li>
@@ -90,6 +90,8 @@ function CenterButton({ plot, mapRef }: PlotTrayProps) {
 /** Scrollable list of the sampling's plots plus the touch/keyboard alternative to dragging. */
 export function PlotTray({ plot, mapRef }: PlotTrayProps) {
   const { selectedId } = plot.session;
+  // The dialog description already says why.
+  if (plot.tray.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-muted-foreground">{texts.trayHint}</p>

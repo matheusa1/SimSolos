@@ -9,10 +9,10 @@ export const broken: SessionSnapshot = { ...absent, error: new Error("unreachabl
 
 export const anonymous: SessionSnapshot = {
   ...SETTLED,
-  data: { user: { name: "Anonymous", isAnonymous: true } },
+  data: { user: { id: "anon", name: "Anonymous", isAnonymous: true } },
 };
 
 export const registered: SessionSnapshot = {
   ...SETTLED,
-  data: { user: { name: "Ana", isAnonymous: false } },
+  data: { user: { id: "u1", name: "Ana", isAnonymous: false } },
 };

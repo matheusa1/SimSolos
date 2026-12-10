@@ -25,7 +25,7 @@ describe("history page state", () => {
       lastInterpretedAt: new Date("2026-11-30T10:00:00Z"),
       summary: { clayPercent: 45, phosphorus: 4, potassium: 0.15, potassiumUnit: "cmolc/dm3", phCaCl2: 4.8, carbon: 18 },
     } as const;
-    const sampling = { kind: "sampling", id: "s1", fileName: "a.csv", propertyName: null, sampleCount: 2, placedCount: 1, updatedAt: new Date("2026-12-01T10:00:00Z") } as const;
+    const sampling = { kind: "sampling", id: "s1", name: "a.csv", propertyName: null, sampleCount: 2, placedCount: 1, updatedAt: new Date("2026-12-01T10:00:00Z") } as const;
     const state = historyPageState({ ok: true, data: { items: [sampling, analysis], page: 1, totalPages: 1 } });
     expect(state.kind === "list" && state.items.map(({ kind, id }) => `${kind}:${id}`)).toEqual(["sampling:s1", "analysis:a1"]);
   });
