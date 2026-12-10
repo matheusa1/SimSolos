@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_SAMPLE_TEXT } from "@/server/sampling/types";
@@ -32,7 +32,31 @@ export function SampleButtons({
   samples,
 }: SampleButtonsProps) {
   const addRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [renamePopoverOffset, setRenamePopoverOffset] = useState(6);
   const current = averageActive ? "" : selectedId;
+  const prepareRenamePopover = (id: string) => {
+    const list = listRef.current;
+    const selectedItem = list
+      ? Array.from(list.children).find(
+          (child) => child.getAttribute("data-sample-id") === id,
+        )
+      : null;
+    if (!list || !selectedItem) {
+      setRenamePopoverOffset(6);
+      return;
+    }
+    setRenamePopoverOffset(
+      Math.max(
+        6,
+        Math.ceil(
+          list.getBoundingClientRect().bottom -
+            selectedItem.getBoundingClientRect().bottom +
+            6,
+        ),
+      ),
+    );
+  };
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p id={LABEL_ID} className="text-sm font-medium">
@@ -46,6 +70,7 @@ export function SampleButtons({
           <div
             role="group"
             aria-labelledby={LABEL_ID}
+            ref={listRef}
             className="flex max-h-36 min-w-0 flex-wrap items-start gap-1 overflow-x-hidden overflow-y-auto overscroll-contain p-1"
           >
             {options.map((option) => {
@@ -53,7 +78,12 @@ export function SampleButtons({
               return (
                 <div
                   key={option.value}
-                  className="flex min-w-0 items-center gap-0.5"
+                  data-sample-id={option.value}
+                  className={
+                    selected
+                      ? "flex min-w-0 items-center gap-1 rounded-md bg-primary px-1 text-primary-foreground"
+                      : "flex min-w-0 items-center"
+                  }
                 >
                   <SampleButton
                     option={option}
@@ -72,9 +102,12 @@ export function SampleButtons({
                         samples.renameSample(option.value, name)
                       }
                       compact
+                      onPrimary
+                      popoverOffset={renamePopoverOffset}
+                      onOpenEditor={() => prepareRenamePopover(option.value)}
                     />
                   )}
-                  {samples.canRemoveSample && !averageActive && (
+                  {selected && samples.canRemoveSample && !averageActive && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -83,7 +116,7 @@ export function SampleButtons({
                       title={`${ptBR.csvImport.samples.remove.action}: ${option.name}`}
                       aria-haspopup="dialog"
                       onClick={() => askToRemove(option)}
-                      className="size-10 md:size-7"
+                      className="size-8 shrink-0 px-0 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground md:size-7"
                     >
                       <X aria-hidden="true" />
                     </Button>

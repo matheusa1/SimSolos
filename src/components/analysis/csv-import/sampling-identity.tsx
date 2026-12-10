@@ -26,7 +26,7 @@ function AccountActions({ samples }: { samples: SamplesView }) {
   if (account.status !== "registered" || samples.samplingName === null)
     return null;
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-1">
       <NameEditor
         key={samples.samplingKey}
         id="sampling-name"
@@ -35,6 +35,7 @@ function AccountActions({ samples }: { samples: SamplesView }) {
         action={texts.rename.samplingAction}
         fieldLabel={texts.rename.samplingField}
         onRename={samples.renameSampling}
+        compact
       />
       <Button
         type="button"

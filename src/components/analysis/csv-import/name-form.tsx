@@ -2,7 +2,10 @@
 
 import type { KeyboardEvent } from "react";
 import { useFocusOnMount } from "@/components/auth/forms/use-focus-on-mount";
-import { FieldError, fieldMessageIds } from "@/components/shared/field-messages";
+import {
+  FieldError,
+  fieldMessageIds,
+} from "@/components/shared/field-messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +17,8 @@ const texts = ptBR.csvImport.samples.rename;
 
 type Props = NameEditorProps & { editor: NameEditorState };
 
-const errorsFor = (refused: boolean): string[] => (refused ? [texts.blank] : []);
+const errorsFor = (refused: boolean): string[] =>
+  refused ? [texts.blank] : [];
 
 function RefusedError({ id, refused }: { id: string; refused: boolean }) {
   return (
@@ -26,7 +30,11 @@ function RefusedError({ id, refused }: { id: string; refused: boolean }) {
 
 function NameInput({ id, maxLength, editor }: Props) {
   const ref = useFocusOnMount();
-  const { errorId, describedBy } = fieldMessageIds(id, undefined, errorsFor(editor.refused));
+  const { errorId, describedBy } = fieldMessageIds(
+    id,
+    undefined,
+    errorsFor(editor.refused),
+  );
   return (
     <>
       <Input
@@ -51,7 +59,12 @@ function FormButtons({ onCancel }: { onCancel: () => void }) {
       <Button type="submit" className="h-10 md:h-8">
         {texts.save}
       </Button>
-      <Button type="button" variant="outline" onClick={onCancel} className="h-10 md:h-8">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onCancel}
+        className="h-10 md:h-8"
+      >
         {texts.cancel}
       </Button>
     </div>
@@ -66,7 +79,12 @@ export function NameForm(props: Props) {
     if (event.key === "Escape") editor.close();
   };
   return (
-    <form noValidate onSubmit={editor.submit} onKeyDown={cancelOnEscape} className="flex w-full min-w-0 basis-full flex-col gap-2">
+    <form
+      noValidate
+      onSubmit={editor.submit}
+      onKeyDown={cancelOnEscape}
+      className={`flex min-w-0 flex-col gap-2 rounded-md border bg-popover p-3 shadow-md ${props.compact ? "w-64 max-w-[calc(100vw-2rem)]" : "w-full basis-full"}`}
+    >
       <Label htmlFor={props.id}>{props.fieldLabel}</Label>
       <NameInput {...props} />
       <FormButtons onCancel={editor.close} />
