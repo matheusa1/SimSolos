@@ -90,7 +90,7 @@ function ClassificationRow({ row }: { row: ClassificationRowView }) {
       <TableCell className="tabular-nums">{row.value}</TableCell>
       <TableCell className="text-muted-foreground">{row.unit}</TableCell>
       <TableCell>
-        <ClassBadge classKey={row.classKey} status={row.status} />
+        <ClassBadge classKey={row.classKey} status={row.status} showAttentionText />
       </TableCell>
     </TableRow>
   );
