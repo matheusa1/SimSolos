@@ -26,14 +26,22 @@ describe("ClassBadge", () => {
     expect(markup).not.toContain("badge");
   });
 
-  it("renders attention classes without warning colors while retaining status text", () => {
-    const markup = renderToStaticMarkup(createElement(ClassBadge, { classKey: "veryLow", status: "attention" }));
+  it("renders visible neutral attention text when requested", () => {
+    const markup = renderToStaticMarkup(createElement(ClassBadge, { classKey: "veryLow", status: "attention", showAttentionText: true }));
 
-    expect(markup).toContain("Muito baixo");
-    expect(markup).toContain("Atenção");
-    expect(markup).toContain("font-semibold");
+    expect(markup).toContain("Muito baixo (Atenção)");
+    expect(markup).not.toContain("sr-only");
+    expect(markup).toContain("class=\"font-semibold\"");
     expect(markup).not.toContain("bg-warning");
     expect(markup).not.toContain("text-warning");
     expect(markup).not.toContain("border");
+  });
+
+  it("does not append visible attention text to other statuses", () => {
+    const markup = renderToStaticMarkup(createElement(ClassBadge, { classKey: "low", status: "adequate", showAttentionText: true }));
+
+    expect(markup).toContain("Baixo");
+    expect(markup).not.toContain("(Atenção)");
+    expect(markup).toContain("(Adequado)");
   });
 });

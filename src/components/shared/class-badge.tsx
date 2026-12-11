@@ -5,6 +5,7 @@ import { StatusTooltip } from "./status-tooltip";
 export type ClassBadgeProps = {
   classKey: string | null;
   status: ClassStatus | null;
+  showAttentionText?: boolean;
 };
 
 function classLabel(classKey: string | null): string {
@@ -13,7 +14,7 @@ function classLabel(classKey: string | null): string {
   return classes[classKey] ?? classKey;
 }
 
-export function ClassBadge({ classKey, status }: ClassBadgeProps) {
+export function ClassBadge({ classKey, status, showAttentionText = false }: ClassBadgeProps) {
   const label = classLabel(classKey);
   const statusText = status === null ? "" : ptBR.common.status[status];
 
@@ -21,7 +22,7 @@ export function ClassBadge({ classKey, status }: ClassBadgeProps) {
     <StatusTooltip status={status}>
       <span className="font-semibold">
         {label}
-        <StatusSrText text={statusText} />
+        {status === "attention" && showAttentionText ? ` (${statusText})` : <StatusSrText text={statusText} />}
       </span>
     </StatusTooltip>
   );

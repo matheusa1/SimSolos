@@ -7,5 +7,5 @@ export function ClassCell({ classRef }: { classRef: ClassRef | null }) {
   if (classRef === null) {
     return <span className="text-muted-foreground">{ptBR.analysis.results.emptyValue}</span>;
   }
-  return <ClassBadge classKey={classRef.classKey} status={classRef.status} />;
+  return <ClassBadge classKey={classRef.classKey} status={classRef.status} showAttentionText />;
 }
