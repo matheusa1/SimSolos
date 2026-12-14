@@ -11,8 +11,9 @@ services:
     environment:
       POSTGRES_DB: simsolo
       POSTGRES_USER: simsolo
-      # Not published outside localhost by default. Change it for any shared or public host.
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-simsolo}
+      # Required, no default. Use URL-safe characters (e.g. `openssl rand -hex 24`): it is also
+      # embedded in DATABASE_URL below.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (openssl rand -hex 24)}
     ports:
       # Host-only port for running `bun run dev` outside Docker. Override with DB_PORT if taken.
       - "127.0.0.1:${DB_PORT:-5434}:5432"
@@ -36,7 +37,7 @@ services:
       - "${APP_PORT:-3000}:3000"
     environment:
       # Inside the compose network the database is reachable as "db" on port 5432.
-      DATABASE_URL: postgres://simsolo:${POSTGRES_PASSWORD:-simsolo}@db:5432/simsolo
+      DATABASE_URL: postgres://simsolo:${POSTGRES_PASSWORD}@db:5432/simsolo
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env (openssl rand -base64 32)}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
       SMTP_HOST: ${SMTP_HOST:-}

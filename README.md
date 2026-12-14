@@ -21,7 +21,7 @@ Edit `.env` and set at least:
 
 - `BETTER_AUTH_SECRET`: generate with `openssl rand -base64 32`. The stack refuses to start without it.
 - `BETTER_AUTH_URL`: the URL users will type in the browser (e.g. `https://simsolo.example.com`). Keep `http://localhost:3000` for a local test.
-- `POSTGRES_PASSWORD`: change it from the default `simsolo` on any shared or public machine. Set it **before the first start**: the database keeps the password it was created with (to change it later, reset the volume with `docker compose down -v`, which deletes the data).
+- `POSTGRES_PASSWORD`: required, no default. Generate with `openssl rand -hex 24` (letters and digits only, since it is embedded in the connection URL). Set it **before the first start**: the database keeps the password it was created with. To change it later without losing data, run `docker compose exec db psql -U simsolo -c "ALTER ROLE simsolo PASSWORD 'new-password'"`, update `.env` and run `docker compose up -d`.
 - `SMTP_*`: needed to send confirmation and password-reset e-mails (see [Environment variables](#environment-variables)).
 
 Then:
@@ -50,13 +50,14 @@ Requires [Bun](https://bun.sh) (the version pinned in `package.json`).
 
 ```bash
 bun install
-cp .env.example .env      # set BETTER_AUTH_SECRET: openssl rand -base64 32
+cp .env.example .env      # set BETTER_AUTH_SECRET (openssl rand -base64 32) and POSTGRES_PASSWORD (openssl rand -hex 24)
+                          # and put the same password in DATABASE_URL
 docker compose up -d db   # PostgreSQL + PostGIS on 127.0.0.1:5434 (DB_PORT in .env)
 bun run db:migrate        # applies the SQL migrations in drizzle/
 bun run dev               # http://localhost:3000
 ```
 
-`DATABASE_URL` in `.env.example` already points at that database. If you change `DB_PORT`, change it there too.
+`DATABASE_URL` in `.env.example` already points at that database; replace `CHANGE_ME` with your `POSTGRES_PASSWORD`, and update the port if you changed `DB_PORT`.
 
 ### Docker image
 
@@ -116,7 +117,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `DATABASE_URL` | For accounts and history (set by Compose in Option A) | PostgreSQL connection string. Without it, calculations still work; account and history features report that the database is unavailable. |
 | `BETTER_AUTH_SECRET` | Yes in production | Signs and encrypts sessions. Outside production, Better Auth falls back to a development secret. In production, the app fails closed if it is missing. |
 | `BETTER_AUTH_URL` | Yes in production | Public base URL, used to build links in e-mails. In production the app fails if it is missing, instead of taking the base URL from the request `Host` header. `.env.example` sets `http://localhost:3000`. |
-| `POSTGRES_PASSWORD` | No (Docker) | Password of the Compose database. Default `simsolo`; change it outside local use. |
+| `POSTGRES_PASSWORD` | Yes (Docker) | Password of the Compose database. No default; URL-safe characters only. |
 | `APP_PORT`, `DB_PORT` | No (Docker) | Host ports for the app (default 3000) and the database (default 5434, localhost only). |
 | `SIMSOLO_TAG` | No (Docker) | Image tag to run in Option A. Default `latest`. |
 | `SMTP_HOST` | For sending e-mail | Empty means no SMTP server. |
