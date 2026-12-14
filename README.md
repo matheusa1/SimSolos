@@ -72,6 +72,8 @@ The production image is built by the `Dockerfile` (Next.js standalone output on 
 docker pull ghcr.io/matheusa1/simsolo:latest
 ```
 
+The image is published for `linux/amd64` and `linux/arm64`, so it runs natively on Apple Silicon and ARM servers.
+
 Pin a version with `SIMSOLO_TAG=1.0.0` in `.env`. After the first publish, open the package page on GitHub (Packages) and set its visibility to **Public**, otherwise pulling requires `docker login ghcr.io`. The image needs `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` at runtime; without Compose, pass them with `-e` and point `DATABASE_URL` to a PostgreSQL with the PostGIS extension available.
 
 ### Versioning and releases
