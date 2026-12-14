@@ -4,21 +4,93 @@ Web system for chemical soil analysis interpretation and soil fertility amendmen
 
 Users can work without an account. With a confirmed account, interpreted analyses are saved to a history, and CSV templates and custom interpretation bounds are stored on the account.
 
-Requirements: [Bun](https://bun.sh) (the version pinned in `package.json`) and Docker with Compose, for the local PostgreSQL database.
+## Running the project
 
-## Setup
+There are two ways to run SimSolo. Both need [Docker](https://docs.docker.com/get-docker/) with Compose v2.
+
+### Option A: everything in Docker (self-hosting, no Bun needed)
+
+Runs PostgreSQL + PostGIS and the production app. The database migrations are applied automatically each time the app container starts.
+
+```bash
+git clone git@github.com:matheusa1/TCC.git && cd TCC
+cp .env.example .env
+```
+
+Edit `.env` and set at least:
+
+- `BETTER_AUTH_SECRET`: generate with `openssl rand -base64 32`. The stack refuses to start without it.
+- `BETTER_AUTH_URL`: the URL users will type in the browser (e.g. `https://simsolo.example.com`). Keep `http://localhost:3000` for a local test.
+- `POSTGRES_PASSWORD`: change it from the default `simsolo` on any shared or public machine. Set it **before the first start**: the database keeps the password it was created with (to change it later, reset the volume with `docker compose down -v`, which deletes the data).
+- `SMTP_*`: needed to send confirmation and password-reset e-mails (see [Environment variables](#environment-variables)).
+
+Then:
+
+```bash
+docker compose up -d          # pulls the image from ghcr.io; use `--build` to build it locally instead
+docker compose logs -f app    # wait for "Ready"
+```
+
+Open http://localhost:3000 (change the port with `APP_PORT` in `.env`).
+
+Common operations:
+
+```bash
+docker compose pull && docker compose up -d   # update to the latest published image
+docker compose down                           # stop (data is kept in the simsolo-db-data volume)
+docker compose down -v                        # stop and DELETE the database
+docker compose exec db pg_dump -U simsolo simsolo > backup.sql   # backup
+```
+
+If the image cannot be pulled (for example the package is private), run `docker compose up -d --build`. That builds it from this repository.
+
+### Option B: development (Bun on the host, database in Docker)
+
+Requires [Bun](https://bun.sh) (the version pinned in `package.json`).
 
 ```bash
 bun install
 cp .env.example .env      # set BETTER_AUTH_SECRET: openssl rand -base64 32
-docker compose up -d      # PostgreSQL + PostGIS on port 5434
+docker compose up -d db   # PostgreSQL + PostGIS on 127.0.0.1:5434 (DB_PORT in .env)
 bun run db:migrate        # applies the SQL migrations in drizzle/
 bun run dev               # http://localhost:3000
 ```
 
-`bun run db:migrate` reads `DATABASE_URL` from `.env`. Bun loads `.env` for scripts, and `drizzle-kit` also loads it on its own, so the migration command needs no extra flags. Run it again after pulling new migrations. `bun run db:generate` is only needed when you change the schema in `src/server/db/schema/`.
+`DATABASE_URL` in `.env.example` already points at that database. If you change `DB_PORT`, change it there too.
 
-The database image includes PostGIS (properties store their polygon as a `geography` column). If you created the `simsolo-db-data` volume with the old plain `postgres` image, recreate it (`docker compose down -v`) or make sure the new image starts on it, then run `bun run db:migrate`, which enables the extension.
+### Docker image
+
+The production image is built by the `Dockerfile` (Next.js standalone output on `node:22-alpine`, runs as a non-root user) and published to GitHub Container Registry by `.github/workflows/docker-publish.yml`:
+
+| Trigger | Tags |
+|---|---|
+| push to `main` | `latest`, `sha-<commit>` |
+| release created by Release Please | `X.Y.Z` (plus `latest` and `sha-<commit>` from the `main` push) |
+
+```bash
+docker pull ghcr.io/matheusa1/simsolo:latest
+```
+
+Pin a version with `SIMSOLO_TAG=1.0.0` in `.env`. After the first publish, open the package page on GitHub (Packages) and set its visibility to **Public**, otherwise pulling requires `docker login ghcr.io`. The image needs `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` at runtime; without Compose, pass them with `-e` and point `DATABASE_URL` to a PostgreSQL with the PostGIS extension available.
+
+### Versioning and releases
+
+Versions are managed by [Release Please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`). It reads the commits on `main`, keeps a "release PR" open that bumps `package.json`, updates `CHANGELOG.md` and proposes the next version. Merging that PR creates the `vX.Y.Z` tag and GitHub release and publishes the `X.Y.Z` Docker image.
+
+It follows [Conventional Commits](https://www.conventionalcommits.org): `fix:` bumps the patch, `feat:` the minor, and `feat!:` or a `BREAKING CHANGE:` footer the major. Commits that do not follow the format are ignored for versioning, so use these types in the commit (or squashed PR) title that lands on `main`.
+
+The first release is forced to `1.0.0` by `release-as` in `release-please-config.json`. **Remove that line after 1.0.0 is published**, otherwise every release PR keeps proposing 1.0.0.
+
+One-time repository setting: Settings → Actions → General → Workflow permissions → enable "Allow GitHub Actions to create and approve pull requests".
+
+### Troubleshooting
+
+- **`BETTER_AUTH_SECRET` error from `docker compose`**: the variable is missing in `.env`.
+- **Port already in use**: set `APP_PORT` and/or `DB_PORT` in `.env`.
+- **Apple Silicon / ARM**: supported. The database uses `imresamu/postgis`, a multi-arch build of the official image (the official `postgis/postgis` has no arm64). Override it with `POSTGIS_IMAGE`.
+- **Login or links point to the wrong address**: `BETTER_AUTH_URL` must match the public URL exactly.
+
+The database image includes PostGIS (properties store their polygon as a `geography` column). If you created the `simsolo-db-data` volume with the old plain `postgres` image, recreate it (`docker compose down -v`), then run the migrations again, which enables the extension.
 
 Samplings (imported from CSV or typed by hand) are saved in `sampling` and `sampling_sample` (migration `0004`): the values stay as typed in `jsonb` (versioned by `format_version`) so incomplete or invalid samples fit, and each sample keeps its position in `location`. The properties FK is `ON DELETE SET NULL`, so a sampling outlives its property. The history list merges analyses and samplings in `listHistory`. Migration `0006` adds `sampling.name` and the per-sample `client_id` and `origin` (existing rows are named after their file and marked as `csv`). A sampling is rewritten as a whole document (`updateSamplingAction`); run `bun run db:migrate` before using it.
 
@@ -41,9 +113,12 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 
 | Variable | Required | Behaviour |
 |---|---|---|
-| `DATABASE_URL` | For accounts and history | PostgreSQL connection string. Without it, calculations still work; account and history features report that the database is unavailable. |
+| `DATABASE_URL` | For accounts and history (set by Compose in Option A) | PostgreSQL connection string. Without it, calculations still work; account and history features report that the database is unavailable. |
 | `BETTER_AUTH_SECRET` | Yes in production | Signs and encrypts sessions. Outside production, Better Auth falls back to a development secret. In production, the app fails closed if it is missing. |
 | `BETTER_AUTH_URL` | Yes in production | Public base URL, used to build links in e-mails. In production the app fails if it is missing, instead of taking the base URL from the request `Host` header. `.env.example` sets `http://localhost:3000`. |
+| `POSTGRES_PASSWORD` | No (Docker) | Password of the Compose database. Default `simsolo`; change it outside local use. |
+| `APP_PORT`, `DB_PORT` | No (Docker) | Host ports for the app (default 3000) and the database (default 5434, localhost only). |
+| `SIMSOLO_TAG` | No (Docker) | Image tag to run in Option A. Default `latest`. |
 | `SMTP_HOST` | For sending e-mail | Empty means no SMTP server. |
 | `SMTP_PORT` | No | Defaults to `465` when `SMTP_SECURE=true`, otherwise `587`. |
 | `SMTP_SECURE` | No | `true` for implicit TLS (usually port 465); `false` for STARTTLS (usually port 587). Default `false`. |
