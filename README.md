@@ -21,7 +21,7 @@ Edit `.env` and set at least:
 
 - `BETTER_AUTH_SECRET`: generate with `openssl rand -base64 32`. The stack refuses to start without it.
 - `BETTER_AUTH_URL`: the URL users will type in the browser (e.g. `https://simsolo.example.com`). Keep `http://localhost:3000` for a local test.
-- `POSTGRES_PASSWORD`: required, no default. Generate with `openssl rand -hex 24` (letters and digits only, since it is embedded in the connection URL). Set it **before the first start**: the database keeps the password it was created with. To change it later without losing data, run `docker compose exec db psql -U simsolo -c "ALTER ROLE simsolo PASSWORD 'new-password'"`, update `.env` and run `docker compose up -d`.
+- `POSTGRES_PASSWORD`: required, no default. Generate with `openssl rand -hex 24` (letters and digits only, since it is embedded in the connection URL). For a **new install**, set it before the first start: the database keeps the password it was created with. If you already have a database volume from the previous Compose setup, see [Upgrading an existing database](#upgrading-an-existing-database) instead. To change it later without losing data, run `docker compose exec db psql -U simsolo -c "ALTER ROLE simsolo PASSWORD 'new-password'"`, update `.env` and run `docker compose up -d`.
 - `SMTP_*`: needed to send confirmation and password-reset e-mails (see [Environment variables](#environment-variables)).
 
 Then:
@@ -58,6 +58,18 @@ bun run dev               # http://localhost:3000
 ```
 
 `DATABASE_URL` in `.env.example` already points at that database; replace `CHANGE_ME` with your `POSTGRES_PASSWORD`, and update the port if you changed `DB_PORT`.
+
+### Upgrading an existing database
+
+Before this setup, the Compose database was created with the password `simsolo`, and the volume keeps it. Setting a new random `POSTGRES_PASSWORD` right away would leave the app unable to authenticate. Keep your data and rotate the password in this order:
+
+1. In `.env`, set `POSTGRES_PASSWORD=simsolo` (the current password). If you use the Bun flow, `DATABASE_URL` already has it.
+2. `docker compose up -d`
+3. Rotate the role inside the existing database: `docker compose exec db psql -U simsolo -c "ALTER ROLE simsolo PASSWORD 'new-password'"` (generate it with `openssl rand -hex 24`).
+4. In `.env`, set `POSTGRES_PASSWORD` to the new value and, for the Bun flow, the same value in `DATABASE_URL`.
+5. `docker compose up -d` again to recreate the containers with the new password.
+
+Alternatively, if the data does not matter, `docker compose down -v` resets everything and you can start as a new install.
 
 ### Docker image
 
