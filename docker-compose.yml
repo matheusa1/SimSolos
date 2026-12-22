@@ -1,17 +1,22 @@
-# Local development database only (Postgres + PostGIS). Credentials are intentionally weak
-# and must never be used in production.
-# Start with: docker compose up -d db
+# SimSolo stack.
+#   Full app (database + app):   docker compose up -d
+#   Only the database (for dev): docker compose up -d db   (then `bun run dev` on the host)
+# Configuration comes from `.env` (copy .env.example). See the README for details.
 services:
   db:
-    image: postgis/postgis:17-3.5-alpine
+    # Community multi-arch build of the official postgis image (the official one has no arm64,
+    # which breaks Apple Silicon / ARM servers). Override with POSTGIS_IMAGE if you prefer another.
+    image: ${POSTGIS_IMAGE:-imresamu/postgis:17-3.5-alpine}
     restart: unless-stopped
     environment:
       POSTGRES_DB: simsolo
       POSTGRES_USER: simsolo
-      POSTGRES_PASSWORD: simsolo
+      # Required, no default. Use URL-safe characters (e.g. `openssl rand -hex 24`): it is also
+      # embedded in DATABASE_URL below.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (openssl rand -hex 24)}
     ports:
-      # Host port 5434 avoids 5433, which is already in use on the dev machine.
-      - "127.0.0.1:5434:5432"
+      # Host-only port for running `bun run dev` outside Docker. Override with DB_PORT if taken.
+      - "127.0.0.1:${DB_PORT:-5434}:5432"
     volumes:
       - simsolo-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -19,6 +24,28 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  app:
+    # Pulls the published image; `docker compose build` (or --build) builds it from this repo instead.
+    image: ghcr.io/matheusa1/simsolo:${SIMSOLO_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      # Inside the compose network the database is reachable as "db" on port 5432.
+      DATABASE_URL: postgres://simsolo:${POSTGRES_PASSWORD}@db:5432/simsolo
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env (openssl rand -base64 32)}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
 
 volumes:
   simsolo-db-data:
